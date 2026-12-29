@@ -1,0 +1,21 @@
+fixture <- function(...) test_path("fixtures", paste0(c(...), ".xlsx"))
+read_test <- function(...) read_slicer(fixture(...), password = "test-only")
+
+# R deletes temporary folders when it closes, so tests need no cleanup.
+folder_of <- function(...) {
+  dir <- tempfile("exports")
+  dir.create(dir)
+  file.copy(fixture(...), dir)
+  dir
+}
+
+expected <- function(file, measure, slices, start, end, value, value_raw,
+                     masked = FALSE, row_type = "category") {
+  tibble::as_tibble(c(
+    list(source_file = paste0(file, ".xlsx"), measure = measure), slices,
+    list(
+      period_start = as.Date(start), period_end = as.Date(end), value = value,
+      value_raw = value_raw, masked = masked, row_type = row_type
+    )
+  ))
+}
