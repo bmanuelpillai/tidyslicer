@@ -44,8 +44,8 @@ A wrong number is worse than an error.
   is blank.
 - Never average, add up or drop repeated rows.
 - Never hard-code row numbers, years, county names or numbers of columns.
-- Only blank years are filled from the row above, and only when another label follows
-  the year. Never fill anything else.
+- Only blank years and quarters are filled from the row above, and only when another label
+  follows them. A quarter is never filled into a new year. Never fill anything else.
 
 ## What exports look like
 

@@ -5,7 +5,7 @@
 #'
 #' @section Layouts:
 #' Slices can be on the top or the side. Dates can be years across the top, years
-#' or quarters down the side, or absent. A table with no dates gets the export's
+#' or quarters down the side, with or without a slice beside them, or absent. A table with no dates gets the export's
 #' Session Date Range as its period. One measure and one or two slices are
 #' supported. Quarters across the top are not, and nor are months, weeks, days or
 #' shorter periods.

@@ -1,3 +1,8 @@
+# tidyslicer (development version)
+
+* `read_slicer()` can read tables that have quarters down the side with a slice, such as
+  counties, beside them.
+
 # tidyslicer 0.2.1
 
 * `?read_slicer` says that a total for all years may get the dates of the last year.

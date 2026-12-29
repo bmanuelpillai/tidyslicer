@@ -194,6 +194,32 @@ test_that("a blank year is filled only when another label follows it", {
   expect_match(conditionMessage(e), "Cell B15 is blank", fixed = TRUE)
 })
 
+test_that("quarters can have a slice beside them", {
+  x <- read_test("quarter_and_slice")
+  expect_identical(x$county_of_residence, rep(c("MAPLE, GA", "CEDAR, AL", "Total"), 3))
+  expect_identical(x$period_start, rep(as.Date(c("2025-01-01", "2025-04-01", "2026-01-01")), each = 3))
+  expect_identical(x$period_end, rep(as.Date(c("2025-03-31", "2025-06-30", "2026-03-31")), each = 3))
+  expect_identical(x$value, c(90, 80, 85, 91, NA, 86, 92, 82, 87))
+  expect_identical(x$row_type, rep(c("category", "category", "total"), 3))
+})
+
+test_that("a blank quarter is filled only inside its own year", {
+  stops <- function(...) conditionMessage(expect_error(table_of(...), class = "tidyslicer_unknown_layout"))
+  top <- c(NA, NA, NA, "Patients")
+  side <- c("Year", "Quarter", "County")
+  q1 <- "Jan 1 - Mar 31"
+  new_year <- stops(top, side, c("2025", q1, "A", "1"), c("2026", NA, "A", "2"), c(NA, NA, "B", "3"))
+  expect_match(new_year, "Cell B15 is blank", fixed = TRUE)
+  expect_match(stops(top, side, c("2025", NA, "A", "1"), c(NA, q1, "B", "2")), "Cell B14 is blank", fixed = TRUE)
+  county_first <- stops(top, c("Year", "County", "Quarter"), c("2025", "A", q1, "1"), c(NA, "B", NA, "2"))
+  expect_match(county_first, "Cell C15 is blank", fixed = TRUE)
+  # A missing quarter label makes the same county appear twice.
+  expect_error(
+    table_of(top, side, c("2025", q1, "A", "1"), c(NA, NA, "A", "2")),
+    class = "tidyslicer_repeated_rows"
+  )
+})
+
 test_that("messages about labels say where to look and give one fix", {
   message_of <- function(...) conditionMessage(expect_error(table_of(...), class = "tidyslicer_error"))
   expect_match(message_of(c("County", "A"), "Year", c("2019", "1"), c("Spring", "2")), "Row 15 has a date label", fixed = TRUE)
