@@ -14,24 +14,28 @@
 #'   category and a column for each period. If there is only one period, the columns are
 #'   the slice with fewer categories. This suits many categories over many periods.
 #' * `"auto"`: lines if there are several periods, and bars if there is one.
+#' * `"map"`: a map of counties or states, with a separate map for each period and for
+#'   each category of a second slice. It needs the usmapdata package, and shows every
+#'   area. See [add_fips()] for how names are matched.
 #'
 #' Categories keep the order they have in the export.
 #'
 #' @section Masked and blank cells:
 #' Masked cells are marked "10 or fewer" and are never drawn as a number. The mark is a
-#' hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap.
-#' Blank cells are left empty, and lines do not cross a masked, blank or absent period.
+#' hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap. On a
+#' map, masked areas are gray. Blank cells are left empty, and lines do not cross a
+#' masked, blank or absent period.
 #' The note under the chart counts both.
 #'
 #' "Total" and "None of the above" are left out.
 #'
 #' @section Reading the scale:
-#' Bars and counts start at zero. Lines and heatmaps of percentages do not, so check the
+#' Bars and counts start at zero. Lines, heatmaps and maps of percentages do not, so check the
 #' numbers on the scale before you judge how large a change is.
 #'
 #' @param data A table from [read_slicer()] with one measure.
-#' @param type `"auto"`, `"line"`, `"bar"` or `"heatmap"`.
-#' @param max_categories The most categories to show. If there are more, the ones with
+#' @param type `"auto"`, `"line"`, `"bar"`, `"heatmap"` or `"map"`.
+#' @param max_categories The most categories to show, except on a map. If there are more, the ones with
 #'   the largest values are shown, and the note under the chart says so.
 #'
 #' @return A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
@@ -47,11 +51,12 @@
 #' # One year only
 #' plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
 plot_slicer <- function(data, type = "auto", max_categories = 20) {
-  check_ggplot2()
+  check_package("ggplot2", "Charts need")
   check_chart_type(type)
   check_max_categories(max_categories)
   slices <- find_plot_slices(data)
   cells <- prepare_cells(data, slices)
+  if (type == "map") return(draw_map(cells, slices, data))
   has_periods <- length(unique(cells$period_start)) > 1
   if (type == "auto") type <- if (has_periods) "line" else "bar"
   if (type == "line" && !has_periods) stop_one_period()
@@ -69,7 +74,7 @@ plot_slicer <- function(data, type = "auto", max_categories = 20) {
 }
 
 # ggplot2 looks up column names inside the table, which R's checks cannot see
-utils::globalVariables(c("category", "group", "label", "period_start", "run", "value"))
+utils::globalVariables(c("category", "geom", "group", "label", "period_start", "run", "value"))
 
 max_colors <- 3
 
@@ -79,17 +84,8 @@ text_color <- "#666666"
 masked_color <- "#e4e4e4"
 masked_name <- "10 or fewer (masked)"
 
-check_ggplot2 <- function() {
-  if (requireNamespace("ggplot2", quietly = TRUE)) return(invisible())
-  stop(
-    "Charts need the ggplot2 package, which is not installed.\n",
-    "To fix it, type install.packages(\"ggplot2\") in the R console and press Enter. ",
-    "Then make the chart again.", call. = FALSE
-  )
-}
-
 check_chart_type <- function(type) {
-  types <- c("auto", "line", "bar", "heatmap")
+  types <- c("auto", "line", "bar", "heatmap", "map")
   if (is.character(type) && length(type) == 1 && type %in% types) return(invisible())
   stop(
     "`type` must be one of these, inside quotes: ",
@@ -222,20 +218,28 @@ keep_largest <- function(cells, max_categories) {
 describe_chart <- function(shown, cells, data) {
   n_shown <- nlevels(shown$category)
   n_all <- nlevels(cells$category)
-  left_out <- c(
-    if ("total" %in% data$row_type) "\"Total\"",
-    if ("none_of_above" %in% data$row_type) "\"None of the above\""
-  )
   c(
     if (n_shown < n_all) {
       paste0(attr(cells, "category_name"), ": ", n_shown, " of ", n_all, " shown, with the largest values.")
     },
-    paste0(
-      "Cells shown: ", nrow(shown), ". Masked (10 or fewer): ", sum(shown$masked),
-      ". Blank: ", sum(is.na(shown$value) & !shown$masked), "."
-    ),
-    if (length(left_out)) paste0("Left out: ", paste(left_out, collapse = " and "), ".")
+    count_cells(shown),
+    describe_left_out(data)
   )
+}
+
+count_cells <- function(cells) {
+  paste0(
+    "Cells shown: ", nrow(cells), ". Masked (10 or fewer): ", sum(cells$masked),
+    ". Blank: ", sum(is.na(cells$value) & !cells$masked), "."
+  )
+}
+
+describe_left_out <- function(data) {
+  left_out <- c(
+    if ("total" %in% data$row_type) "\"Total\"",
+    if ("none_of_above" %in% data$row_type) "\"None of the above\""
+  )
+  if (length(left_out)) paste0("Left out: ", paste(left_out, collapse = " and "), ".")
 }
 
 find_periods <- function(cells) {
@@ -337,10 +341,7 @@ draw_heatmap <- function(cells) {
       ggplot2::geom_tile(
         ggplot2::aes(fill = value), data = cells[has_value, ], color = "white", linewidth = 0.8
       ) +
-      ggplot2::scale_fill_gradient(
-        low = "#cce3fd", high = "#0e3d7e", name = NULL, labels = label_values(cells),
-        limits = if (!is_percent(cells)) start_at_zero
-      )
+      scale_fill_values(cells)
   }
   if (any(cells$masked)) {
     chart <- chart +
@@ -353,6 +354,16 @@ draw_heatmap <- function(cells) {
       ggplot2::scale_shape_manual(values = 1, name = NULL)
   }
   chart
+}
+
+scale_fill_values <- function(cells) {
+  ggplot2::scale_fill_gradient(
+    low = "#cce3fd", high = "#0e3d7e", name = NULL, labels = label_values(cells),
+    n.breaks = 4, limits = if (!is_percent(cells)) start_at_zero,
+    guide = ggplot2::guide_colorbar(
+      order = 1, theme = ggplot2::theme(legend.key.width = ggplot2::unit(10, "lines"))
+    )
+  )
 }
 
 is_percent <- function(cells) any(grepl("%", cells$value_raw, fixed = TRUE))

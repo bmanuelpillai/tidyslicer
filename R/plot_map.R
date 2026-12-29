@@ -1,0 +1,107 @@
+# A darker gray than in a heatmap, because areas with no value are white
+map_masked_color <- "#bdbdbd"
+
+draw_map <- function(cells, slices, data) {
+  check_package("usmapdata", "Maps need")
+  area_slice <- find_area_slice(cells, slices)
+  matched <- match_areas(cells[[area_slice]])
+  warn_unmatched_on_map(matched$unmatched)
+  cells$fips <- matched$fips
+  cells$group <- make_map_groups(cells, setdiff(slices, area_slice))
+
+  areas <- get_boundaries(matched)
+  on_map <- cells[!is.na(cells$fips), ]
+  on_map$geom <- areas$geom[match(on_map$fips, areas$fips)]
+  has_value <- !is.na(on_map$value)
+
+  chart <- ggplot2::ggplot() +
+    ggplot2::geom_sf(
+      ggplot2::aes(geometry = geom), data = areas, fill = "white", color = "#c4c4c4",
+      linewidth = 0.1
+    )
+  if (any(on_map$masked)) {
+    # A second color scale is not possible, so the masked areas use transparency to
+    # get their own entry in the legend.
+    chart <- chart +
+      ggplot2::geom_sf(
+        ggplot2::aes(geometry = geom, alpha = masked_name), data = on_map[on_map$masked, ],
+        fill = map_masked_color, color = "white", linewidth = 0.1
+      ) +
+      ggplot2::scale_alpha_manual(values = 1, name = NULL)
+  }
+  if (any(has_value)) {
+    chart <- chart +
+      ggplot2::geom_sf(
+        ggplot2::aes(geometry = geom, fill = value), data = on_map[has_value, ],
+        color = "white", linewidth = 0.1
+      ) +
+      scale_fill_values(cells)
+  }
+  if (nlevels(cells$group) > 1) chart <- chart + ggplot2::facet_wrap(ggplot2::vars(group))
+  chart +
+    chart_theme() +
+    ggplot2::coord_sf(datum = NA) +
+    ggplot2::labs(
+      title = cells$measure[1], subtitle = describe_only_period(cells),
+      caption = paste(describe_map(on_map, areas, matched, data), collapse = "\n")
+    )
+}
+
+find_area_slice <- function(cells, slices) {
+  is_area <- vapply(slices, function(slice) {
+    names <- unique(as.character(cells[[slice]]))
+    level <- if (any(grepl(",", names, fixed = TRUE))) "counties" else "states"
+    any(!is.na(find_fips(names, level, NULL)))
+  }, NA)
+  if (any(is_area)) return(slices[is_area][1])
+  stop(
+    "A map needs a slice of counties or states, and this table has none. Its slices are: ",
+    shorten_list(slices), ".\n",
+    "To fix it, choose another type of chart, or export the table again sliced by county ",
+    "or state.", call. = FALSE
+  )
+}
+
+# Each period, and each category of another slice, gets its own map.
+make_map_groups <- function(cells, other) {
+  period <- describe_period(cells$period_start, cells$period_end)
+  parts <- c(
+    lapply(cells[other], as.character),
+    if (length(unique(period)) > 1) list(period)
+  )
+  if (!length(parts)) return(factor(rep("", nrow(cells))))
+  group <- do.call(paste, c(unname(parts), sep = ", "))
+  factor(group, levels = unique(group[order(cells$period_start)]))
+}
+
+get_boundaries <- function(matched) {
+  areas <- usmapdata::us_map(matched$level, data_year = matched$year)
+  if (matched$level == "counties") {
+    in_export <- areas$abbr[areas$fips %in% matched$fips]
+    return(areas[areas$abbr %in% in_export, ])
+  }
+  areas[areas$abbr != "PR" | areas$fips %in% matched$fips, ]
+}
+
+warn_unmatched_on_map <- function(names) {
+  if (!length(names)) return(invisible())
+  warning(
+    length(names), ngettext(length(names), " name is", " names are"),
+    " not on the map, because tidyslicer does not recognize ",
+    ngettext(length(names), "it", "them"), ": ", shorten_list(names), ".", call. = FALSE
+  )
+}
+
+describe_map <- function(cells, areas, matched, data) {
+  n_absent <- nrow(areas) * nlevels(cells$group) - nrow(cells)
+  c(
+    count_cells(cells),
+    if (n_absent) {
+      paste0("White areas are blank or not in the export (", n_absent, " not in the export).")
+    } else if (any(is.na(cells$value) & !cells$masked)) {
+      "White areas are blank."
+    },
+    if (length(matched$unmatched)) paste0("Names not on the map: ", length(matched$unmatched), "."),
+    describe_left_out(data)
+  )
+}

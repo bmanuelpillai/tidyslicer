@@ -182,7 +182,7 @@ test_that("tables that would give a wrong chart stop", {
 
 test_that("a missing ggplot2 gives the steps to install it", {
   local_mocked_bindings(requireNamespace = function(...) FALSE, .package = "base")
-  expect_error(check_ggplot2(), "install.packages(\"ggplot2\")", fixed = TRUE)
+  expect_error(check_package("ggplot2", "Charts need"), "install.packages(\"ggplot2\")", fixed = TRUE)
 })
 
 test_that("negative values are drawn, and small decimals fill the scale", {

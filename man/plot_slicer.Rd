@@ -9,9 +9,9 @@ plot_slicer(data, type = "auto", max_categories = 20)
 \arguments{
 \item{data}{A table from \code{\link[=read_slicer]{read_slicer()}} with one measure.}
 
-\item{type}{\code{"auto"}, \code{"line"}, \code{"bar"} or \code{"heatmap"}.}
+\item{type}{\code{"auto"}, \code{"line"}, \code{"bar"}, \code{"heatmap"} or \code{"map"}.}
 
-\item{max_categories}{The most categories to show. If there are more, the ones with
+\item{max_categories}{The most categories to show, except on a map. If there are more, the ones with
 the largest values are shown, and the note under the chart says so.}
 }
 \value{
@@ -36,6 +36,9 @@ charts.
 category and a column for each period. If there is only one period, the columns are
 the slice with fewer categories. This suits many categories over many periods.
 \item \code{"auto"}: lines if there are several periods, and bars if there is one.
+\item \code{"map"}: a map of counties or states, with a separate map for each period and for
+each category of a second slice. It needs the usmapdata package, and shows every
+area. See \code{\link[=add_fips]{add_fips()}} for how names are matched.
 }
 
 Categories keep the order they have in the export.
@@ -44,8 +47,9 @@ Categories keep the order they have in the export.
 \section{Masked and blank cells}{
 
 Masked cells are marked "10 or fewer" and are never drawn as a number. The mark is a
-hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap.
-Blank cells are left empty, and lines do not cross a masked, blank or absent period.
+hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap. On a
+map, masked areas are gray. Blank cells are left empty, and lines do not cross a
+masked, blank or absent period.
 The note under the chart counts both.
 
 "Total" and "None of the above" are left out.
@@ -53,7 +57,7 @@ The note under the chart counts both.
 
 \section{Reading the scale}{
 
-Bars and counts start at zero. Lines and heatmaps of percentages do not, so check the
+Bars and counts start at zero. Lines, heatmaps and maps of percentages do not, so check the
 numbers on the scale before you judge how large a change is.
 }
 
