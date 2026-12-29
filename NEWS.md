@@ -1,5 +1,7 @@
 # tidyslicer (development version)
 
+* New `compare_exports()` shows which cells changed between two exports of the same data,
+  because numbers in Cosmos for past dates can change later.
 * `read_slicer()` can read tables that have quarters down the side with a slice, such as
   counties, beside them.
 * Clearer messages when a function gets a file name instead of a table, and when
