@@ -73,6 +73,8 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 
 For a longer example that starts with a folder of exports and ends with a count of
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+To see examples of the maps, see
+[What the maps look like](https://bmanuelpillai.github.io/tidyslicer/articles/maps.html).
 
 ## What to know before you use it
 
