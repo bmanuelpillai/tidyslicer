@@ -20,10 +20,11 @@ Imports:
     tibble,
     utils
 Suggests:
-    ggplot2,
+    ggplot2 (>= 3.5.0),
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    usmapdata (>= 1.0.0)
 VignetteBuilder: knitr
 Language: en-US
 Config/testthat/edition: 3
