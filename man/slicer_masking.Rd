@@ -12,11 +12,11 @@ slicer_masking(data, by = c("source_file", "period_start", "period_end"))
 \item{by}{Names of the columns to group by, such as \code{"county_of_residence"}.}
 }
 \value{
-A tibble with the \code{by} columns and:
+A table with the \code{by} columns and:
 \describe{
 \item{cells}{Number of cells.}
 \item{masked}{Cells that said \verb{10 or fewer}, meaning 0 to 10.}
-\item{blank}{Cells that were empty.}
+\item{blank}{Cells that were empty, or that held an Excel error such as \verb{#N/A}.}
 \item{pct_missing}{Masked and blank cells as a percentage of all cells.}
 }
 }

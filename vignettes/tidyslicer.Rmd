@@ -25,12 +25,14 @@ list.files(folder)
 
 ## Save your password once
 
-For your own exports, run `usethis::edit_r_environ()`, add this line, save the
-file and restart R:
+For your own exports:
 
-```
-SLICER_PASSWORD=your_password
-```
+1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens a
+   settings file. If R says there is no package called 'usethis', type
+   `install.packages("usethis")` first.
+2. Add this line, with your own password after the equals sign:
+   `SLICER_PASSWORD=your_password`
+3. Save the file and restart R. In RStudio, choose Session > Restart R.
 
 After that, `read_slicer("my_exports")` finds the password by itself. The example
 files use the throwaway password `test-only`, so it is typed out here.
@@ -43,7 +45,8 @@ info[c("source_file", "measure", "date_start", "date_end")]
 info$filters[[1]]
 ```
 
-Compare the filters before you combine files. `read_slicer()` does not check that
+`info$filters[[1]]` shows all the filters of the first file. For the second file, use
+`[[2]]`, and so on. Compare the filters before you combine files. `read_slicer()` does not check that
 they match.
 
 ## Read the folder

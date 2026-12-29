@@ -18,8 +18,8 @@ default, \code{\link[=slicer_password]{slicer_password()}} is used. Files with n
 export?}
 }
 \value{
-A tibble with one row per file: \code{source_file}, \code{session_title},
-\code{session_id}, \code{data_model}, \code{population_base}, \code{filters} (a list column),
+A table with one row per file: \code{source_file}, \code{session_title},
+\code{session_id}, \code{data_model}, \code{population_base}, \code{filters} (see the example),
 \code{date_start}, \code{date_end}, \code{date_basis}, \code{measure} and \code{export_date}. With
 \code{include_user = TRUE} there is also \code{export_user}. Details missing from an export
 are \code{NA}.
@@ -39,5 +39,7 @@ example with \code{\link[=saveRDS]{saveRDS()}}, has no password.
 folder <- system.file("extdata", "yearly", package = "tidyslicer")
 info <- slicer_info(folder, password = "test-only")
 info
+
+# All the filters of the first file
 info$filters[[1]]
 }

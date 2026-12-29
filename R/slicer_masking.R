@@ -6,11 +6,11 @@
 #' @param data A table from [read_slicer()].
 #' @param by Names of the columns to group by, such as `"county_of_residence"`.
 #'
-#' @return A tibble with the `by` columns and:
+#' @return A table with the `by` columns and:
 #' \describe{
 #'   \item{cells}{Number of cells.}
 #'   \item{masked}{Cells that said `10 or fewer`, meaning 0 to 10.}
-#'   \item{blank}{Cells that were empty.}
+#'   \item{blank}{Cells that were empty, or that held an Excel error such as `#N/A`.}
 #'   \item{pct_missing}{Masked and blank cells as a percentage of all cells.}
 #' }
 #' @export

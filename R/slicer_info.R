@@ -6,8 +6,8 @@
 #' @param include_user Add `export_user`, the full name of the person who made the
 #'   export?
 #'
-#' @return A tibble with one row per file: `source_file`, `session_title`,
-#'   `session_id`, `data_model`, `population_base`, `filters` (a list column),
+#' @return A table with one row per file: `source_file`, `session_title`,
+#'   `session_id`, `data_model`, `population_base`, `filters` (see the example),
 #'   `date_start`, `date_end`, `date_basis`, `measure` and `export_date`. With
 #'   `include_user = TRUE` there is also `export_user`. Details missing from an export
 #'   are `NA`.
@@ -17,6 +17,8 @@
 #' folder <- system.file("extdata", "yearly", package = "tidyslicer")
 #' info <- slicer_info(folder, password = "test-only")
 #' info
+#'
+#' # All the filters of the first file
 #' info$filters[[1]]
 slicer_info <- function(path, password = NULL, include_user = FALSE) {
   if (!isTRUE(include_user) && !isFALSE(include_user)) {

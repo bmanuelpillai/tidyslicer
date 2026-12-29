@@ -7,16 +7,18 @@
 #' Slices can be on the top or the side. Dates can be years across the top, years
 #' or quarters down the side, or absent. A table with no dates gets the export's
 #' Session Date Range as its period. One measure and one or two slices are
-#' supported. Months, weeks, days and shorter periods are not.
+#' supported. Quarters across the top are not, and nor are months, weeks, days or
+#' shorter periods.
 #'
-#' A heading that is only a year is read as the whole year, even if the session
-#' ended partway through it. See `date_end` in [slicer_info()].
+#' A heading or label that is only a year, such as `2024`, is read as the whole
+#' year, even if the session covers only part of it. To check, see `date_start` and
+#' `date_end` in [slicer_info()].
 #'
 #' @section Masked and blank cells:
 #' Slicer Dicer shows small counts as `10 or fewer`. These have `masked = TRUE`
 #' and a missing `value`. The true count is anywhere from 0 to 10. Blank cells also
 #' have a missing `value`, but `masked` is `FALSE`: exports do not say why a cell
-#' is blank.
+#' is blank. Excel error cells, such as `#N/A`, are read as blank cells too.
 #'
 #' @section Unlocked copies:
 #' To open a password-protected file, the readxl package writes an unlocked copy
@@ -30,7 +32,7 @@
 #' @param password One or more passwords, each tried on every locked file. By
 #'   default, [slicer_password()] is used. Files with no password also work.
 #'
-#' @return A tibble with one row per table cell:
+#' @return A table with one row for each cell of the export:
 #' \describe{
 #'   \item{source_file}{File name, without its folder.}
 #'   \item{measure}{What was measured.}
@@ -39,7 +41,8 @@
 #'   \item{value}{The number. Percentages run from 0 to 100.}
 #'   \item{value_raw}{The cell as text.}
 #'   \item{masked}{`TRUE` if the cell said `10 or fewer`.}
-#'   \item{row_type}{`total`, `none_of_above` or `category`.}
+#'   \item{row_type}{`total`, `none_of_above` or `category`. Keep only the `category`
+#'     rows before you add values up, or people will be counted more than once.}
 #' }
 #' @export
 #' @examples

@@ -11,21 +11,30 @@ The password, as text. It is not shown in the console, so that others do
 not see it by accident.
 }
 \description{
-Reads the \code{SLICER_PASSWORD} environment variable. Save the password once in
-your \code{.Renviron} file and \code{\link[=read_slicer]{read_slicer()}} will find it.
+Gets the password that you saved as \code{SLICER_PASSWORD}. Save it once and
+\code{\link[=read_slicer]{read_slicer()}} will find it each time.
 }
-\details{
-R reads only one \code{.Renviron} file. If a project has its own, R ignores the one
-in your home folder while you work in that project, so add the line there too
-and keep that file out of version control.
+\section{Saving your password}{
+
+\enumerate{
+\item In the R console, type \code{usethis::edit_r_environ()} and press Enter. This opens
+a settings file called \code{.Renviron}. If R says there is no package called
+'usethis', type \code{install.packages("usethis")} first.
+\item Add this line, with your own password after the equals sign:
+\code{SLICER_PASSWORD=your_password}
+\item Save the file and restart R. In RStudio, choose Session > Restart R.
+}
+
+If your project folder has its own \code{.Renviron} file, R reads only that one, so add
+the line there too. Do not share or upload a file that holds your password.
 
 Avoid typing the password into a script or printing it, where others could see
 it.
 }
+
 \examples{
 \dontrun{
-# Add this line to .Renviron, then restart R:
-# SLICER_PASSWORD=your_password
+# Opens the settings file where you save the password
 usethis::edit_r_environ()
 }
 }

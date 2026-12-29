@@ -1,11 +1,18 @@
 #' Get the saved Slicer Dicer password
 #'
-#' Reads the `SLICER_PASSWORD` environment variable. Save the password once in
-#' your `.Renviron` file and [read_slicer()] will find it.
+#' Gets the password that you saved as `SLICER_PASSWORD`. Save it once and
+#' [read_slicer()] will find it each time.
 #'
-#' R reads only one `.Renviron` file. If a project has its own, R ignores the one
-#' in your home folder while you work in that project, so add the line there too
-#' and keep that file out of version control.
+#' @section Saving your password:
+#' 1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens
+#'    a settings file called `.Renviron`. If R says there is no package called
+#'    'usethis', type `install.packages("usethis")` first.
+#' 2. Add this line, with your own password after the equals sign:
+#'    `SLICER_PASSWORD=your_password`
+#' 3. Save the file and restart R. In RStudio, choose Session > Restart R.
+#'
+#' If your project folder has its own `.Renviron` file, R reads only that one, so add
+#' the line there too. Do not share or upload a file that holds your password.
 #'
 #' Avoid typing the password into a script or printing it, where others could see
 #' it.
@@ -15,8 +22,7 @@
 #' @export
 #' @examples
 #' \dontrun{
-#' # Add this line to .Renviron, then restart R:
-#' # SLICER_PASSWORD=your_password
+#' # Opens the settings file where you save the password
 #' usethis::edit_r_environ()
 #' }
 slicer_password <- function() {

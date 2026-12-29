@@ -15,7 +15,7 @@ are in different folders.}
 default, \code{\link[=slicer_password]{slicer_password()}} is used. Files with no password also work.}
 }
 \value{
-A tibble with one row per table cell:
+A table with one row for each cell of the export:
 \describe{
 \item{source_file}{File name, without its folder.}
 \item{measure}{What was measured.}
@@ -24,7 +24,8 @@ A tibble with one row per table cell:
 \item{value}{The number. Percentages run from 0 to 100.}
 \item{value_raw}{The cell as text.}
 \item{masked}{\code{TRUE} if the cell said \verb{10 or fewer}.}
-\item{row_type}{\code{total}, \code{none_of_above} or \code{category}.}
+\item{row_type}{\code{total}, \code{none_of_above} or \code{category}. Keep only the \code{category}
+rows before you add values up, or people will be counted more than once.}
 }
 }
 \description{
@@ -36,10 +37,12 @@ cell. If any file cannot be read in full, it stops and returns nothing.
 Slices can be on the top or the side. Dates can be years across the top, years
 or quarters down the side, or absent. A table with no dates gets the export's
 Session Date Range as its period. One measure and one or two slices are
-supported. Months, weeks, days and shorter periods are not.
+supported. Quarters across the top are not, and nor are months, weeks, days or
+shorter periods.
 
-A heading that is only a year is read as the whole year, even if the session
-ended partway through it. See \code{date_end} in \code{\link[=slicer_info]{slicer_info()}}.
+A heading or label that is only a year, such as \code{2024}, is read as the whole
+year, even if the session covers only part of it. To check, see \code{date_start} and
+\code{date_end} in \code{\link[=slicer_info]{slicer_info()}}.
 }
 
 \section{Masked and blank cells}{
@@ -47,7 +50,7 @@ ended partway through it. See \code{date_end} in \code{\link[=slicer_info]{slice
 Slicer Dicer shows small counts as \verb{10 or fewer}. These have \code{masked = TRUE}
 and a missing \code{value}. The true count is anywhere from 0 to 10. Blank cells also
 have a missing \code{value}, but \code{masked} is \code{FALSE}: exports do not say why a cell
-is blank.
+is blank. Excel error cells, such as \verb{#N/A}, are read as blank cells too.
 }
 
 \section{Unlocked copies}{

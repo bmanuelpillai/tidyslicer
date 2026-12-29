@@ -19,22 +19,33 @@ affiliated with it.
 
 tidyslicer needs R 4.2 or later.
 
+In the R console, type these two lines, pressing Enter after each one. The first
+installs pak, a package that installs other packages.
+
 ```r
-# install.packages("pak")
+install.packages("pak")
 pak::pak("bmanuelpillai/tidyslicer")
 ```
 
-While the repository is private, you need access to it and a GitHub token saved in
-R. `usethis::create_github_token()` and `gitcreds::gitcreds_set()` set one up.
+While tidyslicer is private, you also need access to it on GitHub and a GitHub
+token, which works like a password that lets R download it. To set one up:
+
+1. Type `install.packages(c("usethis", "gitcreds"))`.
+2. Type `usethis::create_github_token()`. Your browser opens GitHub, where you create
+   the token and copy it.
+3. Type `gitcreds::gitcreds_set()` and paste the token when R asks for it.
 
 ## Save your password
 
-1. Run `usethis::edit_r_environ()`.
-2. Add this line: `SLICER_PASSWORD=your_password`
-3. Save the file and restart R.
+1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens a
+   settings file called `.Renviron`. If R says there is no package called 'usethis',
+   type `install.packages("usethis")` first.
+2. Add this line, with your own password after the equals sign:
+   `SLICER_PASSWORD=your_password`
+3. Save the file and restart R. In RStudio, choose Session > Restart R.
 
-If a project has its own `.Renviron`, R ignores the one in your home folder while
-you work in that project. Add the line there too, and keep that file out of git.
+If your project folder has its own `.Renviron` file, R reads only that one, so add the
+line there too. Do not share or upload a file that holds your password.
 
 ## Example
 
@@ -74,7 +85,7 @@ the masked cells, see `vignette("tidyslicer")`.
 - **Masked counts:** `10 or fewer` becomes a missing `value` with `masked = TRUE`.
   The true count is anywhere from 0 to 10.
 - **Blank cells:** these are missing too, but `masked` is `FALSE`. Exports do not
-  say why a cell is blank.
+  say why a cell is blank. Excel error cells, such as `#N/A`, are read as blank too.
 - **Totals:** rows for "Total" and "None of the above" are kept. Use `row_type` to
   leave them out before you add anything up.
 - **Repeated rows:** if the same measure, slices and period appear twice, in one file
