@@ -21,13 +21,6 @@ set.seed(2024)
 georgia <- usmapdata::fips_data("counties")
 georgia <- georgia[georgia$abbr == "GA", ]
 children <- round(exp(runif(nrow(georgia), log(60), log(20000))))
-population <- data.frame(
-  GEOID = rep(georgia$fips, 2),
-  year = 2024,
-  AGEGROUP = rep(c("All ages", "Age 5 to 9 years"), each = nrow(georgia)),
-  value = c(children * 15, children)
-)
-
 patients <- round(children * 2 / 5 * runif(nrow(georgia), 0.2, 0.9))
 patients[georgia$county == "Fulton County"] <-
   round(children[georgia$county == "Fulton County"] * 2 / 5 * 1.1)
@@ -44,6 +37,7 @@ counts <- data.frame(
   row_type = "category"
 )
 counts <- add_fips(counts)
+counts$population <- children
 ```
 
 A count of patients does not say how much of a county is in Cosmos. To find out, divide it
@@ -70,48 +64,22 @@ counts <- add_fips(read_slicer("my_exports"))
 counts <- counts[format(counts$period_start, "%Y") == "2024", ]
 ```
 
-## 2. Download the population
+## 2. Add the population
 
-This downloads the Census Bureau's 2024 population estimates for every county. Nothing from
-your export is sent.
+`add_population()` downloads the census numbers for every county and adds the right one to
+each row. Nothing from your export is sent.
 
 ```{r, eval = FALSE}
-population <- tidycensus::get_estimates(
-  geography = "county", product = "characteristics",
-  breakdown = "AGEGROUP", breakdown_labels = TRUE,
-  vintage = 2024, year = 2024
-)
+counts <- add_population(counts, year = 2024, ages = "5 to 9")
 ```
 
-`year` is the year you want, from 2020 on. `vintage` is the year the Census Bureau published
-the estimates for, so it is the same as `year` or later.
+County ages come in groups of five years, so choose the group that holds your ages. To see
+all the groups, type `?add_population`.
 
-County ages come in groups of five years, so keep the group that holds your ages. To see
-all the groups, type `unique(population$AGEGROUP)`.
+A county that is not in the census table gets an empty population, and a warning says so.
+Puerto Rico is not in these estimates.
 
-```{r}
-population <- population[population$AGEGROUP == "Age 5 to 9 years", ]
-```
-
-## 3. Join the two tables
-
-```{r}
-counts$population <- population$value[match(counts$fips, population$GEOID)]
-```
-
-This keeps every row of your table, in the same order. Next, list the counties that did not
-get a population:
-
-```{r}
-is_county <- counts$row_type == "category"
-unique(counts$county_of_residence[is_county & is.na(counts$population)])
-```
-
-`character(0)` means that every county has one. If Connecticut's counties are listed, your
-export uses the old counties and the census table uses the planning regions that replaced
-them in 2022. Puerto Rico is not in these estimates.
-
-## 4. Work out the share
+## 3. Work out the share
 
 Ages 5 and 6 are two of the five years in the group, so this takes two fifths of it. That
 assumes each age has the same number of children, which is only roughly true. Say so when
@@ -142,7 +110,7 @@ More patients than residents is a warning sign, not a mistake to hide. The censu
 an estimate, some patients have moved, and an address in Epic can be out of date. Report
 these counties instead of changing them to 100%.
 
-## 5. Map the share
+## 4. Map the share
 
 `plot_slicer()` draws the `value` column, so make a copy of the table and put the share
 there. The `%` sign tells tidyslicer that the values are percentages.
@@ -165,20 +133,17 @@ The ACS needs a free key. [Ask the Census Bureau for one](https://api.census.gov
 then save it the way you saved your Slicer Dicer password, on its own line in `.Renviron`:
 `CENSUS_API_KEY=your_key`. Restart R afterwards.
 
-For the population, use this in step 2. The two codes are boys and girls aged 5 to 9.
+Then add `source = "acs"` in step 2:
 
 ```{r, eval = FALSE}
-survey <- tidycensus::get_acs(
-  geography = "county", variables = c("B01001_004", "B01001_028"), year = 2024
-)
-totals <- tapply(survey$estimate, survey$GEOID, sum)
-population <- data.frame(GEOID = names(totals), value = as.vector(totals))
+counts <- add_population(counts, year = 2024, ages = "5 to 9", source = "acs")
 ```
 
-Then go straight to step 3. County numbers combine five years, so `year = 2024` means 2020
-to 2024.
+County numbers combine five years, so `year = 2024` means 2020 to 2024. The new column
+`population_margin` holds the margin of error.
 
-To add a factor, such as median household income, join it the same way:
+To add a factor, such as median household income, download it with tidycensus and use the
+`fips` column to join it:
 
 ```{r, eval = FALSE}
 income <- tidycensus::get_acs(geography = "county", variables = "B19013_001", year = 2024)
@@ -192,8 +157,8 @@ A factor like this describes everyone in the county, not the Cosmos patients who
 
 ## States
 
-For an export by state, use `add_fips(counts, "state_of_residence")` in step 1 and
-`geography = "state"` in step 2.
+For an export by state, use `add_fips(counts, "state_of_residence")` in step 1. The other
+steps are the same.
 
 ## What to say in a report
 
