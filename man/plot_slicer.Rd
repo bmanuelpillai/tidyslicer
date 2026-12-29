@@ -15,8 +15,9 @@ plot_slicer(data, type = "auto", max_categories = 20)
 the largest values are shown, and the note under the chart says so.}
 }
 \value{
-A ggplot2 chart. Change it with ggplot2, or save it with
-\code{ggplot2::ggsave("my_chart.png")}.
+A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
+first: \code{chart <- plot_slicer(counts)}, and then
+\code{ggplot2::ggsave("my_chart.png", chart)}.
 }
 \description{
 Chooses a chart that suits the table, or draws the type you ask for. Needs the

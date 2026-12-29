@@ -176,4 +176,32 @@ test_that("a missing ggplot2 gives the steps to install it", {
   expect_error(check_ggplot2(), "install.packages(\"ggplot2\")", fixed = TRUE)
 })
 
+test_that("negative values are drawn, and small decimals fill the scale", {
+  data <- make_counts(c("A", "B"), value = c(-15, 20))
+  expect_setequal(layer(plot_slicer(data, type = "bar"), 1)$x, c(-15, 20))
+  expect_false("grey50" %in% layer(plot_slicer(data, type = "heatmap"), 1)$fill)
+  over_time <- plot_slicer(make_counts("A", 2018:2019, c(-15, 20)))
+  expect_identical(layer(over_time, 2)$y, c(-15, 20))
+  expect_identical(start_at_zero(c(0.1, 0.4)), c(0, 0.4))
+  expect_identical(start_at_zero(c(0, 0)), c(0, 1))
+})
+
+test_that("masked marks are not hidden in the first or last period", {
+  cells <- rbind(make_counts(c("A", "B"), 2018:2020), make_counts(c("A", "B"), 2018:2020))
+  data <- cbind(cells[1:3], sex = rep(c("Female", "Male"), each = 6), cells[4:9])
+  data$masked <- data$period_start != as.Date("2019-01-01")
+  data$value[data$masked] <- NA
+  marks <- layer(plot_slicer(data), 3)
+  expect_identical(nrow(marks), 8L)
+  expect_false(anyNA(marks$x))
+})
+
+test_that("a line chart keeps every period when small categories are left out", {
+  data <- rbind(make_counts(c("A", "B"), 2020, c(500, 600)), make_counts("C", 2019:2020, 1:2))
+  chart <- plot_slicer(data, max_categories = 2)
+  expect_draws(chart)
+  years <- ggplot2::ggplot_build(chart)$layout$panel_params[[1]]$x$get_labels()
+  expect_identical(years, c("2019", "2020"))
+})
+
 grDevices::dev.off()

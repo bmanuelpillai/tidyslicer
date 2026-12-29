@@ -34,8 +34,9 @@
 #' @param max_categories The most categories to show. If there are more, the ones with
 #'   the largest values are shown, and the note under the chart says so.
 #'
-#' @return A ggplot2 chart. Change it with ggplot2, or save it with
-#'   `ggplot2::ggsave("my_chart.png")`.
+#' @return A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
+#'   first: `chart <- plot_slicer(counts)`, and then
+#'   `ggplot2::ggsave("my_chart.png", chart)`.
 #' @export
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' folder <- system.file("extdata", "yearly", package = "tidyslicer")
@@ -58,8 +59,12 @@ plot_slicer <- function(data, type = "auto", max_categories = 20) {
   sides <- choose_sides(cells, slices, type, has_periods)
   shown <- keep_largest(sides, max_categories)
   notes <- describe_chart(shown, sides, data)
-  draw <- switch(type, line = draw_lines, bar = draw_bars, heatmap = draw_heatmap)
-  chart <- draw(shown)
+  chart <- switch(
+    type,
+    line = draw_lines(shown, find_periods(cells)),
+    bar = draw_bars(shown),
+    heatmap = draw_heatmap(shown)
+  )
   chart + ggplot2::labs(title = cells$measure[1], caption = paste(notes, collapse = "\n"))
 }
 
@@ -103,7 +108,7 @@ stop_one_period <- function() {
 check_max_categories <- function(n) {
   is_whole <- is.numeric(n) && length(n) == 1 && is.finite(n) && n >= 1 && n == round(n)
   if (!is_whole) {
-    stop("`max_categories` must be one whole number, such as 20.", call. = FALSE)
+    stop("`max_categories` must be one whole number of 1 or more, such as 20.", call. = FALSE)
   }
 }
 
@@ -233,12 +238,15 @@ describe_chart <- function(shown, cells, data) {
   )
 }
 
-draw_lines <- function(cells) {
+find_periods <- function(cells) {
+  unique(cells[order(cells$period_start), c("period_start", "period_end")])
+}
+
+draw_lines <- function(cells, periods) {
   cells <- cells[order(cells$category, cells$group, cells$period_start), ]
   cells$run <- number_runs(cells)
   has_value <- !is.na(cells$value)
   is_masked <- cells$masked
-  periods <- unique(cells[order(cells$period_start), c("period_start", "period_end")])
   dodge <- ggplot2::position_dodge(width = min(diff(as.numeric(periods$period_start))) / 4)
 
   chart <- ggplot2::ggplot(
@@ -252,7 +260,6 @@ draw_lines <- function(cells) {
     ggplot2::scale_x_date(
       breaks = periods$period_start,
       labels = describe_period(periods$period_start, periods$period_end),
-      limits = range(periods$period_start),
       guide = ggplot2::guide_axis(check.overlap = TRUE)
     ) +
     scale_values(cells, "y") +
@@ -268,7 +275,9 @@ draw_lines <- function(cells) {
       ggplot2::scale_shape_manual(values = 1, name = NULL)
   }
   if (nlevels(cells$group) == 1) chart <- chart + ggplot2::guides(color = "none")
-  chart
+  # Limits on the scale itself would hide masked marks that sit beside the first or last
+  # period
+  chart + ggplot2::expand_limits(x = range(periods$period_start))
 }
 
 # A run is a stretch of periods with values and no break between them.
@@ -337,7 +346,10 @@ draw_heatmap <- function(cells) {
 
 is_percent <- function(cells) any(grepl("%", cells$value_raw, fixed = TRUE))
 
-start_at_zero <- function(range) c(0, max(range, 1))
+start_at_zero <- function(values) {
+  limits <- range(0, values)
+  if (limits[1] == limits[2]) c(0, 1) else limits
+}
 
 label_values <- function(cells) {
   unit <- if (is_percent(cells)) "%"
