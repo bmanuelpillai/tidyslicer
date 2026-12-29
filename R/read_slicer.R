@@ -55,9 +55,7 @@
 #' counts
 #'
 #' # With your password saved, only the folder is needed. See ?slicer_password.
-#' \dontrun{
-#' counts <- read_slicer("my_exports")
-#' }
+#' # counts <- read_slicer("my_exports")
 read_slicer <- function(path, password = NULL) {
   tables <- read_each(path, password, parse_table)
   stop_if_slices_differ(tables)

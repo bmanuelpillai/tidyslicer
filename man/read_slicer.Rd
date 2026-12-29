@@ -71,7 +71,5 @@ counts <- read_slicer(folder, password = "test-only")
 counts
 
 # With your password saved, only the folder is needed. See ?slicer_password.
-\dontrun{
-counts <- read_slicer("my_exports")
-}
+# counts <- read_slicer("my_exports")
 }

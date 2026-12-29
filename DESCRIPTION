@@ -1,5 +1,5 @@
 Package: tidyslicer
-Title: Read Epic Cosmos Slicer Dicer Exports into Tidy Tables
+Title: Read 'Epic Cosmos' 'Slicer Dicer' Exports into Tidy Tables
 Version: 0.2.0
 Authors@R:
     person("Bevin", "Manuelpillai", , "bevin.manuelpillai@emory.edu",

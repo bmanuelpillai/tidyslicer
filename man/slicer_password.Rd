@@ -33,8 +33,8 @@ it.
 }
 
 \examples{
-\dontrun{
-# Opens the settings file where you save the password
-usethis::edit_r_environ()
+# Gets your password if you have saved one
+if (nzchar(Sys.getenv("SLICER_PASSWORD"))) {
+  password <- slicer_password()
 }
 }
