@@ -41,3 +41,10 @@ repos:
         entry: (?i)password(=(?!your_password)[^\s"'=(),]|\s*(=|<-)\s*["'](?!(test-only|hunter2|wrong)["'])[^"'])
         language: pygrep
         types: [text]
+
+      - id: no-passwords-in-calls
+        name: no passwords typed into function calls
+        description: Finds passwords inside c() and ones given without an argument name.
+        entry: (?i)(password\s*=\s*c\((?:[^)]*,)?|\b(read_slicer|slicer_info)\((?:[^,()]|\([^()]*\))+,)\s*["'](?!(test-only|hunter2|wrong)["'])[^"']
+        language: pygrep
+        types: [text]

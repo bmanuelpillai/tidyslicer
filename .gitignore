@@ -17,4 +17,5 @@ tests/testthat/_problems/
 .RData
 .Rproj.user
 *.Rcheck
+tidyslicer-Ex.R
 *.tar.gz

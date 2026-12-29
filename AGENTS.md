@@ -44,7 +44,8 @@ A wrong number is worse than an error.
   is blank.
 - Never average, add up or drop repeated rows.
 - Never hard-code row numbers, years, county names or numbers of columns.
-- Only blank years are filled from the row above. Never fill anything else.
+- Only blank years are filled from the row above, and only when another label follows
+  the year. Never fill anything else.
 
 ## What exports look like
 
@@ -75,7 +76,8 @@ A wrong number is worse than an error.
 - Errors about files, passwords and tables use `abort()` with a `tidyslicer_` class,
   not `stop()`. The class lets every failed file be reported together, and leaving
   out the call keeps typed passwords from being shown.
-- Keep required packages to readxl (1.6.0 or later, for passwords) and tibble.
+- Keep required packages to readxl (1.6.0 or later, for passwords) and tibble. utils is
+  also listed in `DESCRIPTION`, but it comes with R.
 - Run `devtools::test()`. Run `devtools::document()` after changing help comments.
 - `tests/testthat/_snaps/baseline.md` records current results and messages. Read every
   difference before accepting it. A changed number is a bug until shown otherwise.
