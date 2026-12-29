@@ -1,3 +1,9 @@
+# tidyslicer 0.2.1
+
+* `?read_slicer` says that a total for all years may get the dates of the last year.
+* The README links to the guide and says how to report a problem safely.
+* The examples in the help pages can all be run.
+
 # tidyslicer 0.2.0
 
 ## Clearer messages
