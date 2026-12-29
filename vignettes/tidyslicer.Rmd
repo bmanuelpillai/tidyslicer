@@ -8,8 +8,9 @@ vignette: >
 ---
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-options(pillar.width = 90)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", R.options = list(pillar.width = 90)
+)
 ```
 
 This guide reads a folder of Slicer Dicer exports from
