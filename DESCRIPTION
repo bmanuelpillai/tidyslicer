@@ -9,6 +9,8 @@ Description: Reads password-protected 'Excel' exports from the 'Slicer Dicer'
     with one row per cell. Works out the direction of each table, reads periods
     as dates, and keeps masked counts separate from blank cells.
 License: MIT + file LICENSE
+URL: https://github.com/bmanuelpillai/tidyslicer
+BugReports: https://github.com/bmanuelpillai/tidyslicer/issues
 Encoding: UTF-8
 Depends:
     R (>= 4.2)

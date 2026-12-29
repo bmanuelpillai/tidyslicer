@@ -8,4 +8,5 @@
 (^|/)~\$
 ^tests/testthat/_problems$
 ^AGENTS\.md$
+^LICENSE\.md$
 ^tidyslicer-Ex\.R$
