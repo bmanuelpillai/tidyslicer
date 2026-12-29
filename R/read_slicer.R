@@ -14,6 +14,9 @@
 #' year, even if the session covers only part of it. To check, see `date_start` and
 #' `date_end` in [slicer_info()].
 #'
+#' If a table has a total for all years with no year beside it, check that row.
+#' tidyslicer may give it the dates of the last year.
+#'
 #' @section Masked and blank cells:
 #' Slicer Dicer shows small counts as `10 or fewer`. These have `masked = TRUE`
 #' and a missing `value`. The true count is anywhere from 0 to 10. Blank cells also

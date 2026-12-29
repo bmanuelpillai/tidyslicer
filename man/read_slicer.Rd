@@ -43,6 +43,9 @@ shorter periods.
 A heading or label that is only a year, such as \code{2024}, is read as the whole
 year, even if the session covers only part of it. To check, see \code{date_start} and
 \code{date_end} in \code{\link[=slicer_info]{slicer_info()}}.
+
+If a table has a total for all years with no year beside it, check that row.
+tidyslicer may give it the dates of the last year.
 }
 
 \section{Masked and blank cells}{
