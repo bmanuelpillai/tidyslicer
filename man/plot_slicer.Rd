@@ -37,8 +37,9 @@ category and a column for each period. If there is only one period, the columns 
 the slice with fewer categories. This suits many categories over many periods.
 \item \code{"auto"}: lines if there are several periods, and bars if there is one.
 \item \code{"map"}: a map of counties or states, with a separate map for each period and for
-each category of a second slice. It needs the usmapdata package, and shows every
-area. See \code{\link[=add_fips]{add_fips()}} for how names are matched.
+each category of a second slice. It needs the usmapdata package. A county map shows
+every county of the states in your table. States need their full names. See
+\code{\link[=add_fips]{add_fips()}} for how names are matched.
 }
 
 Categories keep the order they have in the export.

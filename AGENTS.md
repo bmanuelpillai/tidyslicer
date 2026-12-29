@@ -45,7 +45,8 @@ A wrong number is worse than an error.
 - Never average, add up or drop repeated rows.
 - A chart never draws a masked or blank cell as a number, or joins a line across one.
   It says how many cells are masked or blank, and which categories are left out.
-- Never guess a county or state. List the names that do not match.
+- Never guess a county or state. List the names that do not match. A name that is both
+  a county and a city is matched to the county, and tidyslicer says so.
 - Never hard-code row numbers, years, county names or numbers of columns.
 - Only blank years are filled from the row above, and only when another label follows
   the year. Never fill anything else.
@@ -70,8 +71,8 @@ A wrong number is worse than an error.
 | `R/read_cells.R` | The only place a workbook is opened |
 | `R/parse.R` | Turns cells into a header and a tidy table |
 | `R/conditions.R` | Makes the errors |
-| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R` |
-| `R/plot_map.R` | Draws the map for `plot_slicer()` | The functions users call |
+| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R` | The functions users call |
+| `R/plot_map.R` | Draws the map for `plot_slicer()` |
 | `data-raw/make_test_files.py` | Makes every test file |
 
 ## Making changes

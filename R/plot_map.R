@@ -37,7 +37,12 @@ draw_map <- function(cells, slices, data) {
       ) +
       scale_fill_values(cells)
   }
-  if (nlevels(cells$group) > 1) chart <- chart + ggplot2::facet_wrap(ggplot2::vars(group))
+  if (nlevels(cells$group) > 1) {
+    # The empty layer gives a map to a period or group that has only blank cells
+    chart <- chart +
+      ggplot2::geom_blank(data = unique(cells["group"])) +
+      ggplot2::facet_wrap(ggplot2::vars(group), drop = FALSE)
+  }
   chart +
     chart_theme() +
     ggplot2::coord_sf(datum = NA) +
@@ -48,15 +53,17 @@ draw_map <- function(cells, slices, data) {
 }
 
 find_area_slice <- function(cells, slices) {
-  is_area <- vapply(slices, function(slice) {
+  found <- lapply(slices, function(slice) {
     names <- unique(as.character(cells[[slice]]))
-    level <- if (any(grepl(",", names, fixed = TRUE))) "counties" else "states"
-    any(!is.na(find_fips(names, level, NULL)))
-  }, NA)
-  if (any(is_area)) return(slices[is_area][1])
+    # Codes such as MD and PA are also jobs or test results
+    look_up_areas(names[nchar(names) > 2])
+  })
+  n_matched <- vapply(found, function(x) sum(!is.na(x$fips)), 1L)
+  is_state <- vapply(found, function(x) x$level == "states", NA)
+  if (any(n_matched > 0)) return(slices[order(n_matched == 0, is_state, -n_matched)][1])
   stop(
-    "A map needs a slice of counties or states, and this table has none. Its slices are: ",
-    shorten_list(slices), ".\n",
+    "A map needs a slice of counties, such as \"FULTON, GA\", or states with full names, ",
+    "such as \"Georgia\". This table has none. Its slices are: ", shorten_list(slices), ".\n",
     "To fix it, choose another type of chart, or export the table again sliced by county ",
     "or state.", call. = FALSE
   )
@@ -100,6 +107,9 @@ describe_map <- function(cells, areas, matched, data) {
       paste0("White areas are blank or not in the export (", n_absent, " not in the export).")
     } else if (any(is.na(cells$value) & !cells$masked)) {
       "White areas are blank."
+    },
+    if (length(matched$ambiguous)) {
+      paste0("Matched to the county, not the city: ", paste(matched$ambiguous, collapse = "; "), ".")
     },
     if (length(matched$unmatched)) paste0("Names not on the map: ", length(matched$unmatched), "."),
     describe_left_out(data)

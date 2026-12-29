@@ -62,7 +62,50 @@ test_that("each period and group gets its own map", {
 
 test_that("a map needs counties or states", {
   data <- make_areas(c("0 to 4", "5 to 9"), "age_group")
-  expect_error(plot_slicer(data, type = "map"), "needs a slice of counties or states.*age_group")
+  expect_error(plot_slicer(data, type = "map"), "needs a slice of counties.*age_group")
+})
+
+test_that("a map of only old Connecticut counties works", {
+  chart <- plot_slicer(make_areas(c("HARTFORD, CT", "NEW HAVEN, CT")), type = "map")
+  expect_silent(ggplot2::ggplotGrob(chart))
+  expect_identical(nrow(map_layer(chart, 1)), 8L)
+})
+
+test_that("codes that look like states are not mapped", {
+  codes <- make_areas(c("MD", "NP", "PA"), "provider_type")
+  expect_error(plot_slicer(codes, type = "map"), "states with full names")
+
+  areas <- make_areas(rep(c("FULTON, GA", "COBB, GA"), each = 3))
+  both <- cbind(areas[1:2], provider_type = codes$provider_type, areas[3:9])
+  chart <- plot_slicer(both, type = "map")
+  expect_identical(levels(chart$layers[[2]]$data$group), c("MD", "NP", "PA"))
+  expect_identical(unique(chart$layers[[2]]$data$fips), c("13121", "13067"))
+})
+
+test_that("a period with only blank cells or unknown names still gets a map", {
+  years <- rbind(make_areas("FULTON, GA", value = NA_real_), make_areas("FULTON, GA", value = 50))
+  years$period_start[1] <- as.Date("2023-01-01")
+  years$period_end[1] <- as.Date("2023-12-31")
+  n_maps <- function(chart) nrow(ggplot2::ggplot_build(chart)$layout$layout)
+  chart <- plot_slicer(years, type = "map")
+  expect_silent(ggplot2::ggplotGrob(chart))
+  expect_identical(n_maps(chart), 2L)
+  expect_identical(nrow(map_layer(chart, 1)), 318L)
+
+  unknown <- years
+  unknown$county_of_residence[1] <- "FULTN, GA"
+  expect_warning(chart <- plot_slicer(unknown, type = "map"), "FULTN, GA")
+  expect_identical(n_maps(chart), 2L)
+
+  years$value <- NA_real_
+  expect_identical(n_maps(plot_slicer(years, type = "map")), 2L)
+})
+
+test_that("a map draws negative values, and says when a county was chosen over a city", {
+  data <- make_areas(c("RICHMOND, VA", "NORFOLK, VA"), value = c(-5, 5))
+  expect_message(chart <- plot_slicer(data, type = "map"), "RICHMOND, VA")
+  expect_false("grey50" %in% map_layer(chart, 2)$fill)
+  expect_match(chart$labels$caption, "Matched to the county, not the city: RICHMOND, VA.", fixed = TRUE)
 })
 
 grDevices::dev.off()
