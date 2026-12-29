@@ -1,3 +1,25 @@
+# tidyslicer 0.2.0
+
+## Clearer messages
+
+* Messages say which row, cell or slice has the problem, and give one fix that
+  matches it.
+* A damaged file is no longer reported as a wrong password.
+* Long messages are shortened so that R does not cut off the advice at the end.
+
+## Fixes
+
+* `slicer_masking()` works with plain data frames, such as the result of `merge()`.
+* `slicer_masking()` stops if `by` names one of the summary's own columns.
+* `split_county()` returns text columns for a table with no rows.
+* Folders whose names end in `.xlsx` are no longer read as files.
+
+## Help pages
+
+* The steps for saving a password say where to type and how to restart R.
+* `?read_slicer` lists the layouts that do not work, and says that Excel error cells
+  are read as blanks.
+
 # tidyslicer 0.1.0
 
 * First version, with `read_slicer()`, `slicer_info()`, `slicer_masking()`,
