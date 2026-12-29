@@ -70,7 +70,7 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `slicer_password()` | Finds your saved password, without showing it |
 
 For a longer example that starts with a folder of exports and ends with a count of
-the masked cells, see [the guide](vignettes/tidyslicer.Rmd).
+the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
 
 ## What to know before you use it
 
