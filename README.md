@@ -4,6 +4,9 @@ tidyslicer is an R package for people who use Slicer Dicer in
 [Epic Cosmos](https://cosmos.epic.com/). It reads the password-protected Excel
 files you export and puts them in one tidy table, with one row for each cell.
 
+The [tidyslicer website](https://bmanuelpillai.github.io/tidyslicer/) has a guide and a
+page for each function.
+
 ```r
 counts <- read_slicer("my_exports")
 ```
