@@ -59,10 +59,7 @@ read_slicer <- function(path, password = NULL) {
   tables <- read_each(path, password, parse_table)
   stop_if_slices_differ(tables)
   stop_if_rows_repeat(tables)
-  # Files can hold the same slices in a different order.
-  column_order <- names(tables[[1]])
-  same_order <- lapply(tables, function(table) table[column_order])
-  do.call(rbind, same_order)
+  do.call(rbind, tables)
 }
 
 stop_if_slices_differ <- function(tables) {

@@ -210,6 +210,13 @@ test_that("messages about labels say where to look and give one fix", {
   expect_no_match(across, "one measure and one or two slices", fixed = TRUE)
 })
 
+test_that("two slices down the side", {
+  x <- table_of(c(NA, NA, "Patients"), c("Sex", "County"), c("F", "A", "1"), c("M", "A", "2"))
+  expect_identical(x$sex, c("F", "M"))
+  expect_identical(x$county, c("A", "A"))
+  expect_identical(x$value, c(1, 2))
+})
+
 test_that("period labels accept any dash or spacing", {
   for (x in c("Jan 1 \u2013 Dec 312018", "Jan 1 - Dec 31 2018", "Jan 1\u2014Dec 31\n2018", "January 1 \u2212 December 31, 2018")) {
     expect_identical(parse_period(x), list(start = as.Date("2018-01-01"), end = as.Date("2018-12-31")))

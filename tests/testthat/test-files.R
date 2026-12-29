@@ -15,7 +15,7 @@ test_that("each password is tried on each file", {
 test_that("files with no password need none", {
   old <- Sys.getenv("SLICER_PASSWORD", NA)
   Sys.unsetenv("SLICER_PASSWORD")
-  on.exit(if (!is.na(old)) Sys.setenv(SLICER_PASSWORD = old))
+  on.exit(if (is.na(old)) Sys.unsetenv("SLICER_PASSWORD") else Sys.setenv(SLICER_PASSWORD = old))
   expect_identical(read_slicer(fixture("no_password"))$value, 77)
   e <- expect_error(read_slicer(fixture("batch_1")), class = "tidyslicer_no_password")
   expect_match(conditionMessage(e), "batch_1.xlsx", fixed = TRUE)
@@ -30,7 +30,6 @@ test_that("files with no password need none", {
   ))
   Sys.setenv(SLICER_PASSWORD = "test-only")
   expect_identical(nrow(read_slicer(fixture("batch_1"))), 3L)
-  Sys.unsetenv("SLICER_PASSWORD")
 })
 
 test_that("the saved password is returned but not printed", {
@@ -94,6 +93,15 @@ test_that("long messages keep their advice", {
   expect_match(text, "60 of 60")
   expect_match(text, "and 15 more", fixed = TRUE)
   expect_match(text, "Fix these first", fixed = TRUE)
+})
+
+test_that("files with the same slices in a different order combine", {
+  x <- read_test("two_slices", "two_slices_swapped")
+  swapped <- x[x$source_file == "two_slices_swapped.xlsx", ]
+  expect_identical(swapped$state_of_residence, c("Florida", "Florida"))
+  expect_identical(swapped$patient_legal_sex, c("Female", "Male"))
+  expect_identical(swapped$value, c(15, 25))
+  expect_named(x, names(read_test("two_slices")))
 })
 
 test_that("files with different slices stop", {

@@ -78,6 +78,8 @@ save("blank_percent", [[None, COUNTY, "MAPLE, GA", "CEDAR, AL"], ["Year", "Quart
                        [2025, "Jan 1 \u2013 Mar 31", "90%", None], [None, "Apr 1 \u2013 Jun 30", None, "81%"]], PCT)
 save("unknown_layout", [[None, "Visits", "Patients"], [COUNTY], ["MAPLE, GA", 12, 34]], COUNT)
 save("bad_cell", [[None, COUNT], [COUNTY], ["MAPLE, GA", 120], ["CEDAR, AL", "secret-ish"]], COUNT)
+# The same slices as two_slices, but the other way round.
+save("two_slices_swapped", [["Patient Legal Sex", "Female", "Male"], [STATE], ["Florida", 15, 25]], COUNT, lock=False)
 # Two batches with different counties, as real batches have. Each has its own Total.
 save("batch_1", [[COUNTY, "MAPLE, GA"] + ENDS, ["Year"], ["Jan 1 \u2013 Dec 312018", 100, 300, 200]], COUNT)
 save("batch_2", [[COUNTY, "CEDAR, AL"] + ENDS, ["Year"], ["Jan 1 \u2013 Dec 312018", "10 or fewer", 300, 295]], COUNT)
@@ -85,7 +87,7 @@ save("no_password", [[None, COUNT], [COUNTY], ["BIRCH, TN", 77]], COUNT, lock=Fa
      dates="1/1/2022 - 12/31/2024 (Based On Arrival Date)")
 (OUT / "not_a_workbook.xlsx").write_text("This is not a workbook.\n")
 
-# The example folder used in the help pages and vignette.
+# The example folder used in the help pages and vignette
 EXAMPLES.mkdir(parents=True, exist_ok=True)
 years = [f"Jan 1 \u2013 Dec 31{y}" for y in (2018, 2019, 2020)]
 few = "10 or fewer"

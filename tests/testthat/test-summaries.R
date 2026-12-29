@@ -73,3 +73,12 @@ test_that("slicer_info needs include_user to be TRUE or FALSE", {
     expect_error(slicer_info(fixture("batch_1"), "test-only", include_user = bad), "must be TRUE or FALSE")
   }
 })
+
+test_that("an export with no filters has none", {
+  cells <- data.frame(
+    row = c(1, 1, 2, 2, 3, 3), col = c(1, 2, 1, 2, 1, 2),
+    value = c("Session Date Range", "1/1/2020 - 12/31/2020", "Measure", "Patients", "Date of Export", "2/3/2026")
+  )
+  info <- make_info_row(cells, parse_header(cells), "x.xlsx")
+  expect_identical(info$filters[[1]], character())
+})
