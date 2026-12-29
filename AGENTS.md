@@ -43,6 +43,8 @@ A wrong number is worse than an error.
 - Blank cells are missing too, but `masked` is `FALSE`. Exports do not say why a cell
   is blank.
 - Never average, add up or drop repeated rows.
+- A chart never draws a masked or blank cell as a number, or joins a line across one.
+  It says how many cells are masked or blank, and which categories are left out.
 - Never hard-code row numbers, years, county names or numbers of columns.
 - Only blank years are filled from the row above, and only when another label follows
   the year. Never fill anything else.
@@ -67,7 +69,7 @@ A wrong number is worse than an error.
 | `R/read_cells.R` | The only place a workbook is opened |
 | `R/parse.R` | Turns cells into a header and a tidy table |
 | `R/conditions.R` | Makes the errors |
-| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R` | The functions users call |
+| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R` | The functions users call |
 | `data-raw/make_test_files.py` | Makes every test file |
 
 ## Making changes
@@ -77,7 +79,8 @@ A wrong number is worse than an error.
   not `stop()`. The class lets every failed file be reported together, and leaving
   out the call keeps typed passwords from being shown.
 - Keep required packages to readxl (1.6.0 or later, for passwords) and tibble. utils is
-  also listed in `DESCRIPTION`, but it comes with R.
+  also listed in `DESCRIPTION`, but it comes with R. ggplot2 is optional, and only
+  `plot_slicer()` uses it.
 - Run `devtools::test()`. Run `devtools::document()` after changing help comments.
 - `tests/testthat/_snaps/baseline.md` records current results and messages. Read every
   difference before accepting it. A changed number is a bug until shown otherwise.

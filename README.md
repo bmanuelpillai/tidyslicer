@@ -66,6 +66,7 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `read_slicer()` | Reads a file, several files or a folder into one table |
 | `slicer_info()` | Shows each export's filters, dates and other details |
 | `slicer_masking()` | Counts masked and blank cells |
+| `plot_slicer()` | Makes a line chart, bar chart or heatmap. Needs the ggplot2 package |
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
 | `slicer_password()` | Finds your saved password, without showing it |
 

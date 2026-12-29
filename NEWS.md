@@ -1,3 +1,9 @@
+# tidyslicer (development version)
+
+* New `plot_slicer()` makes a line chart, bar chart or heatmap from the table in one
+  line. Masked cells are marked "10 or fewer" and are never drawn as a number. It needs
+  the ggplot2 package.
+
 # tidyslicer 0.2.1
 
 * `?read_slicer` says that a total for all years may get the dates of the last year.
