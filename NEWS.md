@@ -9,6 +9,8 @@
   values on a map or heatmap into color groups, such as under 80% and 80% or more.
 * New `add_fips()` adds the Census number of each county or state, which helps you join
   an export to other data. Names are never guessed.
+* The new guide "Compare counts with the census population" shows how to work out the share
+  of a county's residents who are in Cosmos.
 
 * New `plot_slicer()` makes a line chart, bar chart or heatmap from the table in one
   line. Masked cells are marked "10 or fewer" and are never drawn as a number. It needs

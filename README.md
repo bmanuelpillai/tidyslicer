@@ -75,6 +75,8 @@ For a longer example that starts with a folder of exports and ends with a count 
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
 To see examples of the maps, see
 [What the maps look like](https://bmanuelpillai.github.io/tidyslicer/articles/maps.html).
+To work out what share of a county is in Cosmos, see
+[Compare counts with the census population](https://bmanuelpillai.github.io/tidyslicer/articles/census.html).
 
 ## What to know before you use it
 
