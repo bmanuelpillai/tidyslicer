@@ -1,0 +1,396 @@
+#' Make a chart from a table of exports
+#'
+#' Chooses a chart that suits the table, or draws the type you ask for. Needs the
+#' ggplot2 package.
+#'
+#' @section Types of chart:
+#' * `"line"`: lines over time, with a small chart for each category. If there are two
+#'   slices, the one with fewer categories is shown by color when it has three or
+#'   fewer. Otherwise each pair of categories gets its own chart.
+#' * `"bar"`: bars, with a separate chart for each period. If there is only one period
+#'   and there are two slices, the slice with fewer categories is split into separate
+#'   charts.
+#' * `"heatmap"`: a grid in which darker cells have larger values. It has a row for each
+#'   category and a column for each period. If there is only one period, the columns are
+#'   the slice with fewer categories. This suits many categories over many periods.
+#' * `"auto"`: lines if there are several periods, and bars if there is one.
+#'
+#' Categories keep the order they have in the export.
+#'
+#' @section Masked and blank cells:
+#' Masked cells are marked "10 or fewer" and are never drawn as a number. The mark is a
+#' hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap.
+#' Blank cells are left empty, and lines do not cross a masked, blank or absent period.
+#' The note under the chart counts both.
+#'
+#' "Total" and "None of the above" are left out.
+#'
+#' @section Reading the scale:
+#' Bars and counts start at zero. Lines and heatmaps of percentages do not, so check the
+#' numbers on the scale before you judge how large a change is.
+#'
+#' @param data A table from [read_slicer()] with one measure.
+#' @param type `"auto"`, `"line"`, `"bar"` or `"heatmap"`.
+#' @param max_categories The most categories to show. If there are more, the ones with
+#'   the largest values are shown, and the note under the chart says so.
+#'
+#' @return A ggplot2 chart. Change it with ggplot2, or save it with
+#'   `ggplot2::ggsave("my_chart.png")`.
+#' @export
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' folder <- system.file("extdata", "yearly", package = "tidyslicer")
+#' counts <- read_slicer(folder, password = "test-only")
+#' plot_slicer(counts)
+#' plot_slicer(counts, type = "heatmap")
+#'
+#' # One year only
+#' plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
+plot_slicer <- function(data, type = "auto", max_categories = 20) {
+  check_ggplot2()
+  check_chart_type(type)
+  check_max_categories(max_categories)
+  slices <- find_plot_slices(data)
+  cells <- prepare_cells(data, slices)
+  has_periods <- length(unique(cells$period_start)) > 1
+  if (type == "auto") type <- if (has_periods) "line" else "bar"
+  if (type == "line" && !has_periods) stop_one_period()
+
+  sides <- choose_sides(cells, slices, type, has_periods)
+  shown <- keep_largest(sides, max_categories)
+  notes <- describe_chart(shown, sides, data)
+  draw <- switch(type, line = draw_lines, bar = draw_bars, heatmap = draw_heatmap)
+  chart <- draw(shown)
+  chart + ggplot2::labs(title = cells$measure[1], caption = paste(notes, collapse = "\n"))
+}
+
+# ggplot2 looks up column names inside the table, which R's checks cannot see
+utils::globalVariables(c("category", "group", "label", "period_start", "run", "value"))
+
+max_colors <- 3
+
+# These stay distinct for people with color blindness
+group_colors <- c("#257de0", "#f47230", "#00b894")
+text_color <- "#666666"
+masked_color <- "#e4e4e4"
+masked_name <- "10 or fewer (masked)"
+
+check_ggplot2 <- function() {
+  if (requireNamespace("ggplot2", quietly = TRUE)) return(invisible())
+  stop(
+    "Charts need the ggplot2 package, which is not installed.\n",
+    "To fix it, type install.packages(\"ggplot2\") in the R console and press Enter. ",
+    "Then make the chart again.", call. = FALSE
+  )
+}
+
+check_chart_type <- function(type) {
+  types <- c("auto", "line", "bar", "heatmap")
+  if (is.character(type) && length(type) == 1 && type %in% types) return(invisible())
+  stop(
+    "`type` must be one of these, inside quotes: ",
+    paste0("\"", types, "\"", collapse = ", "), ".", call. = FALSE
+  )
+}
+
+stop_one_period <- function() {
+  stop(
+    "This table has only one period, so there is no line to draw over time.\n",
+    "To fix it, use type = \"bar\", or export the table again with dates split by year ",
+    "or quarter.", call. = FALSE
+  )
+}
+
+check_max_categories <- function(n) {
+  is_whole <- is.numeric(n) && length(n) == 1 && is.finite(n) && n >= 1 && n == round(n)
+  if (!is_whole) {
+    stop("`max_categories` must be one whole number, such as 20.", call. = FALSE)
+  }
+}
+
+# Slices sit between these two columns, so columns that users add are not mistaken
+# for slices.
+find_plot_slices <- function(data) {
+  absent <- setdiff(fixed_columns, names(data))
+  if (length(absent)) stop_no_column(absent, data)
+  slices <- names(data)[seq_along(data) > match("measure", names(data)) &
+                          seq_along(data) < match("period_start", names(data))]
+  if (!length(slices) %in% 1:2) {
+    stop(
+      "plot_slicer() needs one or two slices between the measure and period_start ",
+      "columns, but this table has ", length(slices), ".\n",
+      "To fix it, use a table straight from read_slicer(), without moving its columns.",
+      call. = FALSE
+    )
+  }
+  slices
+}
+
+prepare_cells <- function(data, slices) {
+  cells <- as.data.frame(data)[data$row_type %in% "category", ]
+  if (!nrow(cells)) {
+    stop(
+      "There is nothing to draw. This table has no rows for categories, only for ",
+      "\"Total\" or \"None of the above\", or no rows at all.\n",
+      "To fix it, check the steps that chose the rows.", call. = FALSE
+    )
+  }
+  stop_if_several_measures(cells)
+  stop_if_cells_repeat(cells, slices)
+  stop_if_periods_overlap(cells)
+  cells
+}
+
+stop_if_several_measures <- function(cells) {
+  measures <- unique(cells$measure)
+  if (length(measures) == 1) return(invisible())
+  stop(
+    "This table has ", length(measures), " measures, and a chart can show only one: ",
+    shorten_list(measures), ".\n",
+    "To fix it, keep one measure. If your table is called counts, type: ",
+    "plot_slicer(counts[counts$measure == \"", measures[1], "\", ])", call. = FALSE
+  )
+}
+
+stop_if_cells_repeat <- function(cells, slices) {
+  repeated <- duplicated(make_key(cells[c(slices, "period_start", "period_end")]))
+  if (!any(repeated)) return(invisible())
+  stop(
+    sum(repeated), ngettext(sum(repeated), " row repeats", " rows repeat"),
+    " the categories and dates of another row, so the chart would count them twice.\n",
+    "To fix it, use a table straight from read_slicer(), or remove the repeated rows.",
+    call. = FALSE
+  )
+}
+
+stop_if_periods_overlap <- function(cells) {
+  periods <- unique(cells[c("period_start", "period_end")])
+  periods <- periods[order(periods$period_start), ]
+  overlaps <- periods$period_start[-1] <= periods$period_end[-nrow(periods)]
+  if (!any(overlaps)) return(invisible())
+  first <- which(overlaps)[1]
+  stop(
+    "Some dates in this table overlap, such as ",
+    paste(describe_period(periods$period_start, periods$period_end)[first + 0:1], collapse = " and "),
+    ", so they cannot share one chart.\n",
+    "To fix it, make a separate chart for each kind of period, such as years and quarters.",
+    call. = FALSE
+  )
+}
+
+# Adds `category`, which gets a bar, a row or a small chart, and `group`, which gets a
+# color, a column or a panel.
+choose_sides <- function(cells, slices, type, has_periods) {
+  n_categories <- vapply(cells[slices], function(x) length(unique(x)), 1L)
+  main <- slices[which.max(n_categories)]
+  other <- setdiff(slices, main)
+  cells$category <- as.character(cells[[main]])
+  cells$group <- if (length(other)) as.character(cells[[other]]) else ""
+  name <- describe_slice(main)
+  groups_are_periods <- has_periods && type != "line"
+  too_many_colors <- type == "line" && length(other) && n_categories[other] > max_colors
+  if (length(other) && (groups_are_periods || too_many_colors)) {
+    cells$category <- paste(cells$category, cells$group, sep = ", ")
+    cells$group <- ""
+    name <- paste(name, "and", tolower(describe_slice(other)))
+  }
+  cells$category <- keep_order(cells$category)
+  if (groups_are_periods) {
+    cells$group <- describe_period(cells$period_start, cells$period_end)
+    cells$group <- factor(cells$group, unique(cells$group[order(cells$period_start)]))
+  }
+  cells$group <- keep_order(cells$group)
+  attr(cells, "category_name") <- name
+  cells
+}
+
+keep_order <- function(x) if (is.factor(x)) x else factor(x, levels = unique(x))
+
+keep_largest <- function(cells, max_categories) {
+  largest <- tapply(cells$value, cells$category, function(x) max(c(x, -Inf), na.rm = TRUE))
+  kept <- names(utils::head(sort(largest, decreasing = TRUE), max_categories))
+  shown <- cells[cells$category %in% kept, ]
+  shown$category <- droplevels(shown$category)
+  shown$group <- droplevels(shown$group)
+  shown
+}
+
+describe_chart <- function(shown, cells, data) {
+  n_shown <- nlevels(shown$category)
+  n_all <- nlevels(cells$category)
+  left_out <- c(
+    if ("total" %in% data$row_type) "\"Total\"",
+    if ("none_of_above" %in% data$row_type) "\"None of the above\""
+  )
+  c(
+    if (n_shown < n_all) {
+      paste0(attr(cells, "category_name"), ": ", n_shown, " of ", n_all, " shown, with the largest values.")
+    },
+    paste0(
+      "Cells shown: ", nrow(shown), ". Masked (10 or fewer): ", sum(shown$masked),
+      ". Blank: ", sum(is.na(shown$value) & !shown$masked), "."
+    ),
+    if (length(left_out)) paste0("Left out: ", paste(left_out, collapse = " and "), ".")
+  )
+}
+
+draw_lines <- function(cells) {
+  cells <- cells[order(cells$category, cells$group, cells$period_start), ]
+  cells$run <- number_runs(cells)
+  has_value <- !is.na(cells$value)
+  is_masked <- cells$masked
+  periods <- unique(cells[order(cells$period_start), c("period_start", "period_end")])
+  dodge <- ggplot2::position_dodge(width = min(diff(as.numeric(periods$period_start))) / 4)
+
+  chart <- ggplot2::ggplot(
+    cells[has_value, ], ggplot2::aes(period_start, value, color = group, group = run)
+  ) +
+    chart_theme() +
+    ggplot2::geom_line(data = cells[cells$run %in% cells$run[duplicated(cells$run)], ], linewidth = 0.8) +
+    ggplot2::geom_point(size = 2) +
+    ggplot2::facet_wrap(ggplot2::vars(category), drop = FALSE) +
+    ggplot2::scale_color_manual(values = group_colors, name = NULL, drop = FALSE) +
+    ggplot2::scale_x_date(
+      breaks = periods$period_start,
+      labels = describe_period(periods$period_start, periods$period_end),
+      limits = range(periods$period_start),
+      guide = ggplot2::guide_axis(check.overlap = TRUE)
+    ) +
+    scale_values(cells, "y") +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::labs(x = NULL, y = NULL)
+  if (any(is_masked)) {
+    # -Inf is the bottom edge of the chart, so the mark has no value on the scale
+    chart <- chart +
+      ggplot2::geom_point(
+        ggplot2::aes(y = -Inf, group = group, shape = masked_name),
+        data = cells[is_masked, ], size = 2.5, stroke = 0.9, position = dodge
+      ) +
+      ggplot2::scale_shape_manual(values = 1, name = NULL)
+  }
+  if (nlevels(cells$group) == 1) chart <- chart + ggplot2::guides(color = "none")
+  chart
+}
+
+# A run is a stretch of periods with values and no break between them.
+number_runs <- function(cells) {
+  n <- nrow(cells)
+  series <- paste(as.integer(cells$category), as.integer(cells$group))
+  has_value <- !is.na(cells$value)
+  continues <- c(
+    FALSE,
+    series[-1] == series[-n] & has_value[-1] & has_value[-n] &
+      cells$period_start[-1] == cells$period_end[-n] + 1
+  )
+  cumsum(!continues)
+}
+
+draw_bars <- function(cells) {
+  cells$label <- ""
+  cells$label[cells$value %in% 0] <- "0"
+  cells$label[is.na(cells$value)] <- "blank"
+  cells$label[cells$masked] <- masked_text
+  chart <- ggplot2::ggplot(cells, ggplot2::aes(value, category)) +
+    chart_theme() +
+    ggplot2::geom_col(fill = group_colors[1], width = 0.7, na.rm = TRUE) +
+    ggplot2::geom_text(
+      ggplot2::aes(x = 0, label = label), hjust = -0.1, size = 3.2, color = text_color
+    ) +
+    ggplot2::scale_y_discrete(limits = rev(levels(cells$category))) +
+    scale_values(cells, "x") +
+    ggplot2::labs(x = NULL, y = NULL, subtitle = describe_only_period(cells)) +
+    # Keeps grid lines from running through the labels
+    ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+  if (nlevels(cells$group) > 1) chart <- chart + ggplot2::facet_wrap(ggplot2::vars(group))
+  chart
+}
+
+draw_heatmap <- function(cells) {
+  has_value <- !is.na(cells$value)
+  chart <- ggplot2::ggplot(cells, ggplot2::aes(group, category)) +
+    chart_theme() +
+    ggplot2::scale_x_discrete(limits = levels(cells$group), position = "top") +
+    ggplot2::scale_y_discrete(limits = rev(levels(cells$category))) +
+    ggplot2::labs(x = NULL, y = NULL, subtitle = describe_only_period(cells)) +
+    ggplot2::theme(panel.grid.major = ggplot2::element_blank())
+  if (any(has_value)) {
+    chart <- chart +
+      ggplot2::geom_tile(
+        ggplot2::aes(fill = value), data = cells[has_value, ], color = "white", linewidth = 0.8
+      ) +
+      ggplot2::scale_fill_gradient(
+        low = "#cce3fd", high = "#0e3d7e", name = NULL, labels = label_values(cells),
+        limits = if (!is_percent(cells)) start_at_zero
+      )
+  }
+  if (any(cells$masked)) {
+    chart <- chart +
+      ggplot2::geom_tile(
+        data = cells[cells$masked, ], fill = masked_color, color = "white", linewidth = 0.8
+      ) +
+      ggplot2::geom_point(
+        ggplot2::aes(shape = masked_name), data = cells[cells$masked, ], size = 2, color = text_color
+      ) +
+      ggplot2::scale_shape_manual(values = 1, name = NULL)
+  }
+  chart
+}
+
+is_percent <- function(cells) any(grepl("%", cells$value_raw, fixed = TRUE))
+
+start_at_zero <- function(range) c(0, max(range, 1))
+
+label_values <- function(cells) {
+  unit <- if (is_percent(cells)) "%"
+  function(x) {
+    text <- paste0(format(x, big.mark = ",", trim = TRUE, scientific = FALSE), unit)
+    ifelse(is.na(x), NA, text)
+  }
+}
+
+scale_values <- function(cells, side) {
+  scale <- if (side == "x") ggplot2::scale_x_continuous else ggplot2::scale_y_continuous
+  # With no values at all, numbers on the scale would mean nothing
+  if (all(is.na(cells$value))) return(scale(limits = c(0, 1), breaks = NULL))
+  starts_at_zero <- side == "x" || !is_percent(cells)
+  scale(labels = label_values(cells), limits = if (starts_at_zero) start_at_zero)
+}
+
+describe_slice <- function(column) {
+  words <- gsub("_", " ", column, fixed = TRUE)
+  paste0(toupper(substr(words, 1, 1)), substr(words, 2, nchar(words)))
+}
+
+describe_only_period <- function(cells) {
+  periods <- unique(describe_period(cells$period_start, cells$period_end))
+  if (length(periods) == 1) periods
+}
+
+describe_period <- function(start, end) {
+  year <- format(start, "%Y")
+  same_year <- year == format(end, "%Y")
+  days <- paste(format(start, "%m-%d"), format(end, "%m-%d"))
+  quarter <- match(days, c("01-01 03-31", "04-01 06-30", "07-01 09-30", "10-01 12-31"))
+  text <- paste(start, "to", end)
+  is_quarter <- same_year & !is.na(quarter)
+  text[is_quarter] <- paste0(year, " Q", quarter)[is_quarter]
+  is_year <- same_year & days == "01-01 12-31"
+  text[is_year] <- year[is_year]
+  text
+}
+
+chart_theme <- function() {
+  ggplot2::theme_minimal() +
+    ggplot2::theme(
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      plot.caption = ggplot2::element_text(hjust = 0, color = text_color),
+      plot.subtitle = ggplot2::element_text(color = text_color),
+      strip.text = ggplot2::element_text(hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.spacing = ggplot2::unit(1.5, "lines"),
+      axis.text.x = ggplot2::element_text(margin = ggplot2::margin(t = 6)),
+      plot.margin = ggplot2::margin(6, 18, 6, 6)
+    )
+}
