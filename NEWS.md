@@ -1,5 +1,7 @@
 # tidyslicer (development version)
 
+* Clearer messages when a function gets a file name instead of a table, and when
+  `split_county()` cannot find the county column.
 * New `plot_slicer()` makes a line chart, bar chart or heatmap from the table in one
   line. Masked cells are marked "10 or fewer" and are never drawn as a number. It needs
   the ggplot2 package.

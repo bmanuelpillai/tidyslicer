@@ -204,4 +204,10 @@ test_that("a line chart keeps every period when small categories are left out", 
   expect_identical(years, c("2019", "2020"))
 })
 
+test_that("a file name in place of a table gets a clear message", {
+  expect_error(plot_slicer("my_exports"), "not the name of a file or folder")
+  expect_error(split_county("my_exports"), "not the name of a file or folder")
+  expect_error(split_county(data.frame(state = "Georgia")), "name the column to use")
+})
+
 grDevices::dev.off()

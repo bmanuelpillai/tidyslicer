@@ -32,10 +32,21 @@ advice_check_row <- paste0(
   "export the file again. To see which layouts work, type ?read_slicer in the R console."
 )
 
-stop_no_column <- function(column, data) {
+advice_name_column <- paste0(
+  "name the column to use, inside quotes, such as column = \"state_of_residence\""
+)
+
+stop_no_column <- function(column, data, advice = "check the spelling") {
+  if (!is.data.frame(data)) {
+    stop(
+      "This needs a table from read_slicer(), not the name of a file or folder.\n",
+      "To fix it, read the exports first, such as counts <- read_slicer(\"my_exports\"). ",
+      "Then use counts, without quotes.", call. = FALSE
+    )
+  }
   stop(
     "Your table has no column named ", shorten_list(column), ".\n",
-    "To fix it, check the spelling. Its columns are: ",
+    "To fix it, ", advice, ". Its columns are: ",
     shorten_list(names(data), max_items = Inf, room = 600), ".", call. = FALSE
   )
 }
