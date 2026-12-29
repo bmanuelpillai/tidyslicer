@@ -10,15 +10,46 @@ abort <- function(class, ...) {
   ))
 }
 
+# R adds "Error: " to the front of a message, which also counts
+max_characters <- 1000 - nchar("Error: ") - 1
+
 advice_layout <- paste0(
   "\nTo fix it, export the table again with one measure and one or two slices. ",
   "To see which layouts work, type ?read_slicer in the R console."
 )
 
+advice_dates_down <- paste0(
+  "\nTo fix it, put the dates down the side in Slicer Dicer, not across the top, and ",
+  "export the file again. To see which layouts work, type ?read_slicer in the R console."
+)
+
+advice_unchanged <- paste0(
+  "\nTo fix it, export the file again, and do not change it in Excel."
+)
+
+advice_check_row <- paste0(
+  "\nTo fix it, open the file in Excel and look at this row. If someone changed it, ",
+  "export the file again. To see which layouts work, type ?read_slicer in the R console."
+)
+
 stop_no_column <- function(column, data) {
   stop(
-    "Your table has no column named ", paste(column, collapse = ", "), ".\n",
+    "Your table has no column named ", shorten_list(column), ".\n",
     "To fix it, check the spelling. Its columns are: ",
-    paste(names(data), collapse = ", "), ".", call. = FALSE
+    shorten_list(names(data), max_items = Inf, room = 600), ".", call. = FALSE
   )
+}
+
+# A long list would push the advice out of view.
+shorten_list <- function(x, max_items = 5, room = 200) {
+  shown <- utils::head(keep_what_fits(x, room), max_items)
+  text <- paste(shown, collapse = ", ")
+  n_hidden <- length(x) - length(shown)
+  if (n_hidden > 0) text <- paste0(text, " and ", n_hidden, " more")
+  text
+}
+
+keep_what_fits <- function(x, room) {
+  n_fit <- sum(cumsum(nchar(x) + 2) <= room)
+  utils::head(x, max(1, n_fit))
 }

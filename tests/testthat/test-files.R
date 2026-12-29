@@ -117,3 +117,39 @@ test_that("rows repeated across files stop", {
   expect_match(conditionMessage(e), "batch_1.xlsx, copy.xlsx", fixed = TRUE)
   expect_no_match(conditionMessage(e), "batch_2.xlsx", fixed = TRUE)
 })
+
+test_that("a damaged locked file is not reported as a wrong password", {
+  bytes <- readBin(fixture("batch_1"), "raw", file.size(fixture("batch_1")))
+  damaged <- tempfile(fileext = ".xlsx")
+  writeBin(utils::head(bytes, length(bytes) * 0.6), damaged)
+  e <- expect_error(read_slicer(damaged, "test-only"), class = "tidyslicer_cannot_open")
+  expect_no_match(conditionMessage(e), "test-only", fixed = TRUE)
+})
+
+test_that("a mistake inside tidyslicer is not reported as a wrong password", {
+  local_mocked_bindings(cell_text = function(x) stop("a mistake"))
+  expect_error(read_test("batch_1"), "a mistake")
+})
+
+test_that("messages stay under 1,000 characters however long the names are", {
+  shown_length <- function(message) nchar(paste0("Error: ", message))
+  long_names <- paste0(strrep("long name ", 9), 1:30, ".xlsx")
+
+  failures <- lapply(paste(1:30, strrep("reason ", 80)), function(reason) {
+    structure(class = c("tidyslicer_bad_cell", "tidyslicer_error", "error", "condition"), list(message = reason, call = NULL))
+  })
+  e <- expect_error(stop_if_any_failed(long_names, failures))
+  expect_lt(shown_length(conditionMessage(e)), 1000)
+  expect_match(conditionMessage(e), "Other files have 29 more kinds of problem", fixed = TRUE)
+
+  tables <- lapply(1:30, function(i) {
+    table <- tibble::tibble(source_file = long_names[i], slice = "A")
+    names(table)[2] <- paste0("a_long_name_for_a_slice_", i)
+    table
+  })
+  e <- expect_error(stop_if_slices_differ(tables), class = "tidyslicer_different_slices")
+  expect_lt(shown_length(conditionMessage(e)), 1000)
+
+  e <- expect_error(split_county(stats::setNames(data.frame(as.list(1:30)), long_names)))
+  expect_lt(shown_length(conditionMessage(e)), 1000)
+})

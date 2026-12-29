@@ -194,6 +194,22 @@ test_that("a blank year is filled only when another label follows it", {
   expect_match(conditionMessage(e), "Cell B15 is blank", fixed = TRUE)
 })
 
+test_that("messages about labels say where to look and give one fix", {
+  message_of <- function(...) conditionMessage(expect_error(table_of(...), class = "tidyslicer_error"))
+  expect_match(message_of(c("County", "A"), "Year", c("2019", "1"), c("Spring", "2")), "Row 15 has a date label", fixed = TRUE)
+  expect_match(
+    message_of(c(NA, "County", "A"), c("Year", "Quarter"), c("2019", "Jan 1 - Mar 31", "1"), c("Total", "Jan 1 - Mar 31", "2")),
+    "Row 15 has something other than a year", fixed = TRUE
+  )
+  expect_match(message_of(c("County", "A"), NULL, c("People", "1"), c("Visits", "2")), "Cell A13 is blank", fixed = TRUE)
+  expect_match(message_of(c(NA, "County", "A"), c("Value", "Year"), c("B", "2019", "1")), "slice \"Value\"", fixed = TRUE)
+  expect_match(message_of(c("A b", "x"), "A-b", c("y", "1")), "slice \"A b\"", fixed = TRUE)
+  expect_match(message_of(c(NA, "People"), "***", c("y", "1")), "no English letters or numbers", fixed = TRUE)
+  across <- message_of(c(NA, "2019", NA), c(NA, "Jan 1 - Mar 31", "Apr 1 - Jun 30"), "County", c("A", "1", "2"))
+  expect_match(across, "quarters run across the top", fixed = TRUE)
+  expect_no_match(across, "one measure and one or two slices", fixed = TRUE)
+})
+
 test_that("period labels accept any dash or spacing", {
   for (x in c("Jan 1 \u2013 Dec 312018", "Jan 1 - Dec 31 2018", "Jan 1\u2014Dec 31\n2018", "January 1 \u2212 December 31, 2018")) {
     expect_identical(parse_period(x), list(start = as.Date("2018-01-01"), end = as.Date("2018-12-31")))

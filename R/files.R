@@ -25,8 +25,8 @@ find_files <- function(path) {
     abort(
       "tidyslicer_not_an_export", "R could not find: ", shorten_list(not_found),
       "\nTo fix it, check the spelling. To see which folder R is looking in, type ",
-      "getwd() in the R console. To pick a file by clicking instead, type ",
-      "read_slicer(file.choose())."
+      "getwd() in the R console. To pick a file by clicking instead, use ",
+      "file.choose() in place of the file name, without quotes."
     )
   }
   files <- unlist(lapply(path, list_exports))
@@ -72,21 +72,22 @@ read_file <- function(file, password, fun) {
 
 open_export <- function(path, password) {
   if (is_locked(path)) return(open_locked(path, password))
-  cells <- try_read(path, NULL)
-  if (is.null(cells)) {
+  tryCatch(read_cells(path), tidyslicer_cannot_open = function(e) {
     abort(
       "tidyslicer_not_an_export", "This file could not be opened as an Excel workbook.\n",
       "To fix it, check that it is an .xlsx file from Slicer Dicer. If it is, it may be ",
       "damaged, so export it again."
     )
-  }
-  cells
+  })
 }
 
 open_locked <- function(path, password) {
   if (is.null(password)) password <- slicer_password()
   for (one_password in password) {
-    cells <- try_read(path, one_password)
+    cells <- tryCatch(
+      read_cells(path, one_password),
+      tidyslicer_wrong_password = function(e) NULL
+    )
     if (!is.null(cells)) return(cells)
   }
   abort(
@@ -94,19 +95,11 @@ open_locked <- function(path, password) {
     "1. Check which password was chosen when this file was exported. It may not be the ",
     "same as for your other files.\n",
     "2. To check your saved password, type usethis::edit_r_environ() in the R console ",
-    "and press Enter.\n",
+    "and press Enter. If R says there is no package called 'usethis', type ",
+    "install.packages(\"usethis\") first.\n",
     "3. If you change it, save the file and restart R. In RStudio, choose Session > ",
     "Restart R.\n",
     "4. If the password is right, the file may be damaged, so export it again."
-  )
-}
-
-# readxl's own error is dropped because it only says that the file did not open.
-try_read <- function(path, password) {
-  tryCatch(
-    read_cells(path, password),
-    tidyslicer_error = function(e) stop(e),
-    error = function(e) NULL
   )
 }
 
@@ -133,26 +126,23 @@ stop_if_any_failed <- function(files, results) {
     same_reason <- shorten_list(failed_files[reasons == reason])
     paragraphs <- c(paragraphs, paste0("\n\n", same_reason, ":\n", reason))
   }
-  # More than this could be cut off by R.
-  n_hidden <- length(paragraphs) - 2
-  if (n_hidden > 0) {
-    paragraphs <- c(paragraphs[1:2], paste0(
-      "\n\nOther files have ", n_hidden, " more ", ngettext(n_hidden, "kind", "kinds"),
-      " of problem. Fix these first, then run it again to see the rest."
-    ))
-  }
-
-  error_classes <- unique(vapply(errors, function(e) class(e)[1], ""))
-  abort(
-    error_classes, "tidyslicer could not read ", length(errors), " of ", length(files),
-    ngettext(length(files), " file", " files"),
-    ", so it stopped and returned nothing.", paste(paragraphs, collapse = "")
+  intro <- paste0(
+    "tidyslicer could not read ", length(errors), " of ", length(files),
+    ngettext(length(files), " file", " files"), ", so it stopped and returned nothing."
   )
+  error_classes <- unique(vapply(errors, function(e) class(e)[1], ""))
+  abort(error_classes, intro, join_paragraphs(paragraphs, max_characters - nchar(intro)))
 }
 
-# A long list would push the advice out of view.
-shorten_list <- function(x) {
-  shown <- paste(utils::head(x, 5), collapse = ", ")
-  if (length(x) > 5) shown <- paste0(shown, " and ", length(x) - 5, " more")
-  shown
+join_paragraphs <- function(paragraphs, room) {
+  if (sum(nchar(paragraphs)) <= room) return(paste(paragraphs, collapse = ""))
+  room_for_note <- 130
+  shown <- keep_what_fits(paragraphs, room - room_for_note)
+  n_hidden <- length(paragraphs) - length(shown)
+  if (!n_hidden) return(shown)
+  paste0(
+    paste(shown, collapse = ""), "\n\nOther files have ", n_hidden, " more ",
+    ngettext(n_hidden, "kind", "kinds"),
+    " of problem. Fix these first, then run it again to see the rest."
+  )
 }

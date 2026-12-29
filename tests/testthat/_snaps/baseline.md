@@ -761,7 +761,7 @@
       
       bad_cell.xlsx:
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## not_a_workbook
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -817,9 +817,11 @@
       
       bad_cell.xlsx:
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
-      Other files have 1 more kind of problem. Fix these first, then run it again to see the rest.
+      not_a_workbook.xlsx:
+      This file could not be opened as an Excel workbook.
+      To fix it, check that it is an .xlsx file from Slicer Dicer. If it is, it may be damaged, so export it again.
       
 
 # the parser is unchanged on damaged tables
@@ -838,17 +840,17 @@
       ## 2
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: D14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 3
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 4
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Population Base.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 5
       tbl_df, tbl, data.frame
@@ -930,7 +932,7 @@
       ## 14
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A14 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 15
       tbl_df, tbl, data.frame
@@ -994,7 +996,7 @@
       ## 23
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B15
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 24
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1004,7 +1006,7 @@
       ## 25
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 26
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1024,7 +1026,7 @@
       ## 29
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 30
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1034,7 +1036,7 @@
       ## 31
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Session Date Range.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 32
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1054,7 +1056,7 @@
       ## 35
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 36
       tbl_df, tbl, data.frame
@@ -1075,8 +1077,8 @@
       
       ## 38
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      tidyslicer cannot use the name of one of the slices as a column name.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      The slice "Value" cannot be used, because the finished table already has a column named value.
+      To fix it, use a different slice in Slicer Dicer and export the file again.
       
       ## 39
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1103,8 +1105,8 @@
       
       ## 43
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 44
       tidyslicer_repeated_rows, tidyslicer_error, error, condition
@@ -1114,7 +1116,7 @@
       ## 45
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: D15
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 46
       tbl_df, tbl, data.frame
@@ -1144,7 +1146,7 @@
       ## 50
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Session Date Range.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 51
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1174,7 +1176,7 @@
       ## 55
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A15 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 56
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1189,7 +1191,7 @@
       ## 58
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A15 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 59
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1199,12 +1201,12 @@
       ## 60
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A14 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 61
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 62
       tbl_df, tbl, data.frame
@@ -1218,8 +1220,8 @@
       
       ## 63
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 64
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1245,7 +1247,7 @@
       ## 68
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Population Base.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 69
       tbl_df, tbl, data.frame
@@ -1265,7 +1267,7 @@
       ## 71
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A15 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 72
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1275,7 +1277,7 @@
       ## 73
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 74
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1299,7 +1301,7 @@
       ## 77
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 78
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1328,7 +1330,7 @@
       ## 82
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Population Base.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 83
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1374,13 +1376,13 @@
       
       ## 89
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 14 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 14 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 90
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Session Date Range.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 91
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1419,13 +1421,13 @@
       
       ## 98
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 99
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell B14 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 100
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1448,7 +1450,7 @@
       ## 103
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 104
       tbl_df, tbl, data.frame
@@ -1501,12 +1503,12 @@
       ## 111
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 112
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 113
       tbl_df, tbl, data.frame
@@ -1517,8 +1519,8 @@
       
       ## 114
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 115
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1527,18 +1529,18 @@
       
       ## 116
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The table has no columns of values.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      The table has no columns of values. This can happen when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 117
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 118
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 119
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1620,7 +1622,7 @@
       
       ## 132
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The labels down the side have no name above them, such as "County of Residence".
+      Cell A12 is blank, but should have a name for the labels below it, such as "County of Residence".
       To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
       
       ## 133
@@ -1631,7 +1633,7 @@
       ## 134
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 135
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1651,27 +1653,27 @@
       ## 137
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell B16 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 138
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 139
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 140
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A14 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 141
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B13
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 142
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1685,8 +1687,8 @@
       
       ## 144
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 145
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1695,8 +1697,8 @@
       
       ## 146
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Year column has something other than a year in it.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 16 has something other than a year in the Year column.
+      To fix it, open the file in Excel and look at this row. If someone changed it, export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 147
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1711,12 +1713,12 @@
       ## 149
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Session Date Range.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 150
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell B15 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 151
       tbl_df, tbl, data.frame
@@ -1784,7 +1786,7 @@
       ## 160
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Population Base.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 161
       tbl_df, tbl, data.frame
@@ -1806,12 +1808,12 @@
       ## 163
       tidyslicer_bad_cell, tidyslicer_error, error, condition
       1 cell is not a number, a percentage, "10 or fewer" or blank: B14
-      To fix it, open the file in Excel and look at these cells. If someone changed them, export the file again.
+      To fix it, open the file in Excel and look at this cell. If someone changed it, export the file again.
       
       ## 164
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A16 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 165
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1856,7 +1858,7 @@
       ## 171
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The top of the file has more than one Population Base.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 172
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1871,7 +1873,7 @@
       ## 174
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 175
       tbl_df, tbl, data.frame
@@ -1886,7 +1888,7 @@
       ## 176
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A14 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 177
       tbl_df, tbl, data.frame
@@ -1908,7 +1910,7 @@
       ## 180
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A15 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 181
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1924,8 +1926,8 @@
       
       ## 183
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 13 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 184
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1939,8 +1941,8 @@
       
       ## 186
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 187
       tbl_df, tbl, data.frame
@@ -1961,8 +1963,8 @@
       
       ## 190
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      tidyslicer cannot use the name of one of the slices as a column name.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      The slice "Value" cannot be used, because the finished table already has a column named value.
+      To fix it, use a different slice in Slicer Dicer and export the file again.
       
       ## 191
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1980,7 +1982,7 @@
       ## 193
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       Cell A16 is blank, but should have a label.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 194
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1994,8 +1996,8 @@
       
       ## 196
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top. If yours do, move them down the side.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      Row 12 has a blank cell where a name such as "County of Residence" should be. This happens when quarters run across the top.
+      To fix it, put the dates down the side in Slicer Dicer, not across the top, and export the file again. To see which layouts work, type ?read_slicer in the R console.
       
       ## 197
       tbl_df, tbl, data.frame
@@ -2010,7 +2012,7 @@
       ## 199
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
       The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the table again with one measure and one or two slices. To see which layouts work, type ?read_slicer in the R console.
+      To fix it, export the file again, and do not change it in Excel.
       
       ## 200
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -2260,7 +2262,7 @@
       ## not found
       tidyslicer_not_an_export, tidyslicer_error, error, condition
       R could not find: nowhere.xlsx, nope.xlsx
-      To fix it, check the spelling. To see which folder R is looking in, type getwd() in the R console. To pick a file by clicking instead, type read_slicer(file.choose()).
+      To fix it, check the spelling. To see which folder R is looking in, type getwd() in the R console. To pick a file by clicking instead, use file.choose() in place of the file name, without quotes.
       
       ## empty folder
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -2293,7 +2295,7 @@
       batch_1.xlsx:
       The password did not open this file. To fix it:
       1. Check which password was chosen when this file was exported. It may not be the same as for your other files.
-      2. To check your saved password, type usethis::edit_r_environ() in the R console and press Enter.
+      2. To check your saved password, type usethis::edit_r_environ() in the R console and press Enter. If R says there is no package called 'usethis', type install.packages("usethis") first.
       3. If you change it, save the file and restart R. In RStudio, choose Session > Restart R.
       4. If the password is right, the file may be damaged, so export it again.
       

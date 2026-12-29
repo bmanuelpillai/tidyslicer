@@ -71,10 +71,15 @@ stop_if_slices_differ <- function(tables) {
     group_files <- shorten_list(files[slices == group])
     lines <- c(lines, paste0(group, ": ", group_files))
   }
+  shown <- keep_what_fits(lines, room = 700)
+  n_hidden <- length(lines) - length(shown)
+  if (n_hidden) {
+    shown <- c(shown, paste("and", n_hidden, "more", ngettext(n_hidden, "group", "groups")))
+  }
   abort(
     "tidyslicer_different_slices", "These files have different slices, so they do not fit ",
     "in one table.\nTo fix it, put each group below in its own folder, and read one ",
-    "folder at a time.\n", paste(lines, collapse = "\n")
+    "folder at a time.\n", paste(shown, collapse = "\n")
   )
 }
 

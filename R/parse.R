@@ -13,7 +13,7 @@ parse_header <- function(cells) {
   range <- read_required(cells, "Session Date Range", end)
   dates <- find_dates(range)
   if (length(dates) != 2 || anyNA(dates) || dates[1] > dates[2]) {
-    bad_layout("The Session Date Range at the top of the file is not a start and an end date.")
+    bad_file("The Session Date Range at the top of the file is not a start and an end date.")
   }
 
   list(
@@ -48,7 +48,7 @@ read_beside <- function(cells, label, end) {
 
 read_one <- function(cells, label, end) {
   values <- read_beside(cells, label, end)
-  if (length(values) > 1) bad_layout("The top of the file has more than one ", label, ".")
+  if (length(values) > 1) bad_file("The top of the file has more than one ", label, ".")
   if (!length(values)) return(NA_character_)
   values
 }
@@ -89,7 +89,7 @@ parse_table <- function(cells, header, source_file) {
 
   value_cells <- list_value_cells(n_rows = nrow(side), n_columns = length(headings))
   slices <- name_slices(read_slices(side, side_names, headings, top_name, value_cells))
-  period <- read_period(side, side_names, headings, top_kind, value_cells, header)
+  period <- read_period(side, side_names, headings, top_kind, value_cells, header, top_row)
 
   position <- cbind(value_cells$row + 2, value_cells$column + n_labels)
   excel_row <- position[, 1] + top_row - 1
@@ -114,7 +114,7 @@ parse_table <- function(cells, header, source_file) {
 }
 
 make_grid <- function(cells) {
-  if (!nrow(cells)) bad_layout("There is no table below the details at the top of the file.")
+  if (!nrow(cells)) bad_file("There is no table below the details at the top of the file.")
   top_row <- min(cells$row)
   n_row <- max(cells$row) - top_row + 1
   n_col <- max(cells$col)
@@ -142,13 +142,18 @@ count_label_columns <- function(text, top_row) {
   named <- which(!is.na(text[2, ]))
   n_labels <- max(1, length(named))
   if (length(named) && !identical(named, seq_len(n_labels))) {
-    bad_layout(
-      "Row ", top_row + 1, " has a blank cell where a name such as \"County of ",
-      "Residence\" should be. This happens when quarters run across the top. If yours ",
-      "do, move them down the side."
+    abort(
+      "tidyslicer_unknown_layout", "Row ", top_row + 1, " has a blank cell where a name ",
+      "such as \"County of Residence\" should be. This happens when quarters run across ",
+      "the top.", advice_dates_down
     )
   }
-  if (ncol(text) <= n_labels) bad_layout("The table has no columns of values.")
+  if (ncol(text) <= n_labels) {
+    abort(
+      "tidyslicer_unknown_layout", "The table has no columns of values. This can happen ",
+      "when quarters run across the top.", advice_dates_down
+    )
+  }
   before_top_name <- text[1, seq_len(n_labels - 1)]
   if (any(!is.na(before_top_name))) {
     bad_layout("Row ", top_row, " has text in a cell that should be blank.")
@@ -175,7 +180,10 @@ find_top_kind <- function(top_name, headings, top_row) {
   if (anyNA(headings)) bad_layout("Row ", top_row, " has a column with no heading.")
   if (!is.na(top_name)) {
     if (is_date_name(top_name)) {
-      bad_layout("Row ", top_row, " has dates under the name \"", top_name, "\". Move them down the side.")
+      abort(
+        "tidyslicer_unknown_layout", "Row ", top_row, " has dates under the name \"",
+        top_name, "\".", advice_dates_down
+      )
     }
     return("slice")
   }
@@ -206,7 +214,10 @@ read_side <- function(side, side_names, top_name, top_kind, top_row) {
 # row can only be the measure.
 check_unnamed_side <- function(side, top_row) {
   if (nrow(side) != 1 || is.na(side[1, 1])) {
-    bad_layout("The labels down the side have no name above them, such as \"County of Residence\".")
+    bad_layout(
+      "Cell ", excel_cell_name(top_row + 1, 1), " is blank, but should have a name for the ",
+      "labels below it, such as \"County of Residence\"."
+    )
   }
   check_measure_label(side[1, 1], top_row + 2)
 }
@@ -262,16 +273,25 @@ check_no_blank_labels <- function(side, top_row) {
   blanks <- which(is.na(side), arr.ind = TRUE)
   if (nrow(blanks)) {
     first <- blanks[1, ]
-    bad_layout("Cell ", excel_cell_name(top_row + 1 + first[1], first[2]), " is blank, but should have a label.")
+    cell <- excel_cell_name(top_row + 1 + first[1], first[2])
+    bad_file("Cell ", cell, " is blank, but should have a label.")
   }
 }
 
 check_side_dates <- function(side_names, top_kind) {
   has_year <- "year" %in% tolower(side_names)
   has_quarter <- "quarter" %in% tolower(side_names)
-  if (has_quarter && !has_year) bad_layout("The table has quarters but no years.")
+  if (has_quarter && !has_year) {
+    abort(
+      "tidyslicer_unknown_layout", "The table has quarters but no years.\nTo fix it, add ",
+      "Year beside Quarter in Slicer Dicer and export the file again."
+    )
+  }
   if (has_year && top_kind == "years") {
-    bad_layout("The table has dates both across the top and down the side.")
+    abort(
+      "tidyslicer_unknown_layout", "The table has dates both across the top and down ",
+      "the side.", advice_dates_down
+    )
   }
 }
 
@@ -295,11 +315,29 @@ name_slices <- function(slices) {
   if (!length(slices) || length(slices) > 2) {
     bad_layout("The table has ", length(slices), " slices, but tidyslicer reads one or two.")
   }
-  names(slices) <- snake_case(names(slices))
-  if (anyDuplicated(c(fixed_columns, names(slices))) || !all(nzchar(names(slices)))) {
-    bad_layout("tidyslicer cannot use the name of one of the slices as a column name.")
-  }
+  column_names <- snake_case(names(slices))
+  check_column_names(column_names, names(slices))
+  names(slices) <- column_names
   slices
+}
+
+check_column_names <- function(column_names, slice_names) {
+  advice <- "\nTo fix it, use a different slice in Slicer Dicer and export the file again."
+  unnamed <- which(!nzchar(column_names))
+  if (length(unnamed)) {
+    abort(
+      "tidyslicer_unknown_layout", "The slice \"", slice_names[unnamed[1]], "\" has no ",
+      "English letters or numbers, so tidyslicer cannot name a column after it.", advice
+    )
+  }
+  taken <- which(duplicated(c(fixed_columns, column_names))) - length(fixed_columns)
+  if (length(taken)) {
+    abort(
+      "tidyslicer_unknown_layout", "The slice \"", slice_names[taken[1]], "\" cannot be ",
+      "used, because the finished table already has a column named ", column_names[taken[1]],
+      ".", advice
+    )
+  }
 }
 
 # "Total" comes last, so it wins when a row has both.
@@ -310,23 +348,28 @@ find_row_type <- function(slices) {
   row_type
 }
 
-read_period <- function(side, side_names, headings, top_kind, value_cells, header) {
+read_period <- function(side, side_names, headings, top_kind, value_cells, header, top_row) {
   if (top_kind == "years") {
     return(parse_period(full_year(headings[value_cells$column])))
   }
   if ("year" %in% tolower(side_names)) {
-    row_labels <- join_period_labels(side, side_names)
-    return(parse_period(row_labels[value_cells$row]))
+    row_labels <- join_period_labels(side, side_names, top_row)
+    return(parse_period(row_labels[value_cells$row], row = top_row + 1 + value_cells$row))
   }
   # A table with no dates is assumed to cover the whole Session Date Range.
   list(start = header$date_start, end = header$date_end)
 }
 
-join_period_labels <- function(side, side_names) {
+join_period_labels <- function(side, side_names, top_row) {
   year <- side[, tolower(side_names) == "year"]
   is_year_only <- grepl("^[0-9]{4}$", year)
   if ("quarter" %in% tolower(side_names)) {
-    if (!all(is_year_only)) bad_layout("The Year column has something other than a year in it.")
+    if (!all(is_year_only)) {
+      abort(
+        "tidyslicer_unknown_layout", "Row ", top_row + 1 + which(!is_year_only)[1],
+        " has something other than a year in the Year column.", advice_check_row
+      )
+    }
     return(paste(side[, tolower(side_names) == "quarter"], year))
   }
   ifelse(is_year_only, full_year(year), year)
@@ -336,10 +379,11 @@ full_year <- function(year) paste("Jan 1 Dec 31", year)
 
 # Some exports run the day and year together, as in "Jan 1 - Dec 312018", so the
 # last four digits are taken as the year.
-parse_period <- function(label) {
+parse_period <- function(label, row) {
   clean <- trimws(gsub("[^A-Za-z0-9]+", " ", label))
   pattern <- "^([A-Za-z]{3,}) ?([0-9]{1,2}) ([A-Za-z]{3,}) ?([0-9]{1,2}) ?([0-9]{4})$"
-  if (!all(grepl(pattern, clean))) bad_period()
+  is_known <- grepl(pattern, clean)
+  if (!all(is_known)) bad_period(row[!is_known])
 
   start_month <- sub(pattern, "\\1", clean)
   start_day <- sub(pattern, "\\2", clean)
@@ -349,7 +393,8 @@ parse_period <- function(label) {
 
   start <- make_date(year, start_month, start_day)
   end <- make_date(year, end_month, end_day)
-  if (anyNA(start) || anyNA(end) || any(start > end)) bad_period()
+  is_valid <- !is.na(start) & !is.na(end) & start <= end
+  if (!all(is_valid)) bad_period(row[!is_valid])
   list(start = start, end = end)
 }
 
@@ -410,8 +455,13 @@ column_letters <- function(n) {
 
 bad_layout <- function(...) abort("tidyslicer_unknown_layout", ..., advice_layout)
 
-bad_period <- function() {
-  bad_layout("A date label could not be read. It should look like \"Jan 1 - Dec 31 2024\".")
+bad_file <- function(...) abort("tidyslicer_unknown_layout", ..., advice_unchanged)
+
+bad_period <- function(row) {
+  abort(
+    "tidyslicer_unknown_layout", "Row ", row[1], " has a date label that could not be ",
+    "read. It should look like \"Jan 1 - Dec 31 2024\".", advice_check_row
+  )
 }
 
 not_an_export <- function(label) {
@@ -429,7 +479,7 @@ bad_cells <- function(row, col) {
   abort(
     "tidyslicer_bad_cell", n, ngettext(n, " cell is", " cells are"), " not a number, a percentage, \"",
     masked_text, "\" or blank: ", shorten_list(excel_cell_name(row, col)),
-    "\nTo fix it, open the file in Excel and look at these cells. If someone changed ",
-    "them, export the file again."
+    "\nTo fix it, open the file in Excel and look at ", ngettext(n, "this cell", "these cells"),
+    ". If someone changed ", ngettext(n, "it", "them"), ", export the file again."
   )
 }
