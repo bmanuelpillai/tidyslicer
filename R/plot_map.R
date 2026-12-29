@@ -37,6 +37,7 @@ draw_map <- function(cells, slices, data) {
       ) +
       scale_fill_values(cells)
   }
+  if (matched$level == "counties") chart <- chart + draw_state_borders(areas, matched)
   if (nlevels(cells$group) > 1) {
     # The empty layer gives a map to a period or group that has only blank cells
     chart <- chart +
@@ -88,6 +89,15 @@ get_boundaries <- function(matched) {
     return(areas[areas$abbr %in% in_export, ])
   }
   areas[areas$abbr != "PR" | areas$fips %in% matched$fips, ]
+}
+
+draw_state_borders <- function(areas, matched) {
+  states <- usmapdata::us_map(
+    "states", include = unique(areas$abbr), data_year = matched$year
+  )
+  ggplot2::geom_sf(
+    ggplot2::aes(geometry = geom), data = states, fill = NA, color = "#4d4d4d", linewidth = 0.3
+  )
 }
 
 warn_unmatched_on_map <- function(names) {

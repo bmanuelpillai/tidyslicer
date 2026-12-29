@@ -108,4 +108,12 @@ test_that("a map draws negative values, and says when a county was chosen over a
   expect_match(chart$labels$caption, "Matched to the county, not the city: RICHMOND, VA.", fixed = TRUE)
 })
 
+test_that("a county map outlines each state, and a state map does not", {
+  chart <- plot_slicer(make_areas(c("FULTON, GA", "MOBILE, AL")), type = "map")
+  expect_silent(ggplot2::ggplotGrob(chart))
+  expect_setequal(chart$layers[[3]]$data$abbr, c("AL", "GA"))
+  expect_true(all(is.na(map_layer(chart, 3)$fill)))
+  expect_length(plot_slicer(make_areas("Georgia", "state"), type = "map")$layers, 2)
+})
+
 grDevices::dev.off()
