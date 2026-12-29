@@ -27,14 +27,6 @@ install.packages("pak")
 pak::pak("bmanuelpillai/tidyslicer")
 ```
 
-While tidyslicer is private, you also need access to it on GitHub and a GitHub
-token, which works like a password that lets R download it. To set one up:
-
-1. Type `install.packages(c("usethis", "gitcreds"))`.
-2. Type `usethis::create_github_token()`. Your browser opens GitHub, where you create
-   the token and copy it.
-3. Type `gitcreds::gitcreds_set()` and paste the token when R asks for it.
-
 ## Save your password
 
 1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens a
@@ -78,7 +70,7 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `slicer_password()` | Finds your saved password, without showing it |
 
 For a longer example that starts with a folder of exports and ends with a count of
-the masked cells, see `vignette("tidyslicer")`.
+the masked cells, see [the guide](vignettes/tidyslicer.Rmd).
 
 ## What to know before you use it
 
@@ -99,6 +91,12 @@ the masked cells, see `vignette("tidyslicer")`.
   reading, that copy can be left behind.
 - **Saved results:** anything you save from the table, for example with
   `saveRDS()`, has no password.
+
+## Get help or report a problem
+
+[Open an issue](https://github.com/bmanuelpillai/tidyslicer/issues) and paste the full
+error message. Anyone can read issues, so never attach an export or include counts,
+percentages or your password. Error messages leave those out.
 
 ## Working on the package
 
