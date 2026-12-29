@@ -76,6 +76,14 @@ save("masked", [[COUNTY, "MAPLE, GA", "CEDAR, AL"], ["Year"], ["Jan 1 \u2013 Dec
                 ["Jan 1 \u2013 Dec 312019", "10 or fewer", 0]], COUNT)
 save("blank_percent", [[None, COUNTY, "MAPLE, GA", "CEDAR, AL"], ["Year", "Quarter"],
                        [2025, "Jan 1 \u2013 Mar 31", "90%", None], [None, "Apr 1 \u2013 Jun 30", None, "81%"]], PCT)
+# With a slice beside the quarter, the quarter is written only once.
+save("quarter_and_slice", [[None, None, None, PCT], ["Year", "Quarter", COUNTY],
+                           [2025, "Jan 1 \u2013 Mar 31", "MAPLE, GA", "90%"], [None, None, "CEDAR, AL", "80%"],
+                           [None, None, "Total", "85%"],
+                           [None, "Apr 1 \u2013 Jun 30", "MAPLE, GA", "91%"], [None, None, "CEDAR, AL", None],
+                           [None, None, "Total", "86%"],
+                           [2026, "Jan 1 \u2013 Mar 31", "MAPLE, GA", "92%"], [None, None, "CEDAR, AL", "82%"],
+                           [None, None, "Total", "87%"]], PCT, dates="1/1/2025 - 3/31/2026")
 save("unknown_layout", [[None, "Visits", "Patients"], [COUNTY], ["MAPLE, GA", 12, 34]], COUNT)
 save("bad_cell", [[None, COUNT], [COUNTY], ["MAPLE, GA", 120], ["CEDAR, AL", "secret-ish"]], COUNT)
 # The same slices as two_slices, but the other way round.

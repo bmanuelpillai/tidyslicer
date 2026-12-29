@@ -204,7 +204,7 @@ read_side <- function(side, side_names, top_name, top_kind, top_row) {
     return(side)
   }
   check_no_repeated_names(side_names, top_name)
-  side <- fill_years(side, side_names)
+  side <- fill_dates(side, side_names)
   check_no_blank_labels(side, top_row)
   check_side_dates(side_names, top_kind)
   side
@@ -254,11 +254,20 @@ check_no_repeated_names <- function(side_names, top_name) {
   }
 }
 
-# When another label follows the year, exports write the year only on the first of
-# its rows. A blank year after a label such as a county could be any year.
-fill_years <- function(side, side_names) {
+# When another label follows the year or quarter, exports write it only on the first of
+# its rows. A blank date after a label such as a county could be any date.
+fill_dates <- function(side, side_names) {
   year_col <- which(tolower(side_names) == "year")
-  if (length(year_col) && year_col < ncol(side)) side[, year_col] <- fill_down(side[, year_col])
+  quarter_col <- which(tolower(side_names) == "quarter")
+  if (!length(year_col) || year_col == ncol(side)) return(side)
+  is_new_year <- !is.na(side[, year_col])
+  side[, year_col] <- fill_down(side[, year_col])
+  if (length(quarter_col) && quarter_col > year_col && quarter_col < ncol(side)) {
+    # A new year needs its own quarter, not the last one of the year before
+    lacks_quarter <- is_new_year & is.na(side[, quarter_col])
+    side[, quarter_col] <- fill_down(side[, quarter_col])
+    side[lacks_quarter, quarter_col] <- NA
+  }
   side
 }
 
