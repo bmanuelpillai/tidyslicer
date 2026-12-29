@@ -9,4 +9,6 @@
 ^tests/testthat/_problems$
 ^AGENTS\.md$
 ^LICENSE\.md$
+^_pkgdown\.yml$
+^docs$
 ^tidyslicer-Ex\.R$
