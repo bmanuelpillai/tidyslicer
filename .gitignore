@@ -1,0 +1,20 @@
+# Real exports and passwords must never be committed. Test files are made up.
+*.xls*
+!tests/testthat/fixtures/*.xlsx
+!inst/extdata/yearly/*.xlsx
+# Excel's hidden file beside an open workbook, which holds the user's name
+~$*
+*.rds
+*.csv
+.Renviron
+
+# Build brief, kept on this computer only
+tidyslicer_brief.md
+
+.DS_Store
+tests/testthat/_problems/
+.Rhistory
+.RData
+.Rproj.user
+*.Rcheck
+*.tar.gz

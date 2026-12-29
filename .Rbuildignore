@@ -1,0 +1,10 @@
+^tidyslicer_brief\.md$
+^data-raw$
+^\.git$
+^\.gitignore$
+^\.DS_Store$
+^\.pre-commit-config\.yaml$
+^\.github$
+(^|/)~\$
+^tests/testthat/_problems$
+^AGENTS\.md$

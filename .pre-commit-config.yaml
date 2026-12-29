@@ -1,0 +1,43 @@
+# Set up once per computer: pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Saved test results must stay exactly as testthat wrote them.
+      - id: trailing-whitespace
+        exclude: ^tests/testthat/_snaps/
+      - id: end-of-file-fixer
+        exclude: ^tests/testthat/_snaps/
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=500]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: no-exports
+        name: no exports, data files or .Renviron
+        description: >
+          Only the made-up test files are allowed. Add a new one by name, after
+          making it with data-raw/make_test_files.py.
+        entry: Real exports and passwords must not be committed
+        language: fail
+        files: (?i)(\.(xls[a-z]?|csv|rds|rda|rdata)|(^|/)\.Renviron[^/]*)$
+        exclude: |
+          (?x)^(inst/extdata/yearly/yearly_[12]|tests/testthat/fixtures/(
+            (one_slice|slice_by_year|two_slices|year_turned|quarter_turned|single_turned)(_id)?|
+            one_slice_wording|extra_year|masked|blank_percent|unknown_layout|bad_cell|
+            batch_1|batch_2|no_password|not_a_workbook
+          ))\.xlsx$
+
+      - id: no-passwords
+        name: no passwords typed into files
+        description: Only the made-up passwords used in tests and help are allowed.
+        entry: (?i)password(=(?!your_password)[^\s"'=(),]|\s*(=|<-)\s*["'](?!(test-only|hunter2|wrong)["'])[^"'])
+        language: pygrep
+        types: [text]

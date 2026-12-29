@@ -1,0 +1,27 @@
+Package: tidyslicer
+Title: Read Epic Cosmos Slicer Dicer Exports into Tidy Tables
+Version: 0.1.0
+Authors@R:
+    person("Bevin", "Manuelpillai", , "bevin.manuelpillai@emory.edu",
+           role = c("aut", "cre", "cph"))
+Description: Reads password-protected 'Excel' exports from the 'Slicer Dicer'
+    tool in 'Epic Cosmos' <https://cosmos.epic.com/> and returns one tidy table
+    with one row per cell. Works out the direction of each table, reads periods
+    as dates, and keeps masked counts separate from blank cells.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.2)
+Imports:
+    readxl (>= 1.6.0),
+    tibble,
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Language: en-US
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
