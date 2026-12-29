@@ -69,11 +69,18 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `read_slicer()` | Reads a file, several files or a folder into one table |
 | `slicer_info()` | Shows each export's filters, dates and other details |
 | `slicer_masking()` | Counts masked and blank cells |
+| `plot_slicer()` | Makes a line chart, bar chart, heatmap or map. Needs the ggplot2 package, and usmapdata for maps |
+| `add_fips()` | Adds the Census number of each county or state. Needs the usmapdata package |
+| `add_population()` | Adds the census population of each county or state. Needs the tidycensus package |
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
 | `slicer_password()` | Finds your saved password, without showing it |
 
 For a longer example that starts with a folder of exports and ends with a count of
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+To see examples of the maps, see
+[What the maps look like](https://bmanuelpillai.github.io/tidyslicer/articles/maps.html).
+To work out what share of a county is in Cosmos, see
+[Compare counts with the census population](https://bmanuelpillai.github.io/tidyslicer/articles/census.html).
 
 ## What to know before you use it
 

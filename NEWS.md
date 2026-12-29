@@ -2,6 +2,22 @@
 
 * `read_slicer()` can read tables that have quarters down the side with a slice, such as
   counties, beside them.
+* Clearer messages when a function gets a file name instead of a table, and when
+  `split_county()` cannot find the county column.
+* `plot_slicer(type = "map")` draws a map of counties or states. Masked areas are gray,
+  and names that are not on the map are listed. It needs the usmapdata package. The new
+  guide "What the maps look like" has examples.
+* `plot_slicer()` has two new options: `colors` changes the colors, and `breaks` puts the
+  values on a map or heatmap into color groups, such as under 80% and 80% or more.
+* New `add_fips()` adds the Census number of each county or state, which helps you join
+  an export to other data. Names are never guessed.
+* New `add_population()` adds the census population of each county or state, for the year,
+  ages and census source you choose. It needs the tidycensus package.
+* The new guide "Compare counts with the census population" shows how to work out the share
+  of a county's residents who are in Cosmos.
+* New `plot_slicer()` makes a line chart, bar chart or heatmap from the table in one
+  line. Masked cells are marked "10 or fewer" and are never drawn as a number. It needs
+  the ggplot2 package.
 
 # tidyslicer 0.2.1
 

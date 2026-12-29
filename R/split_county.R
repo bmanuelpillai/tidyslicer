@@ -18,6 +18,9 @@ split_county <- function(data, column = "county_of_residence") {
       "\"county_of_residence\".", call. = FALSE
     )
   }
+  if (missing(column) && !column %in% names(data)) {
+    stop_no_column(column, data, advice_name_column)
+  }
   if (!column %in% names(data)) {
     stop_no_column(column, data)
   }

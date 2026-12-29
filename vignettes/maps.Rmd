@@ -1,0 +1,156 @@
+---
+title: "What the maps look like"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{What the maps look like}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+can_draw <- requireNamespace("ggplot2", quietly = TRUE) &&
+  requireNamespace("usmapdata", quietly = TRUE)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", eval = can_draw, fig.width = 7, fig.height = 5.5
+)
+set.seed(2024)
+```
+
+```{r, include = FALSE}
+make_up_counts <- function(names, slice, years) {
+  cells <- expand.grid(name = names, year = years, stringsAsFactors = FALSE)
+  value <- round(runif(nrow(cells), 11, 5000))
+  is_masked <- runif(nrow(cells)) < 0.08
+  counts <- data.frame(
+    source_file = "made_up.xlsx",
+    measure = "Number of Patients",
+    slice = cells$name,
+    period_start = as.Date(paste0(cells$year, "-01-01")),
+    period_end = as.Date(paste0(cells$year, "-12-31")),
+    value = ifelse(is_masked, NA, value),
+    value_raw = ifelse(is_masked, "10 or fewer", value),
+    masked = is_masked,
+    row_type = "category"
+  )
+  names(counts)[3] <- slice
+  counts
+}
+
+counties <- usmapdata::fips_data("counties")
+georgia <- paste0(toupper(sub(" County$", "", counties$county[counties$abbr == "GA"])), ", GA")
+states <- setdiff(usmapdata::fips_data("states")$full, "Puerto Rico")
+
+county_counts <- make_up_counts(sample(georgia, 150), "county_of_residence", 2024)
+yearly_counts <- make_up_counts(georgia, "county_of_residence", 2021:2024)
+state_counts <- make_up_counts(c(states, "Ontario"), "state_of_residence", 2024)
+
+southeast <- counties[counties$abbr %in% c("AL", "FL", "GA", "SC"), ]
+percentages <- make_up_counts(
+  paste0(toupper(sub(" County$", "", southeast$county)), ", ", southeast$abbr),
+  "county_of_residence", 2024
+)
+percentages$measure <- "Vaccinated (%)"
+percentages$value <- round(runif(nrow(percentages), 70, 100), 1)
+percentages$value[sample(nrow(percentages), 15)] <- NA
+percentages$value_raw <- ifelse(is.na(percentages$value), NA, paste0(percentages$value, "%"))
+percentages$masked <- FALSE
+```
+
+If you sliced your export by county or state, `plot_slicer()` can draw it as a map.
+
+**The places on these maps are real, but every number is random.**
+
+Maps need two more packages. You only have to install them once, in the R console:
+
+```{r, eval = FALSE}
+install.packages(c("ggplot2", "usmapdata"))
+```
+
+Then, to map your own exports:
+
+```{r, eval = FALSE}
+library(tidyslicer)
+counts <- read_slicer("my_exports")
+plot_slicer(counts, type = "map")
+```
+
+```{r, include = FALSE}
+library(tidyslicer)
+```
+
+## Counties
+
+You get every county in the states your table covers, even counties the export left out.
+
+```{r counties, fig.alt = "Map of Georgia's counties. Darker blue counties have larger values, masked counties are gray, and nine counties that are not in the table are white."}
+plot_slicer(county_counts, type = "map")
+```
+
+* **Blue** areas have a value, and darker blue means a larger one.
+* **Gray** areas are masked. The export said `10 or fewer`, so the true count is anywhere
+  from 0 to 10.
+* **White** areas are blank or not in the export.
+
+The note under the map says how many cells are masked or blank, and how many areas are
+not in the export.
+
+For counts, the color scale starts at zero. For percentages it doesn't, so a small
+difference can look large. Check the numbers on the scale before you compare places.
+
+A map of patient counts mostly shows where people live. To compare places, percentages are
+usually better.
+
+## Color groups and other colors
+
+Colors normally change gradually. To put the values into groups instead, use `breaks` to
+say where each new group starts. This map of percentages has four groups. It covers four
+states, and a dark line marks the edge of each one.
+
+```{r groups, fig.alt = "Map of the counties of Alabama, Florida, Georgia and South Carolina in four shades of blue, for under 80%, 80 to under 90%, 90 to under 95%, and 95% or more. A dark line surrounds each state."}
+plot_slicer(percentages, type = "map", breaks = c(80, 90, 95))
+```
+
+A value of exactly 90 goes in the group that starts at 90.
+
+Use `colors` to choose your own colors, from low to high. Masked areas stay gray, so choose
+colors that are not gray.
+
+```{r colors, fig.alt = "The same map in four colors from light orange to dark red."}
+plot_slicer(
+  percentages, type = "map", breaks = c(80, 90, 95), colors = c("#fee8c8", "#b30000")
+)
+```
+
+## Several years
+
+Each period gets its own map. They share one color scale, so you can compare them. If your
+table has a second slice, such as sex, each of its groups gets its own map too.
+
+```{r years, fig.height = 7.5, fig.alt = "Four maps of Georgia's counties, one for each year from 2021 to 2024, with one color scale."}
+plot_slicer(yearly_counts, type = "map")
+```
+
+## States
+
+A state map always shows every state, with Alaska and Hawaii moved in close to the others.
+
+Exports can also list places outside the US. This table has a row for Ontario, which isn't
+on the map, so tidyslicer names it in a warning.
+
+```{r states, fig.alt = "Map of the United States. Darker blue states have larger values and masked states are gray."}
+plot_slicer(state_counts, type = "map")
+```
+
+## Save a map
+
+Give the map a name, then save it:
+
+```{r, eval = FALSE}
+my_map <- plot_slicer(counts, type = "map")
+ggplot2::ggsave("my_map.png", my_map, width = 8, height = 6)
+```
+
+Maps of your own exports show real values, and a saved map has no password. Store it as
+carefully as your data agreement requires.
+
+For how tidyslicer matches names to places, type `?add_fips` in the R console.

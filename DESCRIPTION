@@ -16,13 +16,17 @@ Encoding: UTF-8
 Depends:
     R (>= 4.2)
 Imports:
+    grDevices,
     readxl (>= 1.6.0),
     tibble,
     utils
 Suggests:
+    ggplot2 (>= 3.5.0),
     knitr,
     rmarkdown,
-    testthat (>= 3.2.0)
+    testthat (>= 3.2.0),
+    tidycensus (>= 1.8.1),
+    usmapdata (>= 1.1.0)
 VignetteBuilder: knitr
 Language: en-US
 Config/testthat/edition: 3

@@ -1,0 +1,166 @@
+---
+title: "Compare counts with the census population"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Compare counts with the census population}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+can_draw <- requireNamespace("ggplot2", quietly = TRUE) &&
+  requireNamespace("usmapdata", quietly = TRUE)
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", eval = can_draw, fig.width = 7, fig.height = 5.5
+)
+library(tidyslicer)
+```
+
+```{r, include = FALSE}
+set.seed(2024)
+georgia <- usmapdata::fips_data("counties")
+georgia <- georgia[georgia$abbr == "GA", ]
+children <- round(exp(runif(nrow(georgia), log(60), log(20000))))
+patients <- round(children * 2 / 5 * runif(nrow(georgia), 0.2, 0.9))
+patients[georgia$county == "Fulton County"] <-
+  round(children[georgia$county == "Fulton County"] * 2 / 5 * 1.1)
+is_masked <- patients <= 10
+counts <- data.frame(
+  source_file = "made_up.xlsx",
+  measure = "Number of Patients",
+  county_of_residence = paste0(toupper(sub(" County$", "", georgia$county)), ", GA"),
+  period_start = as.Date("2024-01-01"),
+  period_end = as.Date("2024-12-31"),
+  value = ifelse(is_masked, NA, patients),
+  value_raw = ifelse(is_masked, "10 or fewer", patients),
+  masked = is_masked,
+  row_type = "category"
+)
+counts <- add_fips(counts)
+counts$population <- children
+```
+
+A count of patients does not say how much of a county is in Cosmos. To find out, divide it
+by the number of people the census says live there. This guide does that for children aged
+5 and 6.
+
+**The counties in the results are real, but every number is random.**
+
+You need an export of patient counts by county, not percentages, and two more packages.
+You only have to install them once, in the R console:
+
+```{r, eval = FALSE}
+install.packages(c("tidycensus", "usmapdata"))
+```
+
+## 1. Read your export
+
+`add_fips()` adds the number that the census uses for each county. If your export covers
+several years, keep the one you want to compare.
+
+```{r, eval = FALSE}
+library(tidyslicer)
+counts <- add_fips(read_slicer("my_exports"))
+counts <- counts[format(counts$period_start, "%Y") == "2024", ]
+```
+
+## 2. Add the population
+
+`add_population()` downloads the census numbers for every county and adds the right one to
+each row. Nothing from your export is sent.
+
+```{r, eval = FALSE}
+counts <- add_population(counts, year = 2024, ages = "5 to 9")
+```
+
+County ages come in groups of five years, so choose the group that holds your ages. To see
+all the groups, type `?add_population`.
+
+A county that is not in the census table gets an empty population, and a warning says so.
+Puerto Rico is not in these estimates.
+
+## 3. Work out the share
+
+Ages 5 and 6 are two of the five years in the group, so this takes two fifths of it. That
+assumes each age has the same number of children, which is only roughly true. Say so when
+you report the result. If your ages match a census group, leave this step out.
+
+```{r}
+counts$population <- counts$population * 2 / 5
+counts$share <- 100 * counts$value / counts$population
+```
+
+A masked count has no share, because it could be anything from 0 to 10. You can still work
+out the largest share it could be:
+
+```{r}
+counts$largest_share <- ifelse(
+  counts$masked, 100 * 10 / counts$population, counts$share
+)
+head(counts[counts$masked, c("county_of_residence", "share", "largest_share")], 3)
+```
+
+Then look for shares over 100%:
+
+```{r}
+counts[which(counts$share > 100), c("county_of_residence", "value", "population", "share")]
+```
+
+More patients than residents is a warning sign, not a mistake to hide. The census number is
+an estimate, some patients have moved, and an address in Epic can be out of date. Report
+these counties instead of changing them to 100%.
+
+## 4. Map the share
+
+`plot_slicer()` draws the `value` column, so make a copy of the table and put the share
+there. The `%` sign tells tidyslicer that the values are percentages.
+
+```{r share-map, fig.alt = "Map of Georgia's counties in four shades of blue, for shares under 25%, 25 to under 50%, 50 to under 75%, and 75% or more. Masked counties are gray."}
+shares <- counts
+shares$measure <- "Patients aged 5 to 6 as a share of the census population"
+shares$value <- shares$share
+shares$value_raw <- ifelse(shares$masked, shares$value_raw, paste0(shares$share, "%"))
+plot_slicer(shares, type = "map", breaks = c(25, 50, 75))
+```
+
+## Use the American Community Survey instead
+
+The steps above use the Population Estimates Program. The American Community Survey (ACS)
+is a survey, so its numbers have a margin of error, which can be large in small counties.
+It also has income, insurance and many other factors.
+
+The ACS needs a free key. [Ask the Census Bureau for one](https://api.census.gov/data/key_signup.html),
+then save it the way you saved your Slicer Dicer password, on its own line in `.Renviron`:
+`CENSUS_API_KEY=your_key`. Restart R afterwards.
+
+Then add `source = "acs"` in step 2:
+
+```{r, eval = FALSE}
+counts <- add_population(counts, year = 2024, ages = "5 to 9", source = "acs")
+```
+
+County numbers combine five years, so `year = 2024` means 2020 to 2024. The new column
+`population_margin` holds the margin of error.
+
+To add a factor, such as median household income, download it with tidycensus and use the
+`fips` column to join it:
+
+```{r, eval = FALSE}
+income <- tidycensus::get_acs(geography = "county", variables = "B19013_001", year = 2024)
+counts$income <- income$estimate[match(counts$fips, income$GEOID)]
+counts$income_margin <- income$moe[match(counts$fips, income$GEOID)]
+```
+
+Use `tidycensus::load_variables(2024, "acs5")` to look up other codes.
+
+A factor like this describes everyone in the county, not the Cosmos patients who live there.
+
+## States
+
+For an export by state, use `add_fips(counts, "state_of_residence")` in step 1. The other
+steps are the same.
+
+## What to say in a report
+
+Name the census source and year, any ages you split, how many counties were masked, and how
+many had no match or a share over 100%.
