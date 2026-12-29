@@ -110,3 +110,9 @@ passwords from being committed. The test files are made by
 ## License
 
 MIT
+
+## AI-assisted code
+
+The code in this package was generated with the help of AI tools. It is tested with
+made-up files and has been checked on real exports, but mistakes are possible. Before you
+rely on a result, compare a few numbers with the original export in Excel.
