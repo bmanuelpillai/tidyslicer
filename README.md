@@ -1,0 +1,100 @@
+# tidyslicer
+
+tidyslicer is an R package for people who use Slicer Dicer in
+[Epic Cosmos](https://cosmos.epic.com/). It reads the password-protected Excel
+files you export and puts them in one tidy table, with one row for each cell.
+
+```r
+counts <- read_slicer("my_exports")
+```
+
+It works out which way each table runs, reads the periods as dates, and keeps
+masked counts separate from blanks and zeros. If it does not recognize a file's
+layout, it stops and names the file instead of returning part of a table.
+
+tidyslicer is an independent project. Epic does not endorse it and is not
+affiliated with it.
+
+## Install
+
+tidyslicer needs R 4.2 or later.
+
+```r
+# install.packages("pak")
+pak::pak("bmanuelpillai/tidyslicer")
+```
+
+While the repository is private, you need access to it and a GitHub token saved in
+R. `usethis::create_github_token()` and `gitcreds::gitcreds_set()` set one up.
+
+## Save your password
+
+1. Run `usethis::edit_r_environ()`.
+2. Add this line: `SLICER_PASSWORD=your_password`
+3. Save the file and restart R.
+
+If a project has its own `.Renviron`, R ignores the one in your home folder while
+you work in that project. Add the line there too, and keep that file out of git.
+
+## Example
+
+These exports come with the package. Their counties and counts are made up for the example.
+
+```r
+library(tidyslicer)
+folder <- system.file("extdata", "yearly", package = "tidyslicer")
+counts <- read_slicer(folder, password = "test-only")
+counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", "row_type")]
+#> # A tibble: 27 × 6
+#>   county_of_residence period_start value value_raw   masked row_type
+#>   <chr>               <date>       <dbl> <chr>       <lgl>  <chr>
+#> 1 MAPLE, GA           2018-01-01     412 412         FALSE  category
+#> 2 BIRCH, GA           2018-01-01      35 35          FALSE  category
+#> 3 WILLOW, GA          2018-01-01      NA 10 or fewer TRUE   category
+#> 4 Total               2018-01-01    1650 1650        FALSE  total
+#> 5 None of the above   2018-01-01    1190 1190        FALSE  none_of_above
+#> # ℹ 22 more rows
+```
+
+## Functions
+
+| Function | What it does |
+| --- | --- |
+| `read_slicer()` | Reads a file, several files or a folder into one table |
+| `slicer_info()` | Shows each export's filters, dates and other details |
+| `slicer_masking()` | Counts masked and blank cells |
+| `split_county()` | Splits `"FULTON, GA"` into a county and a state |
+| `slicer_password()` | Finds your saved password, without showing it |
+
+For a longer example that starts with a folder of exports and ends with a count of
+the masked cells, see `vignette("tidyslicer")`.
+
+## What to know before you use it
+
+- **Masked counts:** `10 or fewer` becomes a missing `value` with `masked = TRUE`.
+  The true count is anywhere from 0 to 10.
+- **Blank cells:** these are missing too, but `masked` is `FALSE`. Exports do not
+  say why a cell is blank.
+- **Totals:** rows for "Total" and "None of the above" are kept. Use `row_type` to
+  leave them out before you add anything up.
+- **Repeated rows:** if the same measure, slices and period appear twice, in one file
+  or in two, `read_slicer()` stops and says where.
+- **File names:** files read together must have different names, even if they are in
+  different folders.
+- **Filters:** files are combined without comparing their filters. Check them with
+  `slicer_info()`.
+- **Unlocked copies:** to open a locked file, the readxl package writes an unlocked
+  copy to R's temporary folder and deletes it after reading. If R crashes while
+  reading, that copy can be left behind.
+- **Saved results:** anything you save from the table, for example with
+  `saveRDS()`, has no password.
+
+## Working on the package
+
+Run `pre-commit install` once after cloning. It stops real exports and typed
+passwords from being committed. The test files are made by
+`data-raw/make_test_files.py`, and everything in them is invented.
+
+## License
+
+MIT

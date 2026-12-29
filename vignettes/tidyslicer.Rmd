@@ -1,0 +1,93 @@
+---
+title: "From a folder of exports to a masking summary"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{From a folder of exports to a masking summary}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(pillar.width = 90)
+```
+
+This guide reads a folder of Slicer Dicer exports from
+[Epic Cosmos](https://cosmos.epic.com/) and counts how many of the cells are
+missing. The example exports come with the package. Their counties and counts are
+made up.
+
+```{r}
+library(tidyslicer)
+folder <- system.file("extdata", "yearly", package = "tidyslicer")
+list.files(folder)
+```
+
+## Save your password once
+
+For your own exports, run `usethis::edit_r_environ()`, add this line, save the
+file and restart R:
+
+```
+SLICER_PASSWORD=your_password
+```
+
+After that, `read_slicer("my_exports")` finds the password by itself. The example
+files use the throwaway password `test-only`, so it is typed out here.
+
+## Check what each file contains
+
+```{r}
+info <- slicer_info(folder, password = "test-only")
+info[c("source_file", "measure", "date_start", "date_end")]
+info$filters[[1]]
+```
+
+Compare the filters before you combine files. `read_slicer()` does not check that
+they match.
+
+## Read the folder
+
+```{r}
+counts <- read_slicer(folder, password = "test-only")
+counts[c("county_of_residence", "period_start", "value", "value_raw", "masked")]
+```
+
+There is one row for each cell. Look at three kinds of cell:
+
+* An ordinary count has a `value`.
+* A masked count said `10 or fewer`. Its `value` is missing and `masked` is
+  `TRUE`. The true count is anywhere from 0 to 10.
+* A real zero has a `value` of 0 and is not masked.
+
+Percentages can also be blank. A blank cell has a missing `value`, but `masked` is
+`FALSE`, because exports do not say why a cell is blank.
+
+## Leave out the totals
+
+Every file has its own "Total" and "None of the above". `row_type` marks them, so
+they are easy to leave out before you add anything up:
+
+```{r}
+counties <- counts[counts$row_type == "category", ]
+counties <- split_county(counties)
+unique(counties[c("county", "state")])
+```
+
+## Count the missing cells
+
+`slicer_masking()` leaves out the totals for you.
+
+```{r}
+slicer_masking(counts)
+slicer_masking(counts, by = "county_of_residence")
+```
+
+A county that is masked in most years may not have enough data to study by
+itself.
+
+## Take care with saved results
+
+The tidy table has no password. Anything you save from it, for example with
+`saveRDS()`, can be opened by anyone who has the file. Store it as carefully as
+your data agreement requires.
