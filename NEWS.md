@@ -9,6 +9,8 @@
   values on a map or heatmap into color groups, such as under 80% and 80% or more.
 * New `add_fips()` adds the Census number of each county or state, which helps you join
   an export to other data. Names are never guessed.
+* New `add_population()` adds the census population of each county or state, for the year,
+  ages and census source you choose. It needs the tidycensus package.
 * The new guide "Compare counts with the census population" shows how to work out the share
   of a county's residents who are in Cosmos.
 

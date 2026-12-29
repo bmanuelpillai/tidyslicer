@@ -71,7 +71,7 @@ A wrong number is worse than an error.
 | `R/read_cells.R` | The only place a workbook is opened |
 | `R/parse.R` | Turns cells into a header and a tidy table |
 | `R/conditions.R` | Makes the errors |
-| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R` | The functions users call |
+| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R`, `R/add_population.R` | The functions users call |
 | `R/plot_map.R` | Draws the map for `plot_slicer()` |
 | `data-raw/make_test_files.py` | Makes every test file |
 
@@ -82,8 +82,9 @@ A wrong number is worse than an error.
   not `stop()`. The class lets every failed file be reported together, and leaving
   out the call keeps typed passwords from being shown.
 - Keep required packages to readxl (1.6.0 or later, for passwords) and tibble. utils and
-  grDevices are also listed in `DESCRIPTION`, but they come with R. ggplot2 and usmapdata are
-  optional. Only `plot_slicer()` and `add_fips()` use them.
+  grDevices are also listed in `DESCRIPTION`, but they come with R. ggplot2, usmapdata and
+  tidycensus are optional. Only `plot_slicer()`, `add_fips()` and `add_population()` use them.
+- Tests never download census data. They replace tidycensus's functions with made-up tables.
 - Run `devtools::test()`. Run `devtools::document()` after changing help comments.
 - `tests/testthat/_snaps/baseline.md` records current results and messages. Read every
   difference before accepting it. A changed number is a bug until shown otherwise.

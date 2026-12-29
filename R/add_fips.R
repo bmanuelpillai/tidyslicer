@@ -53,7 +53,7 @@ add_fips <- function(data, column = "county_of_residence") {
   data
 }
 
-oldest_versions <- c(ggplot2 = "3.5.0", usmapdata = "1.1.0")
+oldest_versions <- c(ggplot2 = "3.5.0", tidycensus = "1.8.1", usmapdata = "1.1.0")
 
 check_package <- function(package, needs) {
   oldest <- oldest_versions[[package]]

@@ -68,6 +68,7 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `slicer_masking()` | Counts masked and blank cells |
 | `plot_slicer()` | Makes a line chart, bar chart, heatmap or map. Needs the ggplot2 package, and usmapdata for maps |
 | `add_fips()` | Adds the Census number of each county or state. Needs the usmapdata package |
+| `add_population()` | Adds the census population of each county or state. Needs the tidycensus package |
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
 | `slicer_password()` | Finds your saved password, without showing it |
 
