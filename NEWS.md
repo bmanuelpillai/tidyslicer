@@ -4,6 +4,8 @@
   `split_county()` cannot find the county column.
 * `plot_slicer(type = "map")` draws a map of counties or states. Masked areas are gray,
   and names that are not on the map are listed. It needs the usmapdata package.
+* `plot_slicer()` has two new options: `colors` changes the colors, and `breaks` puts the
+  values on a map or heatmap into color groups, such as under 80% and 80% or more.
 * New `add_fips()` adds the Census number of each county or state, which helps you join
   an export to other data. Names are never guessed.
 

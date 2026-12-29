@@ -81,8 +81,8 @@ A wrong number is worse than an error.
 - Errors about files, passwords and tables use `abort()` with a `tidyslicer_` class,
   not `stop()`. The class lets every failed file be reported together, and leaving
   out the call keeps typed passwords from being shown.
-- Keep required packages to readxl (1.6.0 or later, for passwords) and tibble. utils is
-  also listed in `DESCRIPTION`, but it comes with R. ggplot2 and usmapdata are
+- Keep required packages to readxl (1.6.0 or later, for passwords) and tibble. utils and
+  grDevices are also listed in `DESCRIPTION`, but they come with R. ggplot2 and usmapdata are
   optional. Only `plot_slicer()` and `add_fips()` use them.
 - Run `devtools::test()`. Run `devtools::document()` after changing help comments.
 - `tests/testthat/_snaps/baseline.md` records current results and messages. Read every

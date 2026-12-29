@@ -4,7 +4,13 @@
 \alias{plot_slicer}
 \title{Make a chart from a table of exports}
 \usage{
-plot_slicer(data, type = "auto", max_categories = 20)
+plot_slicer(
+  data,
+  type = "auto",
+  max_categories = 20,
+  colors = NULL,
+  breaks = NULL
+)
 }
 \arguments{
 \item{data}{A table from \code{\link[=read_slicer]{read_slicer()}} with one measure.}
@@ -13,6 +19,15 @@ plot_slicer(data, type = "auto", max_categories = 20)
 
 \item{max_categories}{The most categories to show, except on a map. If there are more, the ones with
 the largest values are shown, and the note under the chart says so.}
+
+\item{colors}{Colors to use in place of the blue ones, such as
+\code{c("lightyellow", "darkred")} or \code{c("#fee8c8", "#b30000")}. Maps and heatmaps need two
+or more, from low to high. Lines need one for each group, and bars need one. Masked
+cells stay gray, so choose colors that are not gray.}
+
+\item{breaks}{For maps and heatmaps, the numbers where a new color starts. For example,
+\code{c(80, 90, 95)} gives four colors: under 80, 80 to under 90, 90 to under 95, and 95 or
+more. Leave it out for colors that change gradually.}
 }
 \value{
 A ggplot2 chart, which you can change with ggplot2. To save it, give it a name

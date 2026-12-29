@@ -1,7 +1,7 @@
 # A darker gray than in a heatmap, because areas with no value are white
 map_masked_color <- "#bdbdbd"
 
-draw_map <- function(cells, slices, data) {
+draw_map <- function(cells, slices, data, colors, breaks) {
   check_package("usmapdata", "Maps need")
   area_slice <- find_area_slice(cells, slices)
   matched <- match_areas(cells[[area_slice]])
@@ -9,12 +9,15 @@ draw_map <- function(cells, slices, data) {
   cells$fips <- matched$fips
   cells$group <- make_map_groups(cells, setdiff(slices, area_slice))
 
+  cells$shade <- shade_values(cells, breaks)
+
   areas <- get_boundaries(matched)
   on_map <- cells[!is.na(cells$fips), ]
   on_map$geom <- areas$geom[match(on_map$fips, areas$fips)]
   has_value <- !is.na(on_map$value)
 
   chart <- ggplot2::ggplot() +
+    chart_theme() +
     ggplot2::geom_sf(
       ggplot2::aes(geometry = geom), data = areas, fill = "white", color = "#c4c4c4",
       linewidth = 0.1
@@ -32,10 +35,10 @@ draw_map <- function(cells, slices, data) {
   if (any(has_value)) {
     chart <- chart +
       ggplot2::geom_sf(
-        ggplot2::aes(geometry = geom, fill = value), data = on_map[has_value, ],
-        color = "white", linewidth = 0.1
+        ggplot2::aes(geometry = geom, fill = shade), data = on_map[has_value, ],
+        color = "white", linewidth = 0.1, show.legend = c(fill = TRUE, alpha = FALSE)
       ) +
-      scale_fill_values(cells)
+      scale_fill_values(cells, colors, breaks, "map")
   }
   if (matched$level == "counties") chart <- chart + draw_state_borders(areas, matched)
   if (nlevels(cells$group) > 1) {
@@ -45,7 +48,6 @@ draw_map <- function(cells, slices, data) {
       ggplot2::facet_wrap(ggplot2::vars(group), drop = FALSE)
   }
   chart +
-    chart_theme() +
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(
       title = cells$measure[1], subtitle = describe_only_period(cells),

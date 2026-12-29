@@ -116,4 +116,15 @@ test_that("a county map outlines each state, and a state map does not", {
   expect_length(plot_slicer(make_areas("Georgia", "state"), type = "map")$layers, 2)
 })
 
+test_that("a map uses the chosen colors and breaks, and keeps masked areas gray", {
+  data <- make_areas(c("FULTON, GA", "COBB, GA", "DE KALB, GA"), value = c(50, 500, NA))
+  data$masked[3] <- TRUE
+  chart <- plot_slicer(data, type = "map", colors = c("yellow", "darkred"), breaks = 100)
+  expect_silent(ggplot2::ggplotGrob(chart))
+  expect_identical(map_layer(chart, 2)$fill, map_masked_color)
+  expect_identical(toupper(map_layer(chart, 3)$fill), c("#FFFF00", "#8B0000"))
+  expect_identical(as.character(chart$layers[[3]]$data$shade), c("Under 100", "100 or more"))
+  expect_identical(chart$theme$legend.box, "vertical")
+})
+
 grDevices::dev.off()

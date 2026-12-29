@@ -38,6 +38,13 @@
 #' @param type `"auto"`, `"line"`, `"bar"`, `"heatmap"` or `"map"`.
 #' @param max_categories The most categories to show, except on a map. If there are more, the ones with
 #'   the largest values are shown, and the note under the chart says so.
+#' @param colors Colors to use in place of the blue ones, such as
+#'   `c("lightyellow", "darkred")` or `c("#fee8c8", "#b30000")`. Maps and heatmaps need two
+#'   or more, from low to high. Lines need one for each group, and bars need one. Masked
+#'   cells stay gray, so choose colors that are not gray.
+#' @param breaks For maps and heatmaps, the numbers where a new color starts. For example,
+#'   `c(80, 90, 95)` gives four colors: under 80, 80 to under 90, 90 to under 95, and 95 or
+#'   more. Leave it out for colors that change gradually.
 #'
 #' @return A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
 #'   first: `chart <- plot_slicer(counts)`, and then
@@ -51,36 +58,42 @@
 #'
 #' # One year only
 #' plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
-plot_slicer <- function(data, type = "auto", max_categories = 20) {
+plot_slicer <- function(data, type = "auto", max_categories = 20, colors = NULL,
+                        breaks = NULL) {
   check_package("ggplot2", "Charts need")
   check_chart_type(type)
   check_max_categories(max_categories)
+  check_colors(colors)
+  check_breaks(breaks)
   slices <- find_plot_slices(data)
   cells <- prepare_cells(data, slices)
-  if (type == "map") return(draw_map(cells, slices, data))
+  if (type == "map") return(draw_map(cells, slices, data, colors, breaks))
   has_periods <- length(unique(cells$period_start)) > 1
   if (type == "auto") type <- if (has_periods) "line" else "bar"
   if (type == "line" && !has_periods) stop_one_period()
+  if (type != "heatmap" && !is.null(breaks)) stop_no_breaks(type)
 
   sides <- choose_sides(cells, slices, type, has_periods)
   shown <- keep_largest(sides, max_categories)
   notes <- describe_chart(shown, sides, data)
   chart <- switch(
     type,
-    line = draw_lines(shown, find_periods(cells)),
-    bar = draw_bars(shown),
-    heatmap = draw_heatmap(shown)
+    line = draw_lines(shown, find_periods(cells), colors),
+    bar = draw_bars(shown, colors),
+    heatmap = draw_heatmap(shown, colors, breaks)
   )
   chart + ggplot2::labs(title = cells$measure[1], caption = paste(notes, collapse = "\n"))
 }
 
 # ggplot2 looks up column names inside the table, which R's checks cannot see
-utils::globalVariables(c("category", "geom", "group", "label", "period_start", "run", "value"))
+utils::globalVariables(c("category", "geom", "group", "label", "period_start", "run", "shade",
+                         "value"))
 
 max_colors <- 3
 
 # These stay distinct for people with color blindness
 group_colors <- c("#257de0", "#f47230", "#00b894")
+value_colors <- c("#cce3fd", "#0e3d7e")
 text_color <- "#666666"
 masked_color <- "#e4e4e4"
 masked_name <- "10 or fewer (masked)"
@@ -107,6 +120,49 @@ check_max_categories <- function(n) {
   if (!is_whole) {
     stop("`max_categories` must be one whole number of 1 or more, such as 20.", call. = FALSE)
   }
+}
+
+check_colors <- function(colors) {
+  if (is.null(colors)) return(invisible())
+  is_color <- vapply(colors, function(color) {
+    is.character(color) && !is.na(color) &&
+      !inherits(try(grDevices::col2rgb(color), silent = TRUE), "try-error")
+  }, NA)
+  if (length(colors) && all(is_color)) return(invisible())
+  stop(
+    "`colors` must be color names or codes, inside quotes, such as ",
+    "c(\"lightyellow\", \"darkred\") or c(\"#fee8c8\", \"#b30000\").",
+    if (any(!is_color)) paste0(" R does not know: ", shorten_list(as.character(colors[!is_color])), "."),
+    "\nTo see the names R knows, type colors() in the R console.", call. = FALSE
+  )
+}
+
+check_breaks <- function(breaks) {
+  if (is.null(breaks)) return(invisible())
+  if (is.numeric(breaks) && length(breaks) && all(is.finite(breaks)) && !anyDuplicated(breaks)) {
+    return(invisible())
+  }
+  stop(
+    "`breaks` must be one or more different numbers, such as c(80, 90, 95). For ",
+    "percentages, leave out the % sign.", call. = FALSE
+  )
+}
+
+stop_no_breaks <- function(type) {
+  stop(
+    "`breaks` works only with maps and heatmaps, and this is a ", type, " chart.\n",
+    "To fix it, leave out breaks, or use type = \"heatmap\" or type = \"map\".", call. = FALSE
+  )
+}
+
+pick_colors <- function(colors, default, n_needed, kind) {
+  if (is.null(colors)) return(default)
+  if (length(colors) >= n_needed) return(colors)
+  stop(
+    "This ", kind, " needs at least ", n_needed, " colors, but `colors` has ",
+    length(colors), ".\nTo fix it, add more colors, such as ",
+    "c(\"lightyellow\", \"darkred\").", call. = FALSE
+  )
 }
 
 # Slices sit between these two columns, so columns that users add are not mistaken
@@ -247,7 +303,8 @@ find_periods <- function(cells) {
   unique(cells[order(cells$period_start), c("period_start", "period_end")])
 }
 
-draw_lines <- function(cells, periods) {
+draw_lines <- function(cells, periods, colors) {
+  colors <- pick_colors(colors, group_colors, nlevels(cells$group), "line chart")
   cells <- cells[order(cells$category, cells$group, cells$period_start), ]
   cells$run <- number_runs(cells)
   has_value <- !is.na(cells$value)
@@ -263,7 +320,7 @@ draw_lines <- function(cells, periods) {
     ggplot2::geom_point(size = 2) +
     ggplot2::facet_wrap(ggplot2::vars(category), drop = FALSE) +
     ggplot2::theme(panel.spacing.x = ggplot2::unit(leave_room(labels), "lines")) +
-    ggplot2::scale_color_manual(values = group_colors, name = NULL, drop = FALSE) +
+    ggplot2::scale_color_manual(values = colors, name = NULL, drop = FALSE) +
     ggplot2::scale_x_date(
       breaks = periods$period_start,
       labels = labels,
@@ -309,14 +366,15 @@ number_runs <- function(cells) {
   cumsum(!continues)
 }
 
-draw_bars <- function(cells) {
+draw_bars <- function(cells, colors) {
+  colors <- pick_colors(colors, group_colors, 1, "bar chart")
   cells$label <- ""
   cells$label[cells$value %in% 0] <- "0"
   cells$label[is.na(cells$value)] <- "blank"
   cells$label[cells$masked] <- masked_text
   chart <- ggplot2::ggplot(cells, ggplot2::aes(value, category)) +
     chart_theme() +
-    ggplot2::geom_col(fill = group_colors[1], width = 0.7, na.rm = TRUE) +
+    ggplot2::geom_col(fill = colors[1], width = 0.7, na.rm = TRUE) +
     ggplot2::geom_text(
       ggplot2::aes(x = 0, label = label), hjust = -0.1, size = 3.2, color = text_color
     ) +
@@ -329,7 +387,8 @@ draw_bars <- function(cells) {
   chart
 }
 
-draw_heatmap <- function(cells) {
+draw_heatmap <- function(cells, colors, breaks) {
+  cells$shade <- shade_values(cells, breaks)
   has_value <- !is.na(cells$value)
   chart <- ggplot2::ggplot(cells, ggplot2::aes(group, category)) +
     chart_theme() +
@@ -340,9 +399,10 @@ draw_heatmap <- function(cells) {
   if (any(has_value)) {
     chart <- chart +
       ggplot2::geom_tile(
-        ggplot2::aes(fill = value), data = cells[has_value, ], color = "white", linewidth = 0.8
+        ggplot2::aes(fill = shade), data = cells[has_value, ], color = "white",
+        linewidth = 0.8, show.legend = c(fill = TRUE, shape = FALSE)
       ) +
-      scale_fill_values(cells)
+      scale_fill_values(cells, colors, breaks, "heatmap")
   }
   if (any(cells$masked)) {
     chart <- chart +
@@ -357,9 +417,33 @@ draw_heatmap <- function(cells) {
   chart
 }
 
-scale_fill_values <- function(cells) {
-  ggplot2::scale_fill_gradient(
-    low = "#cce3fd", high = "#0e3d7e", name = NULL, labels = label_values(cells),
+# With breaks, each value gets the name of its group in place of the number
+shade_values <- function(cells, breaks) {
+  if (is.null(breaks)) return(cells$value)
+  breaks <- sort(breaks)
+  text <- label_values(cells)(breaks)
+  names <- c(
+    paste("Under", text[1]),
+    if (length(text) > 1) paste(text[-length(text)], "to under", text[-1]),
+    paste(text[length(text)], "or more")
+  )
+  factor(names[findInterval(cells$value, breaks) + 1], levels = names)
+}
+
+scale_fill_values <- function(cells, colors, breaks, kind) {
+  colors <- pick_colors(colors, value_colors, 2, kind)
+  if (!is.null(breaks)) {
+    shades <- grDevices::colorRampPalette(colors)(nlevels(cells$shade))
+    return(list(
+      ggplot2::scale_fill_manual(
+        values = shades, name = NULL, drop = FALSE, guide = ggplot2::guide_legend(order = 1)
+      ),
+      # Side by side, the groups and the masked label are too wide for most charts
+      ggplot2::theme(legend.box = "vertical", legend.box.just = "left")
+    ))
+  }
+  ggplot2::scale_fill_gradientn(
+    colors = colors, name = NULL, labels = label_values(cells),
     n.breaks = 4, limits = if (!is_percent(cells)) start_at_zero,
     guide = ggplot2::guide_colorbar(
       order = 1, theme = ggplot2::theme(legend.key.width = ggplot2::unit(10, "lines"))

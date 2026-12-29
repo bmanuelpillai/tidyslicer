@@ -16,6 +16,7 @@ Encoding: UTF-8
 Depends:
     R (>= 4.2)
 Imports:
+    grDevices,
     readxl (>= 1.6.0),
     tibble,
     utils

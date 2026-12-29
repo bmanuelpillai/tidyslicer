@@ -219,4 +219,46 @@ test_that("a file name in place of a table gets a clear message", {
   expect_error(split_county(data.frame(state = "Georgia")), "name the column to use")
 })
 
+test_that("colors change every type of chart", {
+  one_year <- make_counts(c("A", "B"), value = c(10, 20))
+  expect_identical(unique(layer(plot_slicer(one_year, colors = "darkred"), 1)$fill), "darkred")
+  tiles <- layer(plot_slicer(one_year, type = "heatmap", colors = c("#ffffff", "#b30000")), 1)
+  expect_identical(toupper(tiles$fill[tiles$y == 1]), "#B30000")
+  two_years <- make_counts("A", 2018:2019)
+  expect_identical(unique(layer(plot_slicer(two_years, colors = "darkred"), 2)$colour), "darkred")
+})
+
+test_that("breaks put a value that equals a break in the higher group", {
+  data <- make_counts(c("A", "B", "C", "D"), value = c(79.9, 80, 94, 95))
+  data$value_raw <- paste0(data$value_raw, "%")
+  chart <- plot_slicer(data, type = "heatmap", breaks = c(95, 80), colors = c("red", "green", "blue"))
+  expect_draws(chart)
+  names <- c("Under 80%", "80% to under 95%", "95% or more")
+  expect_identical(as.character(chart$data$shade), names[c(1, 2, 2, 3)])
+  tiles <- layer(chart, 1)
+  expect_identical(toupper(tiles$fill[order(-tiles$y)]), c("#FF0000", "#00FF00", "#00FF00", "#0000FF"))
+  expect_identical(levels(shade_values(data, 1000)), c("Under 1,000%", "1,000% or more"))
+})
+
+test_that("masked cells never get a color group", {
+  data <- make_counts(c("A", "B", "C"), value = c(50, NA, 500))
+  data$masked[2] <- TRUE
+  chart <- plot_slicer(data, type = "heatmap", breaks = 100)
+  expect_draws(chart)
+  expect_identical(nrow(layer(chart, 1)), 2L)
+  expect_identical(layer(chart, 2)$fill, masked_color)
+})
+
+test_that("colors and breaks that cannot be used stop with advice", {
+  data <- make_counts(c("A", "B"))
+  expect_error(plot_slicer(data, colors = "bleu"), "R does not know: bleu")
+  expect_error(plot_slicer(data, colors = 1), "must be color names")
+  expect_error(plot_slicer(data, colors = character()), "must be color names")
+  expect_error(plot_slicer(data, type = "heatmap", colors = "red"), "heatmap needs at least 2 colors")
+  expect_error(plot_slicer(data, breaks = 100), "only with maps and heatmaps")
+  for (breaks in list("80%", NA_real_, numeric(), c(80, 80))) {
+    expect_error(plot_slicer(data, type = "heatmap", breaks = breaks), "different numbers")
+  }
+})
+
 grDevices::dev.off()
