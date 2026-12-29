@@ -247,6 +247,7 @@ draw_lines <- function(cells, periods) {
   cells$run <- number_runs(cells)
   has_value <- !is.na(cells$value)
   is_masked <- cells$masked
+  labels <- split_label(describe_period(periods$period_start, periods$period_end))
   dodge <- ggplot2::position_dodge(width = min(diff(as.numeric(periods$period_start))) / 4)
 
   chart <- ggplot2::ggplot(
@@ -256,10 +257,11 @@ draw_lines <- function(cells, periods) {
     ggplot2::geom_line(data = cells[cells$run %in% cells$run[duplicated(cells$run)], ], linewidth = 0.8) +
     ggplot2::geom_point(size = 2) +
     ggplot2::facet_wrap(ggplot2::vars(category), drop = FALSE) +
+    ggplot2::theme(panel.spacing.x = ggplot2::unit(leave_room(labels), "lines")) +
     ggplot2::scale_color_manual(values = group_colors, name = NULL, drop = FALSE) +
     ggplot2::scale_x_date(
       breaks = periods$period_start,
-      labels = describe_period(periods$period_start, periods$period_end),
+      labels = labels,
       guide = ggplot2::guide_axis(check.overlap = TRUE)
     ) +
     scale_values(cells, "y") +
@@ -278,6 +280,15 @@ draw_lines <- function(cells, periods) {
   # Limits on the scale itself would hide masked marks that sit beside the first or last
   # period
   chart + ggplot2::expand_limits(x = range(periods$period_start))
+}
+
+# Short lines keep the dates of neighboring charts apart
+split_label <- function(period) sub(" to ", "\nto\n", sub(" Q", "\nQ", period))
+
+# The first and last dates stick out past the sides of a chart by half their width
+leave_room <- function(labels) {
+  longest <- max(nchar(unlist(strsplit(labels, "\n"))))
+  max(2, 0.4 * longest)
 }
 
 # A run is a stretch of periods with values and no break between them.

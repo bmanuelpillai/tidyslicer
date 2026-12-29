@@ -154,6 +154,15 @@ test_that("periods are named by year, quarter or dates", {
   expect_identical(describe_period(start, end), c("2018", "2018 Q2", "2018-01-01 to 2020-12-31"))
 })
 
+test_that("long dates under a line chart are split over two lines", {
+  expect_identical(
+    split_label(c("2018", "2018 Q2", "2018-08-01 to 2019-07-31")),
+    c("2018", "2018\nQ2", "2018-08-01\nto\n2019-07-31")
+  )
+  expect_identical(leave_room("2018\nQ2"), 2)
+  expect_identical(leave_room("2018-08-01\nto\n2019-07-31"), 4)
+})
+
 test_that("tables that would give a wrong chart stop", {
   data <- make_counts(c("A", "B"), 2018:2019)
   expect_error(plot_slicer(rbind(data, data)), "4 rows repeat")
