@@ -33,6 +33,9 @@ say which, it is matched to the county, and a message says so.
 
 Connecticut replaced its counties with planning regions in 2022. Both are matched,
 but one table cannot use both.
+
+States can be full names or two letters, such as \code{"Georgia"} or \code{"GA"}. One table cannot
+mix counties and states. If it does, only the counties are matched.
 }
 
 \examples{

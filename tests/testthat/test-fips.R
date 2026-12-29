@@ -48,3 +48,36 @@ test_that("add_fips stops for input that it cannot use safely", {
   expect_error(add_fips(data.frame(a = 1), c("a", "b")), "name of one column")
   expect_error(add_fips(data.frame(a = "GA", fips = 1), "a"), "already has a column named fips")
 })
+
+test_that("a state never matches the county that shares its name", {
+  expect_warning(x <- fips_of(c("FULTON, GA", "NEW YORK")), "1 name does.*NEW YORK")
+  expect_identical(x, c("13121", NA))
+  states <- data.frame(state = c("Georgia", "New York", "Washington, DC"))
+  expect_warning(x <- add_fips(states, "state"), "1 name does.*Washington, DC")
+  expect_identical(x$fips, c("13", "36", NA))
+})
+
+test_that("only independent cities can leave out the word city", {
+  expect_warning(x <- fips_of(c("CHARLES, VA", "JAMES, VA", "NORFOLK, VA")), "2 names")
+  expect_identical(x, c(NA, NA, "51710"))
+  expect_identical(fips_of(c("CHARLES CITY, VA", "James City County, VA")), c("51036", "51095"))
+})
+
+test_that("old Connecticut counties match alone, but not next to the new regions", {
+  expect_identical(fips_of(c("HARTFORD, CT", "NEW HAVEN, CT")), c("09003", "09009"))
+  expect_error(fips_of(c("HARTFORD, CT", "CAPITOL PLANNING REGION, CT")), "both kinds of Connecticut")
+  expect_warning(x <- fips_of(c("HARTFRD, CT", "CAPITOL PLANNING REGION, CT")), "HARTFRD")
+  expect_identical(x, c(NA, "09110"))
+})
+
+test_that("add_fips matches Puerto Rico, Alaska and names with extra spaces", {
+  expect_identical(
+    fips_of(c("SAN JUAN, PR", "MAYAG\u00dcEZ, PR", "BETHEL CENSUS  AREA, AK", "Fulton\tCounty, GA")),
+    c("72127", "72097", "02050", "13121")
+  )
+})
+
+test_that("add_fips says how to use another column, or that it needs a table", {
+  expect_error(add_fips(data.frame(state_of_residence = "Georgia")), "name the column to use")
+  expect_error(add_fips("my_exports"), "not the name of a file or folder")
+})

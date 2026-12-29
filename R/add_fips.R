@@ -17,6 +17,9 @@
 #' Connecticut replaced its counties with planning regions in 2022. Both are matched,
 #' but one table cannot use both.
 #'
+#' States can be full names or two letters, such as `"Georgia"` or `"GA"`. One table cannot
+#' mix counties and states. If it does, only the counties are matched.
+#'
 #' @param data A table from [read_slicer()].
 #' @param column Name of the column that holds the counties or states.
 #'
@@ -34,6 +37,9 @@ add_fips <- function(data, column = "county_of_residence") {
       "\"state_of_residence\".", call. = FALSE
     )
   }
+  if (missing(column) && !column %in% names(data)) {
+    stop_no_column(column, data, advice_name_column)
+  }
   if (!column %in% names(data)) stop_no_column(column, data)
   if ("fips" %in% names(data)) {
     stop(
@@ -42,12 +48,12 @@ add_fips <- function(data, column = "county_of_residence") {
     )
   }
   matched <- match_areas(data[[column]])
-  warn_unmatched(matched$unmatched)
+  warn_unmatched(matched$unmatched, matched$level)
   data$fips <- matched$fips
   data
 }
 
-oldest_versions <- c(ggplot2 = "3.5.0", usmapdata = "1.0.0")
+oldest_versions <- c(ggplot2 = "3.5.0", usmapdata = "1.1.0")
 
 check_package <- function(package, needs) {
   oldest <- oldest_versions[[package]]
@@ -67,38 +73,67 @@ old_connecticut_year <- 2021
 match_areas <- function(labels) {
   labels <- as.character(labels)
   names <- setdiff(unique(labels), c("Total", "None of the above", NA))
-  level <- if (any(grepl(",", names, fixed = TRUE))) "counties" else "states"
-  year <- NULL
-  fips <- find_fips(names, level, year)
-  if (level == "counties") {
-    in_connecticut <- find_state(names) %in% "CT"
-    old_fips <- find_fips(names[in_connecticut], level, old_connecticut_year)
-    if (any(is.na(fips[in_connecticut]) & !is.na(old_fips))) {
-      year <- old_connecticut_year
-      fips <- find_fips(names, level, year)
-    }
-    tell_if_ambiguous(names, year)
+  found <- look_up_areas(names)
+  if (length(found$both_connecticuts)) stop_mixed_connecticut(found$both_connecticuts)
+  stop_if_same_area(names, found$fips)
+  ambiguous <- if (found$level == "counties") find_ambiguous(names, found$year)
+  if (length(ambiguous)) {
+    message(
+      "These names are both a county and a city, and were matched to the county: ",
+      paste(ambiguous, collapse = "; "), "."
+    )
   }
-  stop_if_same_area(names, fips)
   list(
-    fips = fips[match(labels, names)], level = level, year = year,
-    unmatched = names[is.na(fips)]
+    fips = found$fips[match(labels, names)], level = found$level, year = found$year,
+    unmatched = names[is.na(found$fips)], ambiguous = ambiguous
   )
 }
 
+look_up_areas <- function(names) {
+  year <- NULL
+  fips <- find_fips(names, "counties", year)
+  in_connecticut <- find_state(names) %in% "CT"
+  both_connecticuts <- NULL
+  if (any(in_connecticut)) {
+    old_fips <- find_fips(names, "counties", old_connecticut_year)
+    is_old <- in_connecticut & is.na(fips) & !is.na(old_fips)
+    is_new <- in_connecticut & !is.na(fips)
+    if (any(is_old) && any(is_new)) both_connecticuts <- c(names[is_old][1], names[is_new][1])
+    if (any(is_old)) {
+      year <- old_connecticut_year
+      fips <- old_fips
+    }
+  }
+  level <- if (any(!is.na(fips))) "counties" else "states"
+  if (level == "states") fips <- find_fips(names, level, year)
+  list(fips = fips, level = level, year = year, both_connecticuts = both_connecticuts)
+}
+
+# Only names with a comma can be counties, because New York and seven other states share
+# their name with one of their own counties
 find_fips <- function(names, level, year) {
   areas <- usmapdata::fips_data(level, data_year = year)
   if (level == "states") {
     by_name <- match(clean_name(names), clean_name(areas$full))
     by_letters <- match(toupper(trimws(names)), areas$abbr)
-    return(areas$fips[ifelse(is.na(by_name), by_letters, by_name)])
+    position <- ifelse(is.na(by_name), by_letters, by_name)
+    position[has_comma(names)] <- NA
+    return(areas$fips[position])
   }
-  area_keys <- paste(areas$abbr, clean_name(areas$county))
   keys <- make_county_keys(names)
   # Independent cities, such as Norfolk, VA, often appear without the word "city"
-  position <- match(keys, area_keys)
-  as_city <- match(paste0(keys, "city"), area_keys)
+  position <- match(keys, list_county_keys(areas))
+  as_city <- match(paste0(keys, "city"), list_city_keys(areas))
   areas$fips[ifelse(is.na(position), as_city, position)]
+}
+
+has_comma <- function(names) grepl(",", names, fixed = TRUE)
+
+list_county_keys <- function(areas) paste(areas$abbr, clean_name(areas$county))
+
+# A small "c" marks an independent city. Charles City County, VA is a county.
+list_city_keys <- function(areas) {
+  ifelse(endsWith(areas$county, " city"), list_county_keys(areas), NA)
 }
 
 make_county_keys <- function(names) {
@@ -110,7 +145,9 @@ find_state <- function(names) {
   state <- trimws(sub("^.*,", "", names))
   by_letters <- match(toupper(state), states$abbr)
   by_name <- match(clean_name(state), clean_name(states$full))
-  states$abbr[ifelse(is.na(by_letters), by_name, by_letters)]
+  found <- states$abbr[ifelse(is.na(by_letters), by_name, by_letters)]
+  found[!has_comma(names)] <- NA
+  found
 }
 
 county_endings <- paste0(
@@ -119,7 +156,7 @@ county_endings <- paste0(
 )
 
 clean_name <- function(x) {
-  x <- tolower(trimws(x))
+  x <- tolower(squish(x))
   x <- chartr("\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1", "aeiouun", x)
   x <- sub(county_endings, "", x)
   x <- gsub("\\bsaint\\b", "st", x)
@@ -127,29 +164,36 @@ clean_name <- function(x) {
   gsub("[^a-z]", "", x)
 }
 
-warn_unmatched <- function(names) {
+warn_unmatched <- function(names, level) {
   if (!length(names)) return(invisible())
   warning(
     length(names), ngettext(length(names), " name does", " names do"),
     " not match a county or state, so the fips column is empty there: ",
-    shorten_list(names), ".\nCounties need their state after a comma, such as ",
-    "\"FULTON, GA\".", call. = FALSE
+    shorten_list(names), ".",
+    if (level == "counties") {
+      "\nCounties need their state after a comma, such as \"FULTON, GA\"."
+    }, call. = FALSE
   )
 }
 
-tell_if_ambiguous <- function(names, year) {
+find_ambiguous <- function(names, year) {
   areas <- usmapdata::fips_data("counties", data_year = year)
-  area_keys <- paste(areas$abbr, clean_name(areas$county))
   keys <- make_county_keys(names)
   city_keys <- paste0(keys, "city")
   says_county <- grepl("county *,", names, ignore.case = TRUE)
-  unclear <- names[
-    keys %in% area_keys & city_keys %in% area_keys & !city_keys %in% keys & !says_county
+  names[
+    keys %in% list_county_keys(areas) & city_keys %in% list_city_keys(areas) &
+      !city_keys %in% keys & !says_county
   ]
-  if (!length(unclear)) return(invisible())
-  message(
-    "These names are both a county and a city, and were matched to the county: ",
-    paste(unclear, collapse = "; "), "."
+}
+
+stop_mixed_connecticut <- function(names) {
+  stop(
+    "This table has both kinds of Connecticut names, such as ", paste(names, collapse = " and "),
+    ". Connecticut replaced its counties with planning regions in 2022, and the two cannot ",
+    "be compared.\n",
+    "To fix it, use the exports with the old names and the exports with the new names ",
+    "separately.", call. = FALSE
   )
 }
 
