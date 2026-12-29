@@ -12,6 +12,12 @@
 #' @examples
 #' split_county(data.frame(county_of_residence = c("FULTON, GA", "Total")))
 split_county <- function(data, column = "county_of_residence") {
+  if (!is.character(column) || length(column) != 1 || is.na(column)) {
+    stop(
+      "`column` must be the name of one column, inside quotes, such as ",
+      "\"county_of_residence\".", call. = FALSE
+    )
+  }
   if (!column %in% names(data)) {
     stop_no_column(column, data)
   }
@@ -23,10 +29,9 @@ split_county <- function(data, column = "county_of_residence") {
   }
   full_name <- data[[column]]
   has_comma <- grepl(",", full_name, fixed = TRUE)
-  before_last_comma <- trimws(sub(",[^,]*$", "", full_name))
-  after_last_comma <- trimws(sub("^.*,", "", full_name))
-
-  data$county <- ifelse(has_comma, before_last_comma, NA_character_)
-  data$state <- ifelse(has_comma, after_last_comma, NA_character_)
+  data$county <- trimws(sub(",[^,]*$", "", full_name))
+  data$state <- trimws(sub("^.*,", "", full_name))
+  data$county[!has_comma] <- NA
+  data$state[!has_comma] <- NA
   data
 }

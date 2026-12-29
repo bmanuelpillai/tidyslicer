@@ -118,6 +118,12 @@ test_that("rows repeated across files stop", {
   expect_no_match(conditionMessage(e), "batch_2.xlsx", fixed = TRUE)
 })
 
+test_that("a folder with a name like a workbook is not read as one", {
+  dir <- folder_of("batch_1")
+  dir.create(file.path(dir, "old.xlsx"))
+  expect_identical(read_slicer(dir, "test-only"), read_test("batch_1"))
+})
+
 test_that("a damaged locked file is not reported as a wrong password", {
   bytes <- readBin(fixture("batch_1"), "raw", file.size(fixture("batch_1")))
   damaged <- tempfile(fileext = ".xlsx")

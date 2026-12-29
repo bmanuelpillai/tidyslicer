@@ -8,8 +8,9 @@
 #'
 #' @return A tibble with one row per file: `source_file`, `session_title`,
 #'   `session_id`, `data_model`, `population_base`, `filters` (a list column),
-#'   `date_start`, `date_end`, `date_basis`, `measure` and `export_date`. Details
-#'   missing from an export are `NA`.
+#'   `date_start`, `date_end`, `date_basis`, `measure` and `export_date`. With
+#'   `include_user = TRUE` there is also `export_user`. Details missing from an export
+#'   are `NA`.
 #' @inheritSection read_slicer Unlocked copies
 #' @export
 #' @examples
@@ -18,6 +19,9 @@
 #' info
 #' info$filters[[1]]
 slicer_info <- function(path, password = NULL, include_user = FALSE) {
+  if (!isTRUE(include_user) && !isFALSE(include_user)) {
+    stop("`include_user` must be TRUE or FALSE, without quotes.", call. = FALSE)
+  }
   rows <- read_each(path, password, make_info_row)
   info <- do.call(rbind, rows)
   if (!include_user) info$export_user <- NULL

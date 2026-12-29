@@ -35,3 +35,41 @@ test_that("split_county splits at the last comma", {
   expect_identical(x$county, c("FULTON", "A, B", NA, NA))
   expect_identical(x$state, c("GA", "TX", NA, NA))
 })
+
+test_that("slicer_masking accepts plain data frames and missing row types", {
+  x <- read_test("masked")
+  expected <- slicer_masking(x, by = "county_of_residence")
+  expect_identical(slicer_masking(as.data.frame(x), by = "county_of_residence"), expected)
+  x[nrow(x) + 1, "row_type"] <- NA
+  expect_identical(slicer_masking(x, by = "county_of_residence"), expected)
+})
+
+test_that("slicer_masking keeps missing labels apart from the text NA", {
+  x <- data.frame(county = c("NA", NA), value = 1, masked = FALSE, row_type = "category")
+  expect_identical(slicer_masking(x, by = "county")$cells, c(1L, 1L))
+})
+
+test_that("slicer_masking does not overwrite its own columns", {
+  for (name in c("masked", "cells", "blank", "pct_missing")) {
+    expect_error(slicer_masking(read_test("masked"), by = name), paste("cannot include", name))
+  }
+})
+
+test_that("split_county gives text columns for an empty table", {
+  x <- split_county(data.frame(county_of_residence = character()))
+  expect_identical(x$county, character())
+  expect_identical(x$state, character())
+})
+
+test_that("split_county needs the name of one column", {
+  x <- data.frame(county_of_residence = "MAPLE, GA")
+  for (bad in list(character(), NULL, NA_character_, 1, c("county_of_residence", "b"))) {
+    expect_error(split_county(x, column = bad), "must be the name of one column")
+  }
+})
+
+test_that("slicer_info needs include_user to be TRUE or FALSE", {
+  for (bad in list(NA, NULL, "yes", c(TRUE, FALSE))) {
+    expect_error(slicer_info(fixture("batch_1"), "test-only", include_user = bad), "must be TRUE or FALSE")
+  }
+})

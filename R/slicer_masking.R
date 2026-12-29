@@ -21,7 +21,8 @@
 #' slicer_masking(counts, by = "county_of_residence")
 slicer_masking <- function(data, by = c("source_file", "period_start", "period_end")) {
   check_masking_columns(data, by)
-  categories <- data[data$row_type == "category", ]
+  data <- tibble::as_tibble(data)
+  categories <- data[data$row_type %in% "category", ]
   is_blank <- is.na(categories$value) & !categories$masked
 
   # Levels follow the order of first appearance, so that the counts line up with
@@ -42,6 +43,14 @@ check_masking_columns <- function(data, by) {
     stop(
       "`by` must be one or more column names, inside quotes, such as ",
       "\"county_of_residence\".", call. = FALSE
+    )
+  }
+  taken <- intersect(by, c("cells", "masked", "blank", "pct_missing"))
+  if (length(taken)) {
+    stop(
+      "`by` cannot include ", taken[1], ", because the summary has its own column with ",
+      "that name. To fix it, choose another column, such as \"county_of_residence\".",
+      call. = FALSE
     )
   }
   needed <- c(by, "value", "masked", "row_type")

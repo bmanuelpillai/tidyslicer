@@ -51,7 +51,7 @@ list_exports <- function(path) {
   if (!dir.exists(path)) return(path)
   workbooks <- list.files(path, pattern = "\\.xlsx$", full.names = TRUE, ignore.case = TRUE)
   # Excel makes a "~$" file beside each workbook that is open.
-  exports <- workbooks[!startsWith(basename(workbooks), "~$")]
+  exports <- workbooks[!startsWith(basename(workbooks), "~$") & !dir.exists(workbooks)]
   if (!length(exports)) {
     abort(
       "tidyslicer_not_an_export", "There are no .xlsx files in this folder: ", path,

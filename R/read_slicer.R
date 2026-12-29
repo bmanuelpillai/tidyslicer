@@ -113,7 +113,8 @@ make_row_key <- function(table) {
   make_key(table[c("measure", sort(get_slice_names(table)), "period_start", "period_end")])
 }
 
+# "\r" does not appear in the labels, so it cannot be confused with their text.
 make_key <- function(columns) {
-  # "\r" does not appear in the labels, so it cannot be confused with their text.
-  do.call(paste, c(unname(as.list(columns)), sep = "\r"))
+  mark_missing <- function(x) replace(as.character(x), is.na(x), "\rNA")
+  do.call(paste, c(unname(lapply(columns, mark_missing)), sep = "\r"))
 }
