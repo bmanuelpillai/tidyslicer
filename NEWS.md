@@ -2,6 +2,11 @@
 
 * Clearer messages when a function gets a file name instead of a table, and when
   `split_county()` cannot find the county column.
+* `plot_slicer(type = "map")` draws a map of counties or states. Masked areas are gray,
+  and names that are not on the map are listed. It needs the usmapdata package.
+* New `add_fips()` adds the Census number of each county or state, which helps you join
+  an export to other data. Names are never guessed.
+
 * New `plot_slicer()` makes a line chart, bar chart or heatmap from the table in one
   line. Masked cells are marked "10 or fewer" and are never drawn as a number. It needs
   the ggplot2 package.
