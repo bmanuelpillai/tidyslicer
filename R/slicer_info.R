@@ -1,0 +1,43 @@
+#' Show what each export contains
+#'
+#' Reads the details above the table in each export, such as its filters and dates.
+#'
+#' @inheritParams read_slicer
+#' @param include_user Add `export_user`, the full name of the person who made the
+#'   export?
+#'
+#' @return A tibble with one row per file: `source_file`, `session_title`,
+#'   `session_id`, `data_model`, `population_base`, `filters` (a list column),
+#'   `date_start`, `date_end`, `date_basis`, `measure` and `export_date`. Details
+#'   missing from an export are `NA`.
+#' @inheritSection read_slicer Unlocked copies
+#' @export
+#' @examples
+#' folder <- system.file("extdata", "yearly", package = "tidyslicer")
+#' info <- slicer_info(folder, password = "test-only")
+#' info
+#' info$filters[[1]]
+slicer_info <- function(path, password = NULL, include_user = FALSE) {
+  rows <- read_each(path, password, make_info_row)
+  info <- do.call(rbind, rows)
+  if (!include_user) info$export_user <- NULL
+  info
+}
+
+# Takes `cells` only because read_each() passes it to every function
+make_info_row <- function(cells, header, source_file) {
+  tibble::tibble(
+    source_file = source_file,
+    session_title = header$session_title,
+    session_id = header$session_id,
+    data_model = header$data_model,
+    population_base = header$population_base,
+    filters = list(header$filters),
+    date_start = header$date_start,
+    date_end = header$date_end,
+    date_basis = header$date_basis,
+    measure = header$measure,
+    export_date = header$export_date,
+    export_user = header$export_user
+  )
+}
