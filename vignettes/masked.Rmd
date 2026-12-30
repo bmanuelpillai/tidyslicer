@@ -1,0 +1,121 @@
+---
+title: "What to do about 10 or fewer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{What to do about 10 or fewer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(tidyslicer)
+make_counts <- function(value) {
+  data.frame(
+    source_file = "made_up.xlsx",
+    measure = "Number of Patients",
+    county_of_residence = c("MAPLE, GA", "BIRCH, GA", "WILLOW, GA", "CEDAR, AL", "ASPEN, AL"),
+    period_start = as.Date("2024-01-01"),
+    period_end = as.Date("2024-12-31"),
+    value = value,
+    value_raw = ifelse(is.na(value), "10 or fewer", value),
+    masked = is.na(value),
+    row_type = "category"
+  )
+}
+cases <- make_counts(c(412, 35, NA, 187, NA))
+everyone <- make_counts(c(5150, 1400, 900, 3400, 160))
+```
+
+Slicer Dicer shows `10 or fewer` in place of a small count, to protect patients. This guide
+shows how to work with those cells, and how to report them. All the numbers here are made up.
+
+## What it means
+
+The count is somewhere from 0 to 10. It can be 0. tidyslicer gives the cell a missing
+`value`, sets `masked` to `TRUE`, and never puts a number in its place.
+
+## Why not use 0, 5 or 10?
+
+It is tempting to replace every masked count with one number. Each choice causes a problem:
+
+* **0** makes small places look healthier than they are.
+* **10** makes them look worse.
+* **5** looks like a fair middle, but nothing says the counts average 5. If most of them are
+  really 0 or 1, every small place looks worse than it is.
+
+The errors add up. With 40 masked counties, the true sum is anywhere from 0 to 400. Putting in
+5 gives 200 and hides that range from your reader.
+
+Leaving the masked cells out without saying so is a problem too, because they are not a random
+set. They are the smallest places and the rarest conditions.
+
+## Use the lowest and highest instead
+
+Say you have two exports with the same counties and year: patients with a condition, and all
+patients. `add_rate()` divides one by the other:
+
+```{r}
+rates <- add_rate(cases, everyone, per = 1000)
+rates[c("county_of_residence", "value_raw", "denominator", "rate", "rate_min", "rate_max")]
+```
+
+A masked county has no `rate`. `rate_min` is its rate if the count was 0, and `rate_max` is its
+rate if the count was 10.
+
+Now ask whether your finding holds at both ends:
+
+* **WILLOW has a lower rate than MAPLE.** This holds. Even at its highest, WILLOW is at 11.1
+  per 1,000, and MAPLE is at 80.
+* **ASPEN has a lower rate than CEDAR.** You cannot say. ASPEN is anywhere from 0 to 62.5 per
+  1,000, and CEDAR is at 55.
+
+For a larger analysis, run it more than once. Use `rate_min` for every masked cell, then
+`rate_max`. When you compare two groups, also use the lowest for one group with the highest
+for the other, and then the other way round. If your answer changes in any of these, say so.
+These are the extremes, so they do not cover every mix of counts in between.
+
+## Have fewer masked cells
+
+Larger counts are not masked. In Slicer Dicer, you can:
+
+* use years in place of quarters;
+* use states in place of counties;
+* use one slice in place of two;
+* use wider groups, such as 10-year age groups.
+
+Choose these before you look at the results, so that the results do not guide the choice.
+
+## Check before you share
+
+A masked count is not hidden if a reader can subtract to find it. `slicer_masking()` counts
+these cells in `can_work_out`, and names them in a warning:
+
+```{r}
+folder <- system.file("extdata", "yearly", package = "tidyslicer")
+counts <- read_slicer(folder, password = "test-only")
+masking <- slicer_masking(counts)
+masking[c("source_file", "period_start", "masked", "can_work_out")]
+```
+
+For each cell that it names, also hide the total, or one more category for the same dates. If
+the same total is in other tables or in your text, hide it there too. The countmaskr package
+on CRAN can do this for a finished table.
+
+The check has limits:
+
+* It looks at one export at a time. A second table, a percentage or an older version of the
+  same table can also reveal a count.
+* It assumes that each patient is in only one category, which may not be true for race.
+
+Do not work out masked counts to use them in your analysis. They are hidden on purpose, and
+your data agreement may not allow it. Ask the person who manages your data if you are not sure.
+
+## What to write in your methods
+
+Say how many cells were masked, what you did with them, and whether it changed your answer. For
+example:
+
+> Slicer Dicer masks counts of 10 or fewer. Of 159 counties, 23 (14%) had a masked count. We did
+> not replace these with a number. We worked out the lowest and highest possible rate for each,
+> using counts of 0 and 10, and our conclusions were the same with both.

@@ -15,7 +15,8 @@
 #' `rate_min` and `rate_max` give the lowest and highest the rate could be. If your finding
 #' holds at both, the masked counts do not change it.
 #'
-#' If the count it is divided by is masked, there is no rate and no range.
+#' If the count it is divided by is masked, there is no rate and no range. For more, see
+#' `vignette("masked", package = "tidyslicer")`.
 #'
 #' @section The confidence interval:
 #' `ci_low` and `ci_high` are a 95% confidence interval, worked out with Wilson's method. It

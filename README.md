@@ -82,6 +82,8 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 
 For a longer example that starts with a folder of exports and ends with a count of
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+To see how to work with masked counts and report them, see
+[What to do about 10 or fewer](https://bmanuelpillai.github.io/tidyslicer/articles/masked.html).
 To see examples of the maps, see
 [What the maps look like](https://bmanuelpillai.github.io/tidyslicer/articles/maps.html).
 To work out what share of a county is in Cosmos, see

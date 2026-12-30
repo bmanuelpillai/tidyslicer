@@ -50,7 +50,8 @@ A count that said \verb{10 or fewer} has no rate, because it can be anything fro
 \code{rate_min} and \code{rate_max} give the lowest and highest the rate could be. If your finding
 holds at both, the masked counts do not change it.
 
-If the count it is divided by is masked, there is no rate and no range.
+If the count it is divided by is masked, there is no rate and no range. For more, see
+\code{vignette("masked", package = "tidyslicer")}.
 }
 
 \section{The confidence interval}{
