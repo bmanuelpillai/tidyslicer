@@ -121,9 +121,12 @@ find_revealed <- function(value, masked, is_total) {
 warn_revealed_cells <- function(cells) {
   n <- nrow(cells)
   if (!n) return(invisible())
+  labels <- describe_rows(cells)
+  is_shared <- labels %in% labels[duplicated(labels)]
+  labels[is_shared] <- paste(labels, "in", cells$source_file)[is_shared]
   warning(
     n, ngettext(n, " masked cell", " masked cells"), " can be worked out from the other cells: ",
-    shorten_list(unique(describe_rows(cells))),
+    shorten_list(labels),
     ".\nThis is so if each patient is in only one category, and every category is in the table.",
     "\nTo fix it before you share the table, also hide the total, or one more category for the ",
     "same dates. See ?slicer_masking.", call. = FALSE
