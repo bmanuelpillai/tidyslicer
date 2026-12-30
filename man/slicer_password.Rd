@@ -7,12 +7,13 @@
 slicer_password()
 }
 \value{
-The password, as text. It is not shown in the console, so that others do
-not see it by accident.
+The password, as text. If you saved more than one, all of them, in the order of
+their numbers. They are not shown in the console, so that others do not see them by
+accident.
 }
 \description{
-Gets the password that you saved as \code{SLICER_PASSWORD}. Save it once and
-\code{\link[=read_slicer]{read_slicer()}} will find it each time.
+Gets the password that you saved as \code{SLICER_PASSWORD}, and any others that you saved
+with a number. Save them once and \code{\link[=read_slicer]{read_slicer()}} will find them each time.
 }
 \section{Saving your password}{
 
@@ -27,6 +28,24 @@ a settings file called \code{.Renviron}. If R says there is no package called
 
 If your project folder has its own \code{.Renviron} file, R reads only that one, so add
 the line there too. Do not share or upload a file that holds your password.
+}
+
+\section{Saving more than one password}{
+
+If some of your exports have a different password, add a line for each one to the same
+file, with a number at the end of the name:
+
+\code{SLICER_PASSWORD=your_password}
+
+\code{SLICER_PASSWORD_2=your_password}
+
+\code{SLICER_PASSWORD_3=your_password}
+
+Then restart R. \code{\link[=read_slicer]{read_slicer()}} tries each password on each file, so one folder can
+hold files with different passwords.
+}
+
+\section{Keeping it private}{
 
 Avoid typing the password into a script or printing it, where others could see
 it.

@@ -38,7 +38,7 @@ repos:
       - id: no-passwords
         name: no passwords typed into files
         description: Only the made-up passwords used in tests and help are allowed.
-        entry: (?i)password(=(?!your_password)[^\s"'=(),]|\s*(=|<-)\s*["'](?!(test-only|hunter2|wrong)["'])[^"'])
+        entry: (?i)password(?:_[0-9]+)?(=(?!your_password)[^\s"'=(),]|\s*(=|<-)\s*["'](?!(test-only|hunter2|wrong)["'])[^"'])
         language: pygrep
         types: [text]
 

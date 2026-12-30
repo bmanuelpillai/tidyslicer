@@ -1,6 +1,24 @@
 fixture <- function(...) test_path("fixtures", paste0(c(...), ".xlsx"))
 read_test <- function(...) read_slicer(fixture(...), password = "test-only")
 
+# Runs code with only these passwords saved, and puts back the developer's own afterwards
+with_saved_passwords <- function(passwords, code) {
+  clear <- function() {
+    names <- names(Sys.getenv())
+    Sys.unsetenv(names[startsWith(names, "SLICER_PASSWORD")])
+  }
+  save <- function(x) if (length(x)) do.call(Sys.setenv, as.list(x))
+  settings <- unclass(Sys.getenv())
+  own <- settings[startsWith(names(settings), "SLICER_PASSWORD")]
+  on.exit({
+    clear()
+    save(own)
+  })
+  clear()
+  save(passwords)
+  code
+}
+
 # R deletes temporary folders when it closes, so tests need no cleanup.
 folder_of <- function(...) {
   dir <- tempfile("exports")

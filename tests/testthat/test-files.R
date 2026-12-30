@@ -13,13 +13,12 @@ test_that("each password is tried on each file", {
 })
 
 test_that("files with no password need none", {
-  old <- Sys.getenv("SLICER_PASSWORD", NA)
-  Sys.unsetenv("SLICER_PASSWORD")
-  on.exit(if (is.na(old)) Sys.unsetenv("SLICER_PASSWORD") else Sys.setenv(SLICER_PASSWORD = old))
-  expect_identical(read_slicer(fixture("no_password"))$value, 77)
-  e <- expect_error(read_slicer(fixture("batch_1")), class = "tidyslicer_no_password")
-  expect_match(conditionMessage(e), "batch_1.xlsx", fixed = TRUE)
-  e <- expect_error(slicer_password(), class = "tidyslicer_no_password")
+  e <- with_saved_passwords(NULL, {
+    expect_identical(read_slicer(fixture("no_password"))$value, 77)
+    e <- expect_error(read_slicer(fixture("batch_1")), class = "tidyslicer_no_password")
+    expect_match(conditionMessage(e), "batch_1.xlsx", fixed = TRUE)
+    expect_error(slicer_password(), class = "tidyslicer_no_password")
+  })
   expect_identical(conditionMessage(e), paste(
     "tidyslicer could not find your saved password. To save it:",
     "1. Type usethis::edit_r_environ() in the R console and press Enter. This opens a settings file. If R says there is no package called 'usethis', type install.packages(\"usethis\") first.",
@@ -28,16 +27,37 @@ test_that("files with no password need none", {
     "If it still does not work, type ?slicer_password in the R console for help.",
     sep = "\n"
   ))
-  Sys.setenv(SLICER_PASSWORD = "test-only")
-  expect_identical(nrow(read_slicer(fixture("batch_1"))), 3L)
+  with_saved_passwords(
+    c(SLICER_PASSWORD = "test-only"),
+    expect_identical(nrow(read_slicer(fixture("batch_1"))), 3L)
+  )
 })
 
 test_that("the saved password is returned but not printed", {
-  old <- Sys.getenv("SLICER_PASSWORD", NA)
-  on.exit(if (is.na(old)) Sys.unsetenv("SLICER_PASSWORD") else Sys.setenv(SLICER_PASSWORD = old))
-  Sys.setenv(SLICER_PASSWORD = "test-only")
-  expect_invisible(slicer_password())
-  expect_identical(slicer_password(), "test-only")
+  with_saved_passwords(c(SLICER_PASSWORD = "test-only"), {
+    expect_invisible(slicer_password())
+    expect_identical(slicer_password(), "test-only")
+  })
+})
+
+test_that("numbered passwords are found in order, and other settings are not", {
+  saved <- c(
+    SLICER_PASSWORD_10 = "test-only", SLICER_PASSWORD_2 = "hunter2",
+    SLICER_PASSWORD = "wrong", SLICER_PASSWORD_3 = "", SLICER_PASSWORD_OLD = "wrong"
+  )
+  with_saved_passwords(saved, {
+    expect_identical(slicer_password(), c("wrong", "hunter2", "test-only"))
+  })
+  with_saved_passwords(c(SLICER_PASSWORD_2 = "test-only"), {
+    expect_identical(slicer_password(), "test-only")
+  })
+})
+
+test_that("each saved password is tried on each file", {
+  files <- fixture("batch_1", "no_password")
+  with_saved_passwords(c(SLICER_PASSWORD = "wrong", SLICER_PASSWORD_2 = "test-only"), {
+    expect_identical(nrow(read_slicer(files)), 4L)
+  })
 })
 
 test_that("a wrong password stops without showing it", {

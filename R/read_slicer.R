@@ -33,7 +33,8 @@
 #'   file directly inside it is read. Files must have different names, even if they
 #'   are in different folders.
 #' @param password One or more passwords, each tried on every locked file. By
-#'   default, [slicer_password()] is used. Files with no password also work.
+#'   default, every password you saved is used. See [slicer_password()]. Files with no
+#'   password also work.
 #'
 #' @return A table with one row for each cell of the export:
 #' \describe{

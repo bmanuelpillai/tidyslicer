@@ -12,7 +12,8 @@ file directly inside it is read. Files must have different names, even if they
 are in different folders.}
 
 \item{password}{One or more passwords, each tried on every locked file. By
-default, \code{\link[=slicer_password]{slicer_password()}} is used. Files with no password also work.}
+default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}. Files with no
+password also work.}
 }
 \value{
 A table with one row for each cell of the export:

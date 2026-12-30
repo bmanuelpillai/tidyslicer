@@ -42,6 +42,9 @@ pak::pak("bmanuelpillai/tidyslicer")
 If your project folder has its own `.Renviron` file, R reads only that one, so add the
 line there too. Do not share or upload a file that holds your password.
 
+If some of your exports have a different password, add another line,
+`SLICER_PASSWORD_2=your_password`, and so on. tidyslicer tries each one.
+
 ## Example
 
 These exports come with the package. Their counties and counts are made up for the example.
@@ -74,7 +77,7 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `add_population()` | Adds the census population of each county or state. Needs the tidycensus package |
 | `compare_exports()` | Shows which cells changed between two exports of the same data |
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
-| `slicer_password()` | Finds your saved password, without showing it |
+| `slicer_password()` | Finds your saved passwords, without showing them |
 
 For a longer example that starts with a folder of exports and ends with a count of
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
