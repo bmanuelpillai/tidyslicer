@@ -86,6 +86,16 @@ unique(counties[c("county", "state")])
 
 ```{r}
 slicer_masking(counts)
+```
+
+The warning is about cells that a reader could work out by subtracting. In 2019, the other
+cells in the file add up to 8 less than the total, so WILLOW must be 8. `can_work_out`
+counts these cells. Before you share a table like this one, also hide the total or one more
+county for that year. This check needs the "Total" rows, so use `counts` and not `counties`.
+
+You can also count by county:
+
+```{r, warning = FALSE}
 slicer_masking(counts, by = "county_of_residence")
 ```
 
