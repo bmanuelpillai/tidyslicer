@@ -35,8 +35,10 @@ For your own exports:
    `SLICER_PASSWORD=your_password`
 3. Save the file and restart R. In RStudio, choose Session > Restart R.
 
-After that, `read_slicer("my_exports")` finds the password by itself. The example
-files use the throwaway password `test-only`, so it is typed out here.
+After that, `read_slicer("my_exports")` finds the password by itself. If some exports have
+a different password, add another line, `SLICER_PASSWORD_2=your_password`, and so on.
+
+The example files use the throwaway password `test-only`, so it is typed out here.
 
 ## Check what each file contains
 

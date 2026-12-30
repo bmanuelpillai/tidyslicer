@@ -11,7 +11,8 @@ compare_exports(old, new, password = NULL)
 export, inside quotes.}
 
 \item{password}{One or more passwords, each tried on every locked file. By
-default, \code{\link[=slicer_password]{slicer_password()}} is used. Files with no password also work.}
+default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}. Files with no
+password also work.}
 }
 \value{
 A table with one row for each cell that is in either export: the measure, the

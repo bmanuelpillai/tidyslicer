@@ -31,7 +31,7 @@ So:
 - Never print cell values or passwords from a real export. Report counts and cell
   locations only. Error messages follow the same rule.
 - Never ask for a password in chat. Users save it as `SLICER_PASSWORD` in
-  `.Renviron`.
+  `.Renviron`, and any others as `SLICER_PASSWORD_2` and so on.
 
 ## Rules that protect results
 

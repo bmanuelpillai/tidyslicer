@@ -144,10 +144,7 @@ test_that("bad arguments and missing files are unchanged", {
   empty <- tempfile("empty")
   dir.create(empty)
   hide <- function(x) gsub(empty, "<empty folder>", x, fixed = TRUE)
-  old <- Sys.getenv("SLICER_PASSWORD", NA)
-  Sys.unsetenv("SLICER_PASSWORD")
-  on.exit(if (!is.na(old)) Sys.setenv(SLICER_PASSWORD = old))
-  expect_snapshot(writeLines(hide(c(
+  with_saved_passwords(NULL, expect_snapshot(writeLines(hide(c(
     show_result("path not text", read_slicer(1)),
     show_result("path missing", read_slicer(NA_character_)),
     show_result("not found", read_slicer(c("nowhere.xlsx", "nope.xlsx"))),
@@ -157,5 +154,5 @@ test_that("bad arguments and missing files are unchanged", {
     show_result("no password saved", read_slicer(fixture("batch_1"))),
     show_result("wrong passwords", read_slicer(fixture("batch_1"), c("wrong", "hunter2"))),
     show_result("second password", read_slicer(fixture("batch_1"), c("wrong", "test-only")))
-  ))))
+  )))))
 })

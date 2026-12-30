@@ -1,5 +1,7 @@
 # tidyslicer (development version)
 
+* You can save more than one password, as `SLICER_PASSWORD`, `SLICER_PASSWORD_2` and so
+  on. `read_slicer()` tries each one, so a folder can hold files with different passwords.
 * New `compare_exports()` shows which cells changed between two exports of the same data,
   because numbers in Cosmos for past dates can change later.
 * `read_slicer()` can read tables that have quarters down the side with a slice, such as

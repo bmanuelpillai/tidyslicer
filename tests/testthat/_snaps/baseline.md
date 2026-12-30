@@ -2296,8 +2296,9 @@
       The password did not open this file. To fix it:
       1. Check which password was chosen when this file was exported. It may not be the same as for your other files.
       2. To check your saved password, type usethis::edit_r_environ() in the R console and press Enter. If R says there is no package called 'usethis', type install.packages("usethis") first.
-      3. If you change it, save the file and restart R. In RStudio, choose Session > Restart R.
-      4. If the password is right, the file may be damaged, so export it again.
+      3. If this file has a different password, add it there on its own line, with a number you have not used yet, such as SLICER_PASSWORD_2=your_password
+      4. Save the file and restart R. In RStudio, choose Session > Restart R.
+      5. If the password is right, the file may be damaged, so export it again.
       
       ## second password
       tbl_df, tbl, data.frame
