@@ -260,3 +260,16 @@ test_that("a blank year takes the nearest year above it", {
 test_that("cells are named as in Excel", {
   expect_identical(excel_cell_name(c(14, 1, 2), c(27, 702, 703)), c("AA14", "ZZ1", "AAA2"))
 })
+
+test_that("a total with a note beside it is still a total", {
+  x <- read_test("total_note")
+  expect_identical(unique(x$patient_race), c("White", "Asian", "None of the above", "Total"))
+  expect_identical(sum(x$row_type == "total"), 2L)
+  expect_identical(x$value[x$row_type == "total"], c(100, 90))
+  expect_identical(sum(x$row_type == "category"), 4L)
+
+  both <- read_test("total_note_top")
+  expect_identical(unique(both$patient_race), c("White", "Asian", "Total"))
+  expect_identical(unique(both$patient_legal_sex), c("Female", "Total"))
+  expect_identical(both$value[both$row_type == "category"], c(60, 20))
+})
