@@ -1,7 +1,7 @@
 # A darker gray than in a heatmap, because areas with no value are white
 map_masked_color <- "#bdbdbd"
 
-draw_map <- function(cells, slices, data, colors, breaks) {
+draw_map <- function(cells, slices, data, colors, breaks, words) {
   check_package("usmapdata", "Maps need")
   area_slice <- find_area_slice(cells, slices)
   matched <- match_areas(cells[[area_slice]])
@@ -27,7 +27,8 @@ draw_map <- function(cells, slices, data, colors, breaks) {
     # get their own entry in the legend.
     chart <- chart +
       ggplot2::geom_sf(
-        ggplot2::aes(geometry = geom, alpha = masked_name), data = on_map[on_map$masked, ],
+        ggplot2::aes(geometry = geom, alpha = !!words$masked_legend),
+        data = on_map[on_map$masked, ],
         fill = map_masked_color, color = "white", linewidth = 0.1
       ) +
       ggplot2::scale_alpha_manual(values = 1, name = NULL)
@@ -51,7 +52,7 @@ draw_map <- function(cells, slices, data, colors, breaks) {
     ggplot2::coord_sf(datum = NA) +
     ggplot2::labs(
       title = cells$measure[1], subtitle = describe_only_period(cells),
-      caption = paste(describe_map(on_map, areas, matched, data), collapse = "\n")
+      caption = paste(describe_map(on_map, areas, matched, data, words), collapse = "\n")
     )
 }
 
@@ -111,14 +112,14 @@ warn_unmatched_on_map <- function(names) {
   )
 }
 
-describe_map <- function(cells, areas, matched, data) {
+describe_map <- function(cells, areas, matched, data, words) {
   n_absent <- nrow(areas) * nlevels(cells$group) - nrow(cells)
   c(
-    count_cells(cells),
+    count_cells(cells, words),
     if (n_absent) {
-      paste0("White areas are blank or not in the export (", n_absent, " not in the export).")
+      paste0("White areas ", words$absent_area, " (", n_absent, " not in the export).")
     } else if (any(is.na(cells$value) & !cells$masked)) {
-      "White areas are blank."
+      paste0("White areas ", words$empty_area, ".")
     },
     if (length(matched$ambiguous)) {
       paste0("Matched to the county, not the city: ", paste(matched$ambiguous, collapse = "; "), ".")

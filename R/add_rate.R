@@ -44,7 +44,7 @@
 #'   * `rate_min`, `rate_max`: the lowest and highest the rate could be. They are the same as
 #'     `rate` unless the count is masked.
 #'
-#' [plot_slicer()] still draws `value`, which is the count.
+#' To draw the rates, use `plot_slicer(rates, show = "rate")`. See [plot_slicer()].
 #' @export
 #' @examples
 #' folder <- system.file("extdata", "yearly", package = "tidyslicer")
@@ -58,6 +58,10 @@
 #'
 #' rates <- add_rate(cases, everyone, per = 1000)
 #' rates[c("county_of_residence", "value_raw", "rate", "rate_min", "rate_max")]
+#'
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   plot_slicer(rates, show = "rate")
+#' }
 #'
 #' # With your own exports:
 #' # cases <- read_slicer("flu.xlsx")

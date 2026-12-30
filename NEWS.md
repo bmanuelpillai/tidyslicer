@@ -7,6 +7,9 @@
 * New `add_rate()` divides the counts in one export by the counts in another, and adds a
   95% confidence interval. A masked count gets no rate. Instead you get the lowest and
   highest the rate could be.
+* `plot_slicer()` can show a rate, a share or any other column of numbers in every type of
+  chart, such as `plot_slicer(rates, type = "map", show = "rate")`. Masked cells are marked,
+  and never get a number.
 * `slicer_masking()` has a new column, `can_work_out`, and a warning. They show which masked
   counts a reader could work out from the total and the other counts.
 * The new guide "What to do about 10 or fewer" shows how to use masked counts in an

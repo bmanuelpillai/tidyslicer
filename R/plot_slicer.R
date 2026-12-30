@@ -30,9 +30,21 @@
 #'
 #' "Total" and "None of the above" are left out.
 #'
+#' @section Rates and other numbers:
+#' The chart shows the `value` column, which is the count or percentage in the export. To show
+#' another column of numbers, such as a rate from [add_rate()], name it in `show`.
+#'
+#' A cell with a masked count is marked "Masked" and never gets a number, even if the column has
+#' one, as `rate_max` does. A cell can also have no number for other reasons, such as a rate
+#' with no matching row. The note under the chart counts both.
+#'
+#' The title is the measure and the name of the column. To say more, add your own title:
+#' `plot_slicer(rates, show = "rate") + ggplot2::labs(title = "Flu per 1,000 patients")`.
+#'
 #' @section Reading the scale:
-#' Bars and counts start at zero. Lines, heatmaps and maps of percentages do not, so check the
-#' numbers on the scale before you judge how large a change is.
+#' Bars, counts and columns named in `show` start at zero. Lines, heatmaps and maps of
+#' percentages from an export do not, so check the numbers on the scale before you judge how
+#' large a change is.
 #'
 #' @param data A table from [read_slicer()] with one measure.
 #' @param type `"auto"`, `"line"`, `"bar"`, `"heatmap"` or `"map"`.
@@ -45,6 +57,8 @@
 #' @param breaks For maps and heatmaps, the numbers where a new color starts. For example,
 #'   `c(80, 90, 95)` gives four colors: under 80, 80 to under 90, 90 to under 95, and 95 or
 #'   more. Leave it out for colors that change gradually.
+#' @param show The name of the column of numbers to show, inside quotes, such as `"rate"`.
+#'   Leave it out to show the counts or percentages from the export.
 #'
 #' @return A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
 #'   first: `chart <- plot_slicer(counts)`, and then
@@ -58,16 +72,33 @@
 #'
 #' # One year only
 #' plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
+#'
+#' # A number you worked out, such as the share of each year's total
+#' totals <- counts[counts$row_type == "total", ]
+#' counts$share <- 100 * counts$value /
+#'   totals$value[match(counts$period_start, totals$period_start)]
+#' plot_slicer(counts, show = "share")
 plot_slicer <- function(data, type = "auto", max_categories = 20, colors = NULL,
-                        breaks = NULL) {
+                        breaks = NULL, show = NULL) {
   check_package("ggplot2", "Charts need")
   check_chart_type(type)
   check_max_categories(max_categories)
   check_colors(colors)
   check_breaks(breaks)
+  check_show(show)
   slices <- find_plot_slices(data)
-  cells <- prepare_cells(data, slices)
-  if (type == "map") return(draw_map(cells, slices, data, colors, breaks))
+  counts <- prepare_cells(data, slices)
+  if (is.null(show) || show == "value") {
+    return(draw_chart(counts, slices, data, type, max_categories, colors, breaks, count_words))
+  }
+  cells <- use_column(counts, show)
+  chart <- draw_chart(cells, slices, data, type, max_categories, colors, breaks, number_words)
+  warn_masked_numbers(counts, show)
+  chart + ggplot2::labs(title = paste0(cells$measure[1], ": ", show))
+}
+
+draw_chart <- function(cells, slices, data, type, max_categories, colors, breaks, words) {
+  if (type == "map") return(draw_map(cells, slices, data, colors, breaks, words))
   has_periods <- length(unique(cells$period_start)) > 1
   if (type == "auto") type <- if (has_periods) "line" else "bar"
   if (type == "line" && !has_periods) stop_one_period()
@@ -75,12 +106,12 @@ plot_slicer <- function(data, type = "auto", max_categories = 20, colors = NULL,
 
   sides <- choose_sides(cells, slices, type, has_periods)
   shown <- keep_largest(sides, max_categories)
-  notes <- describe_chart(shown, sides, data)
+  notes <- describe_chart(shown, sides, data, words)
   chart <- switch(
     type,
-    line = draw_lines(shown, find_periods(cells), colors),
-    bar = draw_bars(shown, colors),
-    heatmap = draw_heatmap(shown, colors, breaks)
+    line = draw_lines(shown, find_periods(cells), colors, words),
+    bar = draw_bars(shown, colors, words),
+    heatmap = draw_heatmap(shown, colors, breaks, words)
   )
   chart + ggplot2::labs(title = cells$measure[1], caption = paste(notes, collapse = "\n"))
 }
@@ -96,7 +127,19 @@ group_colors <- c("#257de0", "#f47230", "#00b894")
 value_colors <- c("#cce3fd", "#0e3d7e")
 text_color <- "#666666"
 masked_color <- "#e4e4e4"
-masked_name <- "10 or fewer (masked)"
+
+count_words <- list(
+  masked_legend = "10 or fewer (masked)", masked_bar = masked_text,
+  masked_note = "Masked (10 or fewer)", empty_bar = "blank", empty_note = "Blank",
+  empty_area = "are blank", absent_area = "are blank or not in the export"
+)
+# A rate or a change can be missing for more reasons than a blank count, and is not "10 or
+# fewer" when its count is masked
+number_words <- list(
+  masked_legend = "Masked", masked_bar = "masked", masked_note = "Masked",
+  empty_bar = "no number", empty_note = "No number", empty_area = "have no number",
+  absent_area = "have no number or are not in the export"
+)
 
 check_chart_type <- function(type) {
   types <- c("auto", "line", "bar", "heatmap", "map")
@@ -145,6 +188,42 @@ check_breaks <- function(breaks) {
   stop(
     "`breaks` must be one or more different numbers, such as c(80, 90, 95). For ",
     "percentages, leave out the % sign.", call. = FALSE
+  )
+}
+
+check_show <- function(show) {
+  if (is.null(show)) return(invisible())
+  if (is.character(show) && length(show) == 1 && !is.na(show)) return(invisible())
+  stop(
+    "`show` must be the name of one column, inside quotes, such as show = \"rate\".",
+    call. = FALSE
+  )
+}
+
+# Puts the numbers to draw in `value`, where the charts look for them
+use_column <- function(cells, show) {
+  if (!show %in% names(cells)) stop_no_column(show, cells)
+  if (!is.numeric(cells[[show]])) {
+    stop(
+      "The column ", show, " does not hold numbers, so a chart cannot show it.\n",
+      "To fix it, name a column of numbers in `show`, such as show = \"rate\".", call. = FALSE
+    )
+  }
+  cells$masked <- cells$masked %in% TRUE
+  cells$value <- ifelse(is.finite(cells[[show]]) & !cells$masked, cells[[show]], NA_real_)
+  # A percent sign from the export would not be true of this number
+  cells$value_raw <- as.character(cells$value)
+  cells
+}
+
+warn_masked_numbers <- function(cells, show) {
+  n <- sum(cells$masked %in% TRUE & is.finite(cells[[show]]))
+  if (!n) return(invisible())
+  warning(
+    "The column ", show, " has a number for ", n, ngettext(n, " cell", " cells"),
+    " with a masked count. The chart does not draw ", ngettext(n, "it", "them"),
+    ", because a number there could be mistaken for a real result.\n",
+    "To compare these numbers, look at them in the table.", call. = FALSE
   )
 }
 
@@ -281,22 +360,22 @@ keep_largest <- function(cells, max_categories) {
   shown
 }
 
-describe_chart <- function(shown, cells, data) {
+describe_chart <- function(shown, cells, data, words) {
   n_shown <- nlevels(shown$category)
   n_all <- nlevels(cells$category)
   c(
     if (n_shown < n_all) {
       paste0(attr(cells, "category_name"), ": ", n_shown, " of ", n_all, " shown, with the largest values.")
     },
-    count_cells(shown),
+    count_cells(shown, words),
     describe_left_out(data)
   )
 }
 
-count_cells <- function(cells) {
+count_cells <- function(cells, words) {
   paste0(
-    "Cells shown: ", nrow(cells), ". Masked (10 or fewer): ", sum(cells$masked),
-    ". Blank: ", sum(is.na(cells$value) & !cells$masked), "."
+    "Cells shown: ", nrow(cells), ". ", words$masked_note, ": ", sum(cells$masked),
+    ". ", words$empty_note, ": ", sum(is.na(cells$value) & !cells$masked), "."
   )
 }
 
@@ -312,7 +391,7 @@ find_periods <- function(cells) {
   unique(cells[order(cells$period_start), c("period_start", "period_end")])
 }
 
-draw_lines <- function(cells, periods, colors) {
+draw_lines <- function(cells, periods, colors, words) {
   colors <- pick_colors(colors, group_colors, nlevels(cells$group), "line chart")
   cells <- cells[order(cells$category, cells$group, cells$period_start), ]
   cells$run <- number_runs(cells)
@@ -342,7 +421,7 @@ draw_lines <- function(cells, periods, colors) {
     # -Inf is the bottom edge of the chart, so the mark has no value on the scale
     chart <- chart +
       ggplot2::geom_point(
-        ggplot2::aes(y = -Inf, group = group, shape = masked_name),
+        ggplot2::aes(y = -Inf, group = group, shape = !!words$masked_legend),
         data = cells[is_masked, ], size = 2.5, stroke = 0.9, position = dodge
       ) +
       ggplot2::scale_shape_manual(values = 1, name = NULL)
@@ -375,17 +454,19 @@ number_runs <- function(cells) {
   cumsum(!continues)
 }
 
-draw_bars <- function(cells, colors) {
+draw_bars <- function(cells, colors, words) {
   colors <- pick_colors(colors, group_colors, 1, "bar chart")
   cells$label <- ""
   cells$label[cells$value %in% 0] <- "0"
-  cells$label[is.na(cells$value)] <- "blank"
-  cells$label[cells$masked] <- masked_text
+  cells$label[is.na(cells$value)] <- words$empty_bar
+  cells$label[cells$masked] <- words$masked_bar
+  # The labels would be cut off on the right if the bars all go left
+  has_room_on_left <- sum(range(0, cells$value, na.rm = TRUE)) < 0
   chart <- ggplot2::ggplot(cells, ggplot2::aes(value, category)) +
     chart_theme() +
     ggplot2::geom_col(fill = colors[1], width = 0.7, na.rm = TRUE) +
     ggplot2::geom_text(
-      ggplot2::aes(x = 0, label = label), hjust = -0.1, size = 3.2, color = text_color
+      ggplot2::aes(x = 0, label = label), hjust = if (has_room_on_left) 1.1 else -0.1, size = 3.2, color = text_color
     ) +
     ggplot2::scale_y_discrete(limits = rev(levels(cells$category))) +
     scale_values(cells, "x") +
@@ -396,7 +477,7 @@ draw_bars <- function(cells, colors) {
   chart
 }
 
-draw_heatmap <- function(cells, colors, breaks) {
+draw_heatmap <- function(cells, colors, breaks, words) {
   cells$shade <- shade_values(cells, breaks)
   has_value <- !is.na(cells$value)
   chart <- ggplot2::ggplot(cells, ggplot2::aes(group, category)) +
@@ -419,7 +500,7 @@ draw_heatmap <- function(cells, colors, breaks) {
         data = cells[cells$masked, ], fill = masked_color, color = "white", linewidth = 0.8
       ) +
       ggplot2::geom_point(
-        ggplot2::aes(shape = masked_name), data = cells[cells$masked, ], size = 2, color = text_color
+        ggplot2::aes(shape = !!words$masked_legend), data = cells[cells$masked, ], size = 2, color = text_color
       ) +
       ggplot2::scale_shape_manual(values = 1, name = NULL)
   }

@@ -27,7 +27,7 @@ masked or blank, if there is no matching row, or if \code{denominator} is 0.
 \code{rate} unless the count is masked.
 }
 
-\code{\link[=plot_slicer]{plot_slicer()}} still draws \code{value}, which is the count.
+To draw the rates, use \code{plot_slicer(rates, show = "rate")}. See \code{\link[=plot_slicer]{plot_slicer()}}.
 }
 \description{
 Divides the counts in one table by the counts in another, such as patients with flu by
@@ -81,6 +81,10 @@ everyone$masked <- FALSE
 
 rates <- add_rate(cases, everyone, per = 1000)
 rates[c("county_of_residence", "value_raw", "rate", "rate_min", "rate_max")]
+
+if (requireNamespace("ggplot2", quietly = TRUE)) {
+  plot_slicer(rates, show = "rate")
+}
 
 # With your own exports:
 # cases <- read_slicer("flu.xlsx")
