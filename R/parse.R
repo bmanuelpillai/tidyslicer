@@ -71,7 +71,7 @@ find_date_basis <- function(range) {
 
 parse_table <- function(cells, header, source_file) {
   grid <- make_grid(cells[cells$row > header$end, ])
-  text <- grid$text
+  text <- remove_total_note(grid$text)
   top_row <- grid$top_row
   n_labels <- count_label_columns(text, top_row)
   label_cols <- seq_len(n_labels)
@@ -111,6 +111,13 @@ parse_table <- function(cells, header, source_file) {
   ))
   check_no_repeated_rows(table, excel_row, excel_col)
   table
+}
+
+# When some rows are not displayed, Slicer Dicer writes "Total: Total includes all data,
+# including data from rows not currently displayed." Left alone, it would count as a category.
+remove_total_note <- function(text) {
+  text[startsWith(text, "Total: Total includes") %in% TRUE] <- "Total"
+  text
 }
 
 make_grid <- function(cells) {
