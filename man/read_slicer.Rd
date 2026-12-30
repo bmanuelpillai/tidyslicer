@@ -20,6 +20,7 @@ A table with one row for each cell of the export:
 \describe{
 \item{source_file}{File name, without its folder.}
 \item{measure}{What was measured.}
+\item{group}{The name you gave the file. Only if you gave names.}
 \item{one column per slice}{Such as \code{county_of_residence}.}
 \item{period_start, period_end}{First and last date.}
 \item{value}{The number. Percentages run from 0 to 100.}
@@ -47,6 +48,17 @@ year, even if the session covers only part of it. To check, see \code{date_start
 
 If a table has a total for all years with no year beside it, check that row.
 tidyslicer may give it the dates of the last year.
+}
+
+\section{Files with different filters}{
+
+Two exports can have the same slices and dates but different filters, such as one for
+women and one for men. Give each one a name, and the table gets a column called \code{group}
+that holds it:
+
+\code{read_slicer(c(women = "women.xlsx", men = "men.xlsx"))}
+
+You can also name folders. Every file in a folder gets the folder's name.
 }
 
 \section{Masked and blank cells}{

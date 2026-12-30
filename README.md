@@ -71,16 +71,19 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | --- | --- |
 | `read_slicer()` | Reads a file, several files or a folder into one table |
 | `slicer_info()` | Shows each export's filters, dates and other details |
-| `slicer_masking()` | Counts masked and blank cells |
+| `slicer_masking()` | Counts masked and blank cells, and warns if a masked count can be worked out |
 | `plot_slicer()` | Makes a line chart, bar chart, heatmap or map. Needs the ggplot2 package, and usmapdata for maps |
 | `add_fips()` | Adds the Census number of each county or state. Needs the usmapdata package |
 | `add_population()` | Adds the census population of each county or state. Needs the tidycensus package |
+| `add_rate()` | Works out rates from two exports, such as patients with flu and all patients |
 | `compare_exports()` | Shows which cells changed between two exports of the same data |
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
 | `slicer_password()` | Finds your saved passwords, without showing them |
 
 For a longer example that starts with a folder of exports and ends with a count of
 the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+To see how to work with masked counts and report them, see
+[What to do about 10 or fewer](https://bmanuelpillai.github.io/tidyslicer/articles/masked.html).
 To see examples of the maps, see
 [What the maps look like](https://bmanuelpillai.github.io/tidyslicer/articles/maps.html).
 To work out what share of a county is in Cosmos, see
@@ -99,7 +102,8 @@ To work out what share of a county is in Cosmos, see
 - **File names:** files read together must have different names, even if they are in
   different folders.
 - **Filters:** files are combined without comparing their filters. Check them with
-  `slicer_info()`.
+  `slicer_info()`. If two exports differ only in their filters, name them:
+  `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`.
 - **Unlocked copies:** to open a locked file, the readxl package writes an unlocked
   copy to R's temporary folder and deletes it after reading. If R crashes while
   reading, that copy can be left behind.

@@ -2,6 +2,7 @@
 
 export(add_fips)
 export(add_population)
+export(add_rate)
 export(compare_exports)
 export(plot_slicer)
 export(read_slicer)

@@ -15,7 +15,7 @@ test_that("slicer_info reads each header", {
 })
 
 test_that("slicer_masking counts category rows only", {
-  x <- slicer_masking(read_test("batch_1", "batch_2"))
+  expect_warning(x <- slicer_masking(read_test("batch_1", "batch_2")), "can be worked out")
   expect_identical(x$source_file, c("batch_1.xlsx", "batch_2.xlsx"))
   expect_identical(x$cells, c(1L, 1L))
   expect_identical(x$masked, c(0L, 1L))
@@ -50,7 +50,7 @@ test_that("slicer_masking keeps missing labels apart from the text NA", {
 })
 
 test_that("slicer_masking does not overwrite its own columns", {
-  for (name in c("masked", "cells", "blank", "pct_missing")) {
+  for (name in c("masked", "cells", "blank", "pct_missing", "can_work_out")) {
     expect_error(slicer_masking(read_test("masked"), by = name), paste("cannot include", name))
   }
 })

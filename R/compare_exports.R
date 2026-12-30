@@ -49,6 +49,13 @@ compare_exports <- function(old, new, password = NULL) {
 }
 
 check_compared_path <- function(path, name) {
+  # Settings are compared for all files together, so a mix-up between groups would be missed
+  if (!is.null(names(path)) && !is.data.frame(path)) {
+    stop(
+      "compare_exports() cannot use files with names, such as c(women = \"women.xlsx\").\n",
+      "To fix it, compare one group at a time, without names.", call. = FALSE
+    )
+  }
   if (is.character(path) && length(path) && !anyNA(path)) return(invisible())
   stop(
     "`", name, "` must be the name of a file or folder, inside quotes, such as ",

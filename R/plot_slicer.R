@@ -165,13 +165,14 @@ pick_colors <- function(colors, default, n_needed, kind) {
   )
 }
 
-# Slices sit between these two columns, so columns that users add are not mistaken
-# for slices.
 find_plot_slices <- function(data) {
   absent <- setdiff(fixed_columns, names(data))
   if (length(absent)) stop_no_column(absent, data)
-  slices <- names(data)[seq_along(data) > match("measure", names(data)) &
-                          seq_along(data) < match("period_start", names(data))]
+  slices <- find_slice_columns(data)
+  other <- setdiff(slices, "group")
+  has_one_group <- "group" %in% slices && length(unique(data$group)) <= 1
+  if (has_one_group && length(other)) slices <- other
+  if (length(slices) == 3 && length(other) == 2) stop_too_many_groups(data)
   if (!length(slices) %in% 1:2) {
     stop(
       "plot_slicer() needs one or two slices between the measure and period_start ",
@@ -181,6 +182,14 @@ find_plot_slices <- function(data) {
     )
   }
   slices
+}
+
+stop_too_many_groups <- function(data) {
+  stop(
+    "This table has two slices and a group column, and a chart can show only two of them.\n",
+    "To fix it, keep one group. If your table is called counts, type: ",
+    "plot_slicer(counts[counts$group == \"", unique(data$group)[1], "\", ])", call. = FALSE
+  )
 }
 
 prepare_cells <- function(data, slices) {

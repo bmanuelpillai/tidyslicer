@@ -791,7 +791,7 @@
       tidyslicer_repeated_rows, tidyslicer_error, error, condition
       4 rows are in more than one file, so they would be counted twice: two_slices.xlsx, two_slices_id.xlsx
       Rows are the same when their measure, slices and dates all match.
-      To fix it, remove the extra files, or read them one at a time.
+      To fix it, remove the extra files, or read them one at a time. If they have different filters, give them different names, such as read_slicer(c(women = "women.xlsx", men = "men.xlsx")).
       
       ## different slices
       tidyslicer_different_slices, tidyslicer_error, error, condition
@@ -805,7 +805,7 @@
       tidyslicer_repeated_rows, tidyslicer_error, error, condition
       4 rows are in more than one file, so they would be counted twice: year_turned.xlsx, year_turned_id.xlsx, batch_2.xlsx
       Rows are the same when their measure, slices and dates all match.
-      To fix it, remove the extra files, or read them one at a time.
+      To fix it, remove the extra files, or read them one at a time. If they have different filters, give them different names, such as read_slicer(c(women = "women.xlsx", men = "men.xlsx")).
       
       ## some unreadable
       tidyslicer_unknown_layout, tidyslicer_bad_cell, tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -2076,34 +2076,34 @@
     Output
       ## default
       tbl_df, tbl, data.frame
-      source_file <character character> | period_start <double Date> | period_end <double Date> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric>
-      "b.xlsx" | 2018-01-01 | 2018-12-31 | 9 | 4 | 3 | 77.7777777777778
-      "b.xlsx" | 2020-01-01 | 2020-12-30 | 8 | 5 | 1 | 75
-      "a.xlsx" | 2018-01-01 | 2018-12-31 | 6 | 4 | 1 | 83.3333333333333
-      "a.xlsx" | 2019-01-01 | 2019-12-31 | 5 | 3 | 0 | 60
-      "b.xlsx" | 2019-01-01 | 2019-12-31 | 5 | 2 | 0 | 40
-      "a.xlsx" | 2020-01-01 | 2020-12-30 | 5 | 2 | 0 | 40
+      source_file <character character> | period_start <double Date> | period_end <double Date> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric> | can_work_out <integer integer>
+      "b.xlsx" | 2018-01-01 | 2018-12-31 | 9 | 4 | 3 | 77.7777777777778 | NA
+      "b.xlsx" | 2020-01-01 | 2020-12-30 | 8 | 5 | 1 | 75 | NA
+      "a.xlsx" | 2018-01-01 | 2018-12-31 | 6 | 4 | 1 | 83.3333333333333 | NA
+      "a.xlsx" | 2019-01-01 | 2019-12-31 | 5 | 3 | 0 | 60 | NA
+      "b.xlsx" | 2019-01-01 | 2019-12-31 | 5 | 2 | 0 | 40 | NA
+      "a.xlsx" | 2020-01-01 | 2020-12-30 | 5 | 2 | 0 | 40 | NA
       
       ## by county
       tbl_df, tbl, data.frame
-      county_of_residence <character character> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric>
-      "CEDAR, AL" | 14 | 9 | 3 | 85.7142857142857
-      NA | 14 | 6 | 2 | 57.1428571428571
-      "MAPLE, GA" | 10 | 5 | 0 | 50
+      county_of_residence <character character> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric> | can_work_out <integer integer>
+      "CEDAR, AL" | 14 | 9 | 3 | 85.7142857142857 | NA
+      NA | 14 | 6 | 2 | 57.1428571428571 | NA
+      "MAPLE, GA" | 10 | 5 | 0 | 50 | NA
       
       ## by county and file
       tbl_df, tbl, data.frame
-      county_of_residence <character character> | source_file <character character> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric>
-      "CEDAR, AL" | "b.xlsx" | 8 | 6 | 2 | 100
-      NA | "b.xlsx" | 8 | 2 | 2 | 50
-      "MAPLE, GA" | "a.xlsx" | 4 | 2 | 0 | 50
-      "MAPLE, GA" | "b.xlsx" | 6 | 3 | 0 | 50
-      NA | "a.xlsx" | 6 | 4 | 0 | 66.6666666666667
-      "CEDAR, AL" | "a.xlsx" | 6 | 3 | 1 | 66.6666666666667
+      county_of_residence <character character> | source_file <character character> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric> | can_work_out <integer integer>
+      "CEDAR, AL" | "b.xlsx" | 8 | 6 | 2 | 100 | NA
+      NA | "b.xlsx" | 8 | 2 | 2 | 50 | NA
+      "MAPLE, GA" | "a.xlsx" | 4 | 2 | 0 | 50 | NA
+      "MAPLE, GA" | "b.xlsx" | 6 | 3 | 0 | 50 | NA
+      NA | "a.xlsx" | 6 | 4 | 0 | 66.6666666666667 | NA
+      "CEDAR, AL" | "a.xlsx" | 6 | 3 | 1 | 66.6666666666667 | NA
       
       ## no rows
       tbl_df, tbl, data.frame
-      source_file <character character> | period_start <double Date> | period_end <double Date> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric>
+      source_file <character character> | period_start <double Date> | period_end <double Date> | cells <integer integer> | masked <integer integer> | blank <integer integer> | pct_missing <double numeric> | can_work_out <integer integer>
       
       ## missing column
       simpleError, error, condition

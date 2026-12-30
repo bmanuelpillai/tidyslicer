@@ -71,7 +71,7 @@ A wrong number is worse than an error.
 | `R/read_cells.R` | The only place a workbook is opened |
 | `R/parse.R` | Turns cells into a header and a tidy table |
 | `R/conditions.R` | Makes the errors |
-| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R`, `R/add_population.R`, `R/compare_exports.R` | The functions users call |
+| `R/read_slicer.R`, `R/slicer_info.R`, `R/slicer_masking.R`, `R/slicer_password.R`, `R/split_county.R`, `R/plot_slicer.R`, `R/add_fips.R`, `R/add_population.R`, `R/add_rate.R`, `R/compare_exports.R` | The functions users call |
 | `R/plot_map.R` | Draws the map for `plot_slicer()` |
 | `data-raw/make_test_files.py` | Makes every test file |
 

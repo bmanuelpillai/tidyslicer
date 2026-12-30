@@ -1,5 +1,16 @@
 # tidyslicer (development version)
 
+* You can name the files you read together, such as
+  `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
+  column that holds the names. This lets you combine exports that have the same slices and
+  dates but different filters.
+* New `add_rate()` divides the counts in one export by the counts in another, and adds a
+  95% confidence interval. A masked count gets no rate. Instead you get the lowest and
+  highest the rate could be.
+* `slicer_masking()` has a new column, `can_work_out`, and a warning. They show which masked
+  counts a reader could work out from the total and the other counts.
+* The new guide "What to do about 10 or fewer" shows how to use masked counts in an
+  analysis, check a table before you share it, and describe them in your methods.
 * You can save more than one password, as `SLICER_PASSWORD`, `SLICER_PASSWORD_2` and so
   on. `read_slicer()` tries each one, so a folder can hold files with different passwords.
 * New `compare_exports()` shows which cells changed between two exports of the same data,
