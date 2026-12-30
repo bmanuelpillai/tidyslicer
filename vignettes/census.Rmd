@@ -112,15 +112,11 @@ these counties instead of changing them to 100%.
 
 ## 4. Map the share
 
-`plot_slicer()` draws the `value` column, so make a copy of the table and put the share
-there. The `%` sign tells tidyslicer that the values are percentages.
+Name the new column in `show`, and use the title to say that the numbers are percentages.
 
-```{r share-map, fig.alt = "Map of Georgia's counties in four shades of blue, for shares under 25%, 25 to under 50%, 50 to under 75%, and 75% or more. Masked counties are gray."}
-shares <- counts
-shares$measure <- "Patients aged 5 to 6 as a share of the census population"
-shares$value <- shares$share
-shares$value_raw <- ifelse(shares$masked, shares$value_raw, paste0(shares$share, "%"))
-plot_slicer(shares, type = "map", breaks = c(25, 50, 75))
+```{r share-map, fig.alt = "Map of Georgia's counties in four shades of blue, for shares under 25, 25 to under 50, 50 to under 75, and 75 or more. Masked counties are gray."}
+plot_slicer(counts, type = "map", show = "share", breaks = c(25, 50, 75)) +
+  ggplot2::labs(title = "Patients aged 5 to 6 as a percentage of the census population")
 ```
 
 ## Use the American Community Survey instead

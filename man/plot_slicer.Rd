@@ -9,7 +9,8 @@ plot_slicer(
   type = "auto",
   max_categories = 20,
   colors = NULL,
-  breaks = NULL
+  breaks = NULL,
+  show = NULL
 )
 }
 \arguments{
@@ -28,6 +29,9 @@ cells stay gray, so choose colors that are not gray.}
 \item{breaks}{For maps and heatmaps, the numbers where a new color starts. For example,
 \code{c(80, 90, 95)} gives four colors: under 80, 80 to under 90, 90 to under 95, and 95 or
 more. Leave it out for colors that change gradually.}
+
+\item{show}{The name of the column of numbers to show, inside quotes, such as \code{"rate"}.
+Leave it out to show the counts or percentages from the export.}
 }
 \value{
 A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
@@ -71,10 +75,24 @@ The note under the chart counts both.
 "Total" and "None of the above" are left out.
 }
 
+\section{Rates and other numbers}{
+
+The chart shows the \code{value} column, which is the count or percentage in the export. To show
+another column of numbers, such as a rate from \code{\link[=add_rate]{add_rate()}}, name it in \code{show}.
+
+A cell with a masked count is marked "Masked" and never gets a number, even if the column has
+one, as \code{rate_max} does. A cell can also have no number for other reasons, such as a rate
+with no matching row. The note under the chart counts both.
+
+The title is the measure and the name of the column. To say more, add your own title:
+\code{plot_slicer(rates, show = "rate") + ggplot2::labs(title = "Flu per 1,000 patients")}.
+}
+
 \section{Reading the scale}{
 
-Bars and counts start at zero. Lines, heatmaps and maps of percentages do not, so check the
-numbers on the scale before you judge how large a change is.
+Bars, counts and columns named in \code{show} start at zero. Lines, heatmaps and maps of
+percentages from an export do not, so check the numbers on the scale before you judge how
+large a change is.
 }
 
 \examples{
@@ -86,5 +104,11 @@ plot_slicer(counts, type = "heatmap")
 
 # One year only
 plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
+
+# A number you worked out, such as the share of each year's total
+totals <- counts[counts$row_type == "total", ]
+counts$share <- 100 * counts$value /
+  totals$value[match(counts$period_start, totals$period_start)]
+plot_slicer(counts, show = "share")
 \dontshow{\}) # examplesIf}
 }

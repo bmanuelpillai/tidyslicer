@@ -127,4 +127,19 @@ test_that("a map uses the chosen colors and breaks, and keeps masked areas gray"
   expect_identical(chart$theme$legend.box, "vertical")
 })
 
+test_that("a map can show a rate, and says what gray and white mean", {
+  data <- make_areas(c("FULTON, GA", "DE KALB, GA", "COBB, GA"), value = c(50, NA, 70))
+  data$masked[2] <- TRUE
+  data$rate <- c(-1.5, 9, NA)
+  expect_warning(chart <- plot_slicer(data, type = "map", show = "rate"), "1 cell with a masked count")
+  expect_silent(ggplot2::ggplotGrob(chart))
+  expect_identical(chart$layers[[3]]$data$value, -1.5)
+  expect_identical(map_layer(chart, 2)$fill, map_masked_color)
+  scales <- ggplot2::ggplot_build(chart)$plot$scales
+  expect_identical(scales$get_scales("alpha")$get_limits(), "Masked")
+  expect_match(chart$labels$caption, "Masked: 1. No number: 1.", fixed = TRUE)
+  expect_match(chart$labels$caption, "White areas have no number or are not in the export (156", fixed = TRUE)
+  expect_identical(chart$labels$title, "Number of Patients: rate")
+})
+
 grDevices::dev.off()

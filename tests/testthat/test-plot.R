@@ -261,4 +261,116 @@ test_that("colors and breaks that cannot be used stop with advice", {
   }
 })
 
+with_rates <- function(value, rate, masked = FALSE, years = 2024) {
+  counties <- LETTERS[seq_len(length(value) / length(years))]
+  data <- make_counts(counties, years, value = value)
+  data$masked <- masked
+  data$rate <- rate
+  data
+}
+
+test_that("show draws another column in every type of chart", {
+  data <- with_rates(c(100, 200, 300, 400), c(1.5, 2.5, 3.5, 4.5), years = 2023:2024)
+  line <- plot_slicer(data, show = "rate")
+  expect_setequal(layer(line, 2)$y, data$rate)
+  bar <- plot_slicer(data, type = "bar", show = "rate")
+  expect_setequal(layer(bar, 1)$x, data$rate)
+  heatmap <- plot_slicer(data, type = "heatmap", show = "rate", breaks = 3)
+  expect_setequal(heatmap$layers[[1]]$data$value, data$rate)
+  expect_setequal(levels(heatmap$layers[[1]]$data$shade), c("Under 3", "3 or more"))
+  for (chart in list(line, bar, heatmap)) {
+    expect_draws(chart)
+    expect_identical(chart$labels$title, "Number of Patients: rate")
+  }
+})
+
+test_that("leaving out show, or naming value, gives the same chart", {
+  data <- with_rates(c(100, NA, NA), 1:3, masked = c(FALSE, TRUE, FALSE))
+  for (type in c("bar", "heatmap")) {
+    without <- plot_slicer(data, type = type)
+    named <- plot_slicer(data, type = type, show = "value")
+    expect_identical(named$labels, without$labels)
+    expect_equal(layer(named, 1), layer(without, 1))
+    expect_match(note_of(named), "Masked (10 or fewer): 1. Blank: 1.", fixed = TRUE)
+  }
+})
+
+test_that("cells without a rate are named for what they are", {
+  data <- with_rates(
+    c(100, NA, NA, 50, 60), c(5, NA, NA, NA, Inf), masked = c(FALSE, TRUE, FALSE, FALSE, NA)
+  )
+  chart <- expect_silent(plot_slicer(data, show = "rate"))
+  expect_draws(chart)
+  expect_identical(layer(chart, 2)$label, c("", "masked", rep("no number", 3)))
+  expect_match(note_of(chart), "Cells shown: 5. Masked: 1. No number: 3.", fixed = TRUE)
+  expect_no_match(note_of(chart), "10 or fewer|Blank")
+
+  heatmap <- plot_slicer(data, type = "heatmap", show = "rate")
+  scales <- ggplot2::ggplot_build(heatmap)$plot$scales
+  expect_identical(scales$get_scales("shape")$get_limits(), "Masked")
+})
+
+test_that("a masked cell never gets a number, and a warning says so", {
+  data <- with_rates(c(100, NA, NA), c(5, 0, 9), masked = c(FALSE, TRUE, TRUE))
+  expect_warning(chart <- plot_slicer(data, show = "rate"), "rate has a number for 2 cells with a masked count")
+  expect_identical(layer(chart, 2)$label, c("", "masked", "masked"))
+  expect_identical(which(!is.na(chart$data$value)), 1L)
+  # Only the error, because no chart was made
+  expect_no_warning(expect_error(plot_slicer(data, type = "line", show = "rate"), "only one period"))
+})
+
+test_that("show drops the percent sign of the export and starts at zero", {
+  data <- with_rates(c(80, 90, 85, 95), c(80, 90, 85, 95), years = 2023:2024)
+  data$value_raw <- paste0(data$value, "%")
+  lowest <- function(chart) ggplot2::ggplot_build(chart)$layout$panel_scales_y[[1]]$get_limits()[1]
+  expect_identical(lowest(plot_slicer(data)), 80)
+  expect_identical(lowest(plot_slicer(data, show = "rate")), 0)
+  labels <- plot_slicer(data, type = "heatmap", show = "rate", breaks = 85)$layers[[1]]$data$shade
+  expect_identical(levels(labels), c("Under 85", "85 or more"))
+})
+
+test_that("labels are not cut off when every bar goes left", {
+  data <- with_rates(c(100, 200, NA), c(-500, -200, NA), masked = c(FALSE, FALSE, TRUE))
+  expect_identical(unique(layer(plot_slicer(data, show = "rate"), 2)$hjust), 1.1)
+  data$rate <- c(-200, 500, NA)
+  expect_identical(unique(layer(plot_slicer(data, show = "rate"), 2)$hjust), -0.1)
+})
+
+test_that("show stops with advice, and other messages stay the same", {
+  data <- with_rates(c(100, 200), c(1, 2))
+  for (bad in list(1, NA_character_, c("rate", "value"), character())) {
+    expect_error(plot_slicer(data, show = bad), "`show` must be the name of one column")
+  }
+  expect_error(plot_slicer(data, show = "rates"), "no column named rates")
+  for (column in c("county_of_residence", "period_start", "masked")) {
+    expect_error(plot_slicer(data, show = column), "does not hold numbers")
+  }
+  expect_error(plot_slicer("counts.xlsx", show = "rate"), "needs a table from read_slicer")
+  expect_error(plot_slicer(data[0, ], show = "rate"), "nothing to draw")
+  other <- rbind(data, transform(data, measure = "Encounters"))
+  expect_error(plot_slicer(other, show = "rate"), 'measure == "Number of Patients"', fixed = TRUE)
+})
+
+test_that("a table from add_rate can be drawn", {
+  cases <- read_test("masked")
+  everyone <- cases
+  everyone$value <- 100000
+  everyone$value_raw <- "100000"
+  everyone$masked <- FALSE
+  rates <- suppressMessages(add_rate(cases, everyone))
+  expect_draws(expect_silent(plot_slicer(rates, show = "rate")))
+  expect_warning(plot_slicer(rates, show = "rate_max"), "rate_max has a number")
+})
+
+test_that("show works for one group of a table with two slices", {
+  cells <- read_test("two_slices")
+  cells$rate <- seq_len(nrow(cells)) / 10
+  both <- rbind(add_group(cells, "women"), add_group(cells, "men"))
+  expect_error(plot_slicer(both, show = "rate"), "To fix it, keep one group")
+  chart <- plot_slicer(both[both$group == "men", ], show = "rate")
+  expect_draws(chart)
+  drawn <- cells$rate[cells$row_type == "category" & !cells$masked]
+  expect_setequal(chart$data$value[!is.na(chart$data$value)], drawn)
+})
+
 grDevices::dev.off()

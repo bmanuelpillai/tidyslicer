@@ -124,3 +124,12 @@ test_that("a missing label does not stop the check", {
   expect_warning(result <- slicer_masking(x), "1 masked cell can")
   expect_identical(result$can_work_out, 1L)
 })
+
+test_that("the warning names the file when two files reveal the same label", {
+  x <- rbind(counts_of(3, 4, total = NA), counts_of(5, NA, total = NA, file = "b.xlsx"))
+  x <- rbind(x, counts_of(2, 6, total = NA, file = "c.xlsx"), counts_of(100, NA, total = 107, file = "d.xlsx"))
+  expect_warning(
+    slicer_masking(x),
+    "3 masked cells .*: Total \\(2020\\) in a.xlsx, Total \\(2020\\) in c.xlsx, B \\(2020\\)\\."
+  )
+})
