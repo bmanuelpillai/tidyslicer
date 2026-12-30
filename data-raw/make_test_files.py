@@ -83,6 +83,12 @@ save("two_slices_swapped", [["Patient Legal Sex", "Female", "Male"], [STATE], ["
 # Two batches with different counties, as real batches have. Each has its own Total.
 save("batch_1", [[COUNTY, "MAPLE, GA"] + ENDS, ["Year"], ["Jan 1 \u2013 Dec 312018", 100, 300, 200]], COUNT)
 save("batch_2", [[COUNTY, "CEDAR, AL"] + ENDS, ["Year"], ["Jan 1 \u2013 Dec 312018", "10 or fewer", 300, 295]], COUNT)
+# Slicer Dicer adds a note to the total when some rows are not displayed.
+NOTE = "Total: Total includes all data, including data from rows not currently displayed."
+save("total_note", [[None, 2022, 2023], ["Patient Race"], ["White", 60, 70], ["Asian", 30, "10 or fewer"],
+                    ["None of the above", 25, 20], [NOTE, 100, 90]], COUNT)
+save("total_note_top", [["Patient Race", "White", "Asian", NOTE], ["Patient Legal Sex"], ["Female", 60, 20, 75],
+                        [NOTE, 90, 40, 120]], COUNT)
 save("no_password", [[None, COUNT], [COUNTY], ["BIRCH, TN", 77]], COUNT, lock=False,
      dates="1/1/2022 - 12/31/2024 (Based On Arrival Date)")
 (OUT / "not_a_workbook.xlsx").write_text("This is not a workbook.\n")
