@@ -176,16 +176,26 @@ match_denominators <- function(data, denominator, labels) {
   stop_if_rates_repeat(other_keys[denominator$row_type %in% "category"], "second")
 
   matched <- match(keys, other_keys)
-  if (all(is.na(matched[is_category]))) {
-    stop(
-      "The two tables have no rows in common, so there are no rates to work out.\n",
-      "To fix it, check that they have the same categories and the same dates.", call. = FALSE
-    )
-  }
+  if (all(is.na(matched[is_category]))) stop_no_rows_match(data, denominator)
   is_repeated <- keys %in% keys[duplicated(keys)] | keys %in% other_keys[duplicated(other_keys)]
   same_categories <- list_categories(data, labels) == list_categories(denominator, labels)[matched]
   matched[!is_category & (is_repeated | !same_categories %in% TRUE)] <- NA
   matched
+}
+
+# An example from each table shows a difference in spelling, such as "FULTON, GA" and "Fulton
+# County, Georgia", which are both ways that Slicer Dicer can name a county
+stop_no_rows_match <- function(data, denominator) {
+  examples <- vapply(list(data, denominator), function(table) {
+    strtrim(describe_rows(table[table$row_type %in% "category", ][1, ]), 250)
+  }, "")
+  stop(
+    "The two tables have no rows in common, so there are no rates to work out.\n",
+    "A row in the first table: ", examples[1],
+    "\nA row in the second table: ", examples[2],
+    "\nTo fix it, compare the names and dates above. If the names are written differently, ",
+    "or the dates differ, export one table again so that it matches the other.", call. = FALSE
+  )
 }
 
 stop_if_rates_repeat <- function(keys, which) {

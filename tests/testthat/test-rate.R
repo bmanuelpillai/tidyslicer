@@ -141,3 +141,18 @@ test_that("the message counts rows and shows no values", {
   expect_match(conditionMessage(shown), "categories: 2. With a rate: 1. Masked, with only a lowest and highest rate: 1", fixed = TRUE)
   expect_no_match(conditionMessage(shown), "123|4567")
 })
+
+test_that("when no rows match, the message shows how the names or dates differ", {
+  everyone <- make_counts(c(4567, 4567), county = c("FULTON, GA", "COBB, GA"))
+  shown <- expect_error(rate(make_counts(123, county = "Fulton County, Georgia"), everyone))
+  expect_match(conditionMessage(shown), "first table: Fulton County, Georgia (2020)\nA row in the second table: FULTON, GA (2020)", fixed = TRUE)
+  expect_no_match(conditionMessage(shown), "123|4567")
+
+  later <- make_counts(123, county = "FULTON, GA", year = 2021)
+  expect_error(rate(later, everyone), "FULTON, GA \\(2021\\).*FULTON, GA \\(2020\\)")
+
+  long <- make_counts(1, county = strrep("A LONG NAME ", 60))
+  shown <- expect_error(rate(long, everyone))
+  expect_lt(nchar(conditionMessage(shown)), 1000)
+  expect_match(conditionMessage(shown), "To fix it")
+})
