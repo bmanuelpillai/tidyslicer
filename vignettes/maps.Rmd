@@ -130,6 +130,63 @@ table has a second slice, such as sex, each of its groups gets its own map too.
 plot_slicer(yearly_counts, type = "map")
 ```
 
+## The change between two years
+
+A map can also show a number that you worked out yourself. `plot_slicer()` draws the
+`value` column, so make a copy of the table and put your number there.
+
+This example works out the change from 2023 to 2024. First, keep the rows for each year,
+and find each county's row in the older year:
+
+```{r change-years}
+older <- yearly_counts[yearly_counts$period_start == as.Date("2023-01-01"), ]
+newer <- yearly_counts[yearly_counts$period_start == as.Date("2024-01-01"), ]
+older_row <- match(newer$county_of_residence, older$county_of_residence)
+```
+
+If your table has a second slice, such as sex, keep one of its groups first. Otherwise a
+county has several rows in each year, and the wrong ones could be compared.
+
+Then copy the newer year, and replace its name, dates and values:
+
+```{r change-values}
+change <- newer
+change$measure <- "Change in number of patients, 2023 to 2024"
+change$period_start <- as.Date("2023-01-01")
+change$value <- newer$value - older$value[older_row]
+change$value_raw <- as.character(change$value)
+change$masked <- newer$masked | older$masked[older_row] %in% TRUE
+```
+
+The last line matters. If a county is masked in either year, its change is not known. This
+line keeps it gray, so that it is not mistaken for a blank one.
+
+By itself, the map would label the gray counties "10 or fewer". That is true of the count in
+one of the years, but not of the change, so the last lines below replace the label and the
+note:
+
+```{r change-map, message = FALSE, fig.alt = "Map of Georgia's counties in four colors. Two shades of orange show counties that went down, and two shades of purple show counties that went up. Counties that were masked in either year are gray."}
+plot_slicer(
+  change, type = "map", breaks = c(-1000, 0, 1000),
+  colors = c("#b35806", "#fdb863", "#b2abd2", "#542788")
+) +
+  ggplot2::scale_alpha_manual(values = 1, name = NULL, labels = "Masked in either year") +
+  ggplot2::labs(caption = "White areas are blank or missing in either year.")
+```
+
+R says that a scale for alpha is already present. That is expected, because you are
+replacing the label. On this map:
+
+* **Orange** counties went down. **Purple** counties went up or stayed the same.
+* **Gray** counties were masked in at least one of the two years, so their change is not
+  known.
+* **White** counties were blank in at least one year, or are missing from one.
+
+If your export has percentages, the change is in percentage points. To show the `%` sign,
+use `change$value_raw <- paste0(change$value, "%")`.
+
+To map a share of the population, see `vignette("census", package = "tidyslicer")`.
+
 ## States
 
 A state map always shows every state, with Alaska and Hawaii moved in close to the others.
