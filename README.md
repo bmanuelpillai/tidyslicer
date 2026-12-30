@@ -99,7 +99,8 @@ To work out what share of a county is in Cosmos, see
 - **File names:** files read together must have different names, even if they are in
   different folders.
 - **Filters:** files are combined without comparing their filters. Check them with
-  `slicer_info()`.
+  `slicer_info()`. If two exports differ only in their filters, name them:
+  `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`.
 - **Unlocked copies:** to open a locked file, the readxl package writes an unlocked
   copy to R's temporary folder and deletes it after reading. If R crashes while
   reading, that copy can be left behind.

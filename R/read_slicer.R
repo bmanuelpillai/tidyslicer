@@ -17,6 +17,15 @@
 #' If a table has a total for all years with no year beside it, check that row.
 #' tidyslicer may give it the dates of the last year.
 #'
+#' @section Files with different filters:
+#' Two exports can have the same slices and dates but different filters, such as one for
+#' women and one for men. Give each one a name, and the table gets a column called `group`
+#' that holds it:
+#'
+#' `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`
+#'
+#' You can also name folders. Every file in a folder gets the folder's name.
+#'
 #' @section Masked and blank cells:
 #' Slicer Dicer shows small counts as `10 or fewer`. These have `masked = TRUE`
 #' and a missing `value`. The true count is anywhere from 0 to 10. Blank cells also
@@ -40,6 +49,7 @@
 #' \describe{
 #'   \item{source_file}{File name, without its folder.}
 #'   \item{measure}{What was measured.}
+#'   \item{group}{The name you gave the file. Only if you gave names.}
 #'   \item{one column per slice}{Such as `county_of_residence`.}
 #'   \item{period_start, period_end}{First and last date.}
 #'   \item{value}{The number. Percentages run from 0 to 100.}
@@ -58,10 +68,39 @@
 #' # With your password saved, only the folder is needed. See ?slicer_password.
 #' # counts <- read_slicer("my_exports")
 read_slicer <- function(path, password = NULL) {
+  check_group_names(path)
   tables <- read_each(path, password, parse_table)
+  if (!is.null(names(path))) tables <- Map(add_group, tables, list_groups(path))
   stop_if_slices_differ(tables)
   stop_if_rows_repeat(tables)
   do.call(rbind, tables)
+}
+
+check_group_names <- function(path) {
+  groups <- names(path)
+  if (is.null(groups) || !any(is.na(groups) | !nzchar(trimws(groups)))) return(invisible())
+  stop(
+    "You gave names to your files, but at least one name is missing.\n",
+    "To fix it, give every file a name, such as ",
+    "read_slicer(c(women = \"women.xlsx\", men = \"men.xlsx\")), or leave out all the names.",
+    call. = FALSE
+  )
+}
+
+list_groups <- function(path) {
+  rep(names(path), lengths(lapply(unname(path), list_exports)))
+}
+
+# Sits among the slices, so that the same row in two groups does not count as a repeat
+add_group <- function(table, group) {
+  if ("group" %in% names(table)) {
+    abort(
+      "tidyslicer_unknown_layout", "This export already has a slice called \"group\", so the ",
+      "names you gave your files have nowhere to go: ", get_source_file(table),
+      "\nTo fix it, read the files one at a time, without names."
+    )
+  }
+  tibble::add_column(table, group = group, .after = "measure")
 }
 
 stop_if_slices_differ <- function(tables) {
@@ -99,13 +138,22 @@ stop_if_rows_repeat <- function(tables) {
     ngettext(length(repeated), " row is", " rows are"), " in more than one file, so ",
     ngettext(length(repeated), "it", "they"), " would be counted twice: ", shorten_list(files[has_repeat]),
     "\nRows are the same when their measure, slices and dates all match.\n",
-    "To fix it, remove the extra files, or read them one at a time."
+    "To fix it, remove the extra files, or read them one at a time. If they have different ",
+    "filters, give them different names, such as ",
+    "read_slicer(c(women = \"women.xlsx\", men = \"men.xlsx\"))."
   )
 }
 
 get_source_file <- function(table) table$source_file[1]
 
 get_slice_names <- function(table) setdiff(names(table), fixed_columns)
+
+# Columns that users add come after `period_start`, so they are not mistaken for slices.
+find_slice_columns <- function(data) {
+  position <- seq_along(data)
+  names(data)[position > match("measure", names(data)) &
+                position < match("period_start", names(data))]
+}
 
 describe_slices <- function(table) paste(sort(get_slice_names(table)), collapse = " and ")
 

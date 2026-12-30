@@ -29,7 +29,8 @@ find_files <- function(path) {
       "file.choose() in place of the file name, without quotes."
     )
   }
-  files <- unlist(lapply(path, list_exports))
+  # unlist() would turn the name of a folder into "women1", "women2" and so on
+  files <- unlist(lapply(unname(path), list_exports))
   check_file_names_differ(files)
   files
 }

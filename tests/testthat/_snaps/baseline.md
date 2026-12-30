@@ -791,7 +791,7 @@
       tidyslicer_repeated_rows, tidyslicer_error, error, condition
       4 rows are in more than one file, so they would be counted twice: two_slices.xlsx, two_slices_id.xlsx
       Rows are the same when their measure, slices and dates all match.
-      To fix it, remove the extra files, or read them one at a time.
+      To fix it, remove the extra files, or read them one at a time. If they have different filters, give them different names, such as read_slicer(c(women = "women.xlsx", men = "men.xlsx")).
       
       ## different slices
       tidyslicer_different_slices, tidyslicer_error, error, condition
@@ -805,7 +805,7 @@
       tidyslicer_repeated_rows, tidyslicer_error, error, condition
       4 rows are in more than one file, so they would be counted twice: year_turned.xlsx, year_turned_id.xlsx, batch_2.xlsx
       Rows are the same when their measure, slices and dates all match.
-      To fix it, remove the extra files, or read them one at a time.
+      To fix it, remove the extra files, or read them one at a time. If they have different filters, give them different names, such as read_slicer(c(women = "women.xlsx", men = "men.xlsx")).
       
       ## some unreadable
       tidyslicer_unknown_layout, tidyslicer_bad_cell, tidyslicer_not_an_export, tidyslicer_error, error, condition
