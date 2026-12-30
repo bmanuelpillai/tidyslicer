@@ -17,6 +17,16 @@
 #' Connecticut replaced its counties with planning regions in 2022. Both are matched,
 #' but one table cannot use both.
 #'
+#' Counties that no longer exist are not matched, apart from Connecticut's. For example,
+#' Valdez-Cordova, AK was split into Chugach and Copper River in 2019, but exports can still
+#' list it. If you need its old code, add it yourself after `add_fips()`. If your table is
+#' called counts, type:
+#'
+#' `counts$fips[counts$county_of_residence == "VALDEZ-CORDOVA, AK"] <- "02261"`
+#'
+#' Newer census data and maps do not have this code, so the area still gets no population
+#' for recent years and is not drawn on a map.
+#'
 #' States can be full names or two letters, such as `"Georgia"` or `"GA"`. One table cannot
 #' mix counties and states. If it does, only the counties are matched.
 #'
