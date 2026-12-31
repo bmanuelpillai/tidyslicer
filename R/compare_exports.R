@@ -1,16 +1,15 @@
 #' Compare two exports of the same data
 #'
 #' Shows which cells changed between two exports, such as one from June and one from
-#' December. Numbers in Cosmos for past dates can change after you export them, because
-#' organizations keep adding and correcting records.
+#' December. Numbers in Cosmos for past dates can change, because organizations keep adding
+#' and correcting records.
 #'
 #' Cells are matched when their measure, slices and dates are the same. "Total" and "None
 #' of the above" are left out, because they depend on what else is in the export.
 #'
-#' A message counts the cells that changed, without showing any values. A warning says if
-#' the two exports have different filters, because a difference could then come from the
-#' filters and not from Cosmos. The top of an export does not list every setting, so also
-#' check in Slicer Dicer that the measure was set up the same way.
+#' A warning says if the two exports have different filters, because a difference could then
+#' come from the filters. An export does not list every setting, so also check in Slicer Dicer
+#' that the measure was set up the same way.
 #'
 #' @param old,new The file or folder with the older export, and the one with the newer
 #'   export, inside quotes.

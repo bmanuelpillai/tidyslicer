@@ -12,8 +12,7 @@ file directly inside it is read. Files must have different names, even if they
 are in different folders.}
 
 \item{password}{One or more passwords, each tried on every locked file. By
-default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}. Files with no
-password also work.}
+default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}.}
 }
 \value{
 A table with one row for each cell of the export:
@@ -36,37 +35,32 @@ cell. If any file cannot be read in full, it stops and returns nothing.
 }
 \section{Layouts}{
 
-Slices can be on the top or the side. Dates can be years across the top, years
-or quarters down the side, with or without a slice beside them, or absent. A table with no dates gets the export's
-Session Date Range as its period. One measure and one or two slices are
-supported. Quarters across the top are not, and nor are months, weeks, days or
-shorter periods.
-
-A heading or label that is only a year, such as \code{2024}, is read as the whole
-year, even if the session covers only part of it. To check, see \code{date_start} and
-\code{date_end} in \code{\link[=slicer_info]{slicer_info()}}.
-
-If a table has a total for all years with no year beside it, check that row.
-tidyslicer may give it the dates of the last year.
+\itemize{
+\item An export needs one measure and one or two slices, on the top or the side.
+\item Dates can be years across the top, years or quarters down the side, with or without a
+slice beside them, or absent. Quarters across the top are not supported, and nor are
+months, weeks, days or shorter periods.
+\item A table with no dates gets the export's Session Date Range as its period.
+\item A label that is only a year, such as \code{2024}, is read as the whole year, even if the
+session covers only part of it. To check, see \code{\link[=slicer_info]{slicer_info()}}.
+\item If a table has a total for all years with no year beside it, check that row. tidyslicer
+may give it the dates of the last year.
+}
 }
 
 \section{Files with different filters}{
 
-Two exports can have the same slices and dates but different filters, such as one for
-women and one for men. Give each one a name, and the table gets a column called \code{group}
-that holds it:
+If two exports differ only in their filters, such as one for women and one for men, name
+them. The names go in a column called \code{group}. You can also name folders.
 
 \code{read_slicer(c(women = "women.xlsx", men = "men.xlsx"))}
-
-You can also name folders. Every file in a folder gets the folder's name.
 }
 
 \section{Masked and blank cells}{
 
-Slicer Dicer shows small counts as \verb{10 or fewer}. These have \code{masked = TRUE}
-and a missing \code{value}. The true count is anywhere from 0 to 10. Blank cells also
-have a missing \code{value}, but \code{masked} is \code{FALSE}: exports do not say why a cell
-is blank. Excel error cells, such as \verb{#N/A}, are read as blank cells too.
+A count shown as \verb{10 or fewer} can be anything from 0 to 10. It gets \code{masked = TRUE} and a
+missing \code{value}. Blank cells and Excel errors, such as \verb{#N/A}, also have a missing \code{value},
+but \code{masked} is \code{FALSE}.
 }
 
 \section{Unlocked copies}{
@@ -80,8 +74,7 @@ example with \code{\link[=saveRDS]{saveRDS()}}, has no password.
 \examples{
 # Made-up exports that come with the package
 folder <- system.file("extdata", "yearly", package = "tidyslicer")
-counts <- read_slicer(folder, password = "test-only")
-counts
+read_slicer(folder, password = "test-only")
 
 # With your password saved, only the folder is needed. See ?slicer_password.
 # counts <- read_slicer("my_exports")

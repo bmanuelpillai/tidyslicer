@@ -1,64 +1,41 @@
 #' Make a chart from a table of exports
 #'
-#' Chooses a chart that suits the table, or draws the type you ask for. Needs the
-#' ggplot2 package.
+#' Chooses a chart that suits the table, or draws the type you ask for. "Total" and "None of
+#' the above" are left out. Needs the ggplot2 package.
 #'
 #' @section Types of chart:
-#' * `"line"`: lines over time, with a small chart for each category. If there are two
-#'   slices, the one with fewer categories is shown by color when it has three or
-#'   fewer. Otherwise each pair of categories gets its own chart.
-#' * `"bar"`: bars, with a separate chart for each period. If there is only one period
-#'   and there are two slices, the slice with fewer categories is split into separate
-#'   charts.
-#' * `"heatmap"`: a grid in which darker cells have larger values. It has a row for each
-#'   category and a column for each period. If there is only one period, the columns are
-#'   the slice with fewer categories. This suits many categories over many periods.
 #' * `"auto"`: lines if there are several periods, and bars if there is one.
-#' * `"map"`: a map of counties or states, with a separate map for each period and for
-#'   each category of a second slice. It needs the usmapdata package. A county map shows
-#'   every county of the states in your table. States need their full names. See
-#'   [add_fips()] for how names are matched.
+#' * `"line"`: lines over time, with a small chart for each category.
+#' * `"bar"`: bars, with a separate chart for each period.
+#' * `"heatmap"`: a grid in which darker cells have larger values. This suits many categories
+#'   over many periods.
+#' * `"map"`: a map of counties or states, with a separate map for each period. It needs the
+#'   usmapdata package. States need their full names. See [add_fips()] for how names are
+#'   matched.
 #'
-#' Categories keep the order they have in the export.
+#' A second slice is shown by color, in separate charts, or as the columns of a heatmap.
 #'
-#' @section Masked and blank cells:
-#' Masked cells are marked "10 or fewer" and are never drawn as a number. The mark is a
-#' hollow circle on the bottom edge of a line chart, or on a gray cell in a heatmap. On a
-#' map, masked areas are gray. Blank cells are left empty, and lines do not cross a
-#' masked, blank or absent period.
-#' The note under the chart counts both.
-#'
-#' "Total" and "None of the above" are left out.
-#'
-#' @section Rates and other numbers:
-#' The chart shows the `value` column, which is the count or percentage in the export. To show
-#' another column of numbers, such as a rate from [add_rate()], name it in `show`.
-#'
-#' A cell with a masked count is marked "Masked" and never gets a number, even if the column has
-#' one, as `rate_max` does. A cell can also have no number for other reasons, such as a rate
-#' with no matching row. The note under the chart counts both.
-#'
-#' The title is the measure and the name of the column. To say more, add your own title:
-#' `plot_slicer(rates, show = "rate") + ggplot2::labs(title = "Flu per 1,000 patients")`.
-#'
-#' @section Reading the scale:
-#' Bars, counts and columns named in `show` start at zero. Lines, heatmaps and maps of
-#' percentages from an export do not, so check the numbers on the scale before you judge how
-#' large a change is.
+#' @section Reading the chart:
+#' * Masked cells are never drawn as a number. They are marked "10 or fewer", or "Masked" if
+#'   you use `show`. On a map, they are gray.
+#' * Blank cells are left empty, and lines do not cross a masked, blank or absent period. The
+#'   note under the chart counts masked and blank cells.
+#' * Bars, counts and columns named in `show` start at zero. Lines, heatmaps and maps of
+#'   percentages from an export do not, so check the numbers on the scale before you judge
+#'   how large a change is.
 #'
 #' @param data A table from [read_slicer()] with one measure.
 #' @param type `"auto"`, `"line"`, `"bar"`, `"heatmap"` or `"map"`.
-#' @param max_categories The most categories to show, except on a map. If there are more, the ones with
-#'   the largest values are shown, and the note under the chart says so.
+#' @param max_categories The most categories to show, except on a map. If there are more, the
+#'   ones with the largest values are shown, and the note under the chart says so.
 #' @param colors Colors to use in place of the blue ones, such as
-#'   `c("lightyellow", "darkred")` or `c("#fee8c8", "#b30000")`. Maps and heatmaps need two
-#'   or more, from low to high. Lines need one for each group, and bars need one. Masked
-#'   cells stay gray, so choose colors that are not gray.
+#'   `c("lightyellow", "darkred")`. Maps and heatmaps need two or more, from low to high.
+#'   Lines need one for each group, and bars need one. Masked cells stay gray.
 #' @param breaks For maps and heatmaps, the numbers where a new color starts. For example,
 #'   `c(80, 90, 95)` gives four colors: under 80, 80 to under 90, 90 to under 95, and 95 or
 #'   more. Leave it out for colors that change gradually.
-#' @param show The name of the column of numbers to show, inside quotes, such as `"rate"`.
-#'   Leave it out to show the counts or percentages from the export.
+#' @param show The name of another column of numbers to show, inside quotes, such as `"rate"`
+#'   from [add_rate()]. Leave it out to show the counts or percentages from the export.
 #'
 #' @return A ggplot2 chart, which you can change with ggplot2. To save it, give it a name
 #'   first: `chart <- plot_slicer(counts)`, and then
@@ -72,12 +49,6 @@
 #'
 #' # One year only
 #' plot_slicer(counts[counts$period_start == as.Date("2020-01-01"), ])
-#'
-#' # A number you worked out, such as the share of each year's total
-#' totals <- counts[counts$row_type == "total", ]
-#' counts$share <- 100 * counts$value /
-#'   totals$value[match(counts$period_start, totals$period_start)]
-#' plot_slicer(counts, show = "share")
 plot_slicer <- function(data, type = "auto", max_categories = 20, colors = NULL,
                         breaks = NULL, show = NULL) {
   check_package("ggplot2", "Charts need")

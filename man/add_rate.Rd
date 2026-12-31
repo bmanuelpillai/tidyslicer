@@ -7,11 +7,9 @@
 add_rate(data, denominator, per = 100)
 }
 \arguments{
-\item{data}{A table from \code{\link[=read_slicer]{read_slicer()}} with the counts to divide, such as patients with
-flu.}
+\item{data}{A table from \code{\link[=read_slicer]{read_slicer()}} with the counts to divide.}
 
-\item{denominator}{A table from \code{\link[=read_slicer]{read_slicer()}} with the counts to divide by, such as all
-patients.}
+\item{denominator}{A table from \code{\link[=read_slicer]{read_slicer()}} with the counts to divide by.}
 
 \item{per}{The size of the group that the rate describes. \code{100} gives a percentage, and
 \code{1000} gives a rate per 1,000.}
@@ -24,7 +22,7 @@ patients.}
 masked or blank, if there is no matching row, or if \code{denominator} is 0.
 \item \code{ci_low}, \code{ci_high}: the 95\% confidence interval.
 \item \code{rate_min}, \code{rate_max}: the lowest and highest the rate could be. They are the same as
-\code{rate} unless the count is masked.
+\code{rate} unless the count is masked. If \code{denominator} is masked, they are \code{NA}.
 }
 
 To draw the rates, use \code{plot_slicer(rates, show = "rate")}. See \code{\link[=plot_slicer]{plot_slicer()}}.
@@ -36,37 +34,26 @@ all patients. Export the two tables from Slicer Dicer with the same slices and d
 \section{Before you start}{
 
 \itemize{
-\item The filters should differ only in the condition you are studying. The dates should be
-the same. \code{\link[=slicer_info]{slicer_info()}} shows both.
+\item The filters should differ only in the condition you are studying. \code{\link[=slicer_info]{slicer_info()}} shows
+the filters and dates.
 \item Everyone in the first table must also be in the second. If a count is larger than the
 one it is divided by, \code{add_rate()} stops.
 \item Both tables need counts, not percentages or averages.
 }
 }
 
-\section{Masked counts}{
+\section{Reading the results}{
 
-A count that said \verb{10 or fewer} has no rate, because it can be anything from 0 to 10.
-\code{rate_min} and \code{rate_max} give the lowest and highest the rate could be. If your finding
-holds at both, the masked counts do not change it.
-
-If the count it is divided by is masked, there is no rate and no range. For more, see
+\itemize{
+\item A masked count has no rate, because it can be anything from 0 to 10. If your finding
+holds at both \code{rate_min} and \code{rate_max}, the masked counts do not change it. See
 \code{vignette("masked", package = "tidyslicer")}.
-}
-
-\section{The confidence interval}{
-
-\code{ci_low} and \code{ci_high} are a 95\% confidence interval, worked out with Wilson's method. It
-shows how much a rate could vary by chance alone. It does not cover other problems, such
+\item The confidence interval uses Wilson's method. It covers chance alone, not problems such
 as missing diagnoses. It is too narrow if one person can be counted more than once, as
 with encounters.
-}
-
-\section{Totals}{
-
-"None of the above" means everyone who is not in a category listed in the same file. So
-"Total" and "None of the above" get a rate only if the two files list the same categories
+\item "Total" and "None of the above" get a rate only if the two files list the same categories
 for that period, and the row is not repeated in another file.
+}
 }
 
 \examples{
@@ -81,12 +68,4 @@ everyone$masked <- FALSE
 
 rates <- add_rate(cases, everyone, per = 1000)
 rates[c("county_of_residence", "value_raw", "rate", "rate_min", "rate_max")]
-
-if (requireNamespace("ggplot2", quietly = TRUE)) {
-  plot_slicer(rates, show = "rate")
-}
-
-# With your own exports:
-# cases <- read_slicer("flu.xlsx")
-# everyone <- read_slicer("all_patients.xlsx")
 }

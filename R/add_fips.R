@@ -5,30 +5,16 @@
 #' Needs the usmapdata package.
 #'
 #' @section How names are matched:
-#' County names must have their state after a comma, such as `"FULTON, GA"`. Capital
-#' letters, spaces, periods and accents do not matter, "Saint" is the same as "St.",
-#' and endings such as "County" or "Parish" can be left out.
-#'
-#' Names are never guessed. A name that does not match gets `NA`, and a warning lists it.
-#'
-#' A few names, such as Baltimore, MD, are both a county and a city. If a name does not
-#' say which, it is matched to the county, and a message says so.
-#'
-#' Connecticut replaced its counties with planning regions in 2022. Both are matched,
-#' but one table cannot use both.
-#'
-#' Counties that no longer exist are not matched, apart from Connecticut's. For example,
-#' Valdez-Cordova, AK was split into Chugach and Copper River in 2019, but exports can still
-#' list it. If you need its old code, add it yourself after `add_fips()`. If your table is
-#' called counts, type:
-#'
-#' `counts$fips[counts$county_of_residence == "VALDEZ-CORDOVA, AK"] <- "02261"`
-#'
-#' Newer census data and maps do not have this code, so the area still gets no population
-#' for recent years and is not drawn on a map.
-#'
-#' States can be full names or two letters, such as `"Georgia"` or `"GA"`. One table cannot
-#' mix counties and states. If it does, only the counties are matched.
+#' * County names must have their state after a comma, such as `"FULTON, GA"`. Capital
+#'   letters, spaces, periods and accents do not matter, "Saint" is the same as "St.", and
+#'   endings such as "County" or "Parish" can be left out.
+#' * States can be full names or two letters, such as `"Georgia"` or `"GA"`. If a table mixes
+#'   counties and states, only the counties are matched.
+#' * Names are never guessed. A name that does not match gets `NA`, and a warning lists it.
+#' * A name that is both a county and a city, such as Baltimore, MD, is matched to the county
+#'   unless it says which. A message says so.
+#' * Connecticut replaced its counties with planning regions in 2022. Both are matched, but
+#'   one table cannot use both. Other counties that no longer exist are not matched.
 #'
 #' @param data A table from [read_slicer()].
 #' @param column Name of the column that holds the counties or states.

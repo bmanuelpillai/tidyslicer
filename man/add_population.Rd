@@ -34,28 +34,25 @@ internet connection. Nothing from your table is sent.
 
 \itemize{
 \item \code{"pep"} is the Population Estimates Program. It starts in 2020 and does not need a key.
-\item \code{"acs"} is the American Community Survey. It is a survey, so each number has a margin of
-error. Each one combines five years, so \code{year = 2024} means 2020 to 2024.
+\item \code{"acs"} is the American Community Survey. Each number has a margin of error and combines
+five years, so \code{year = 2024} means 2020 to 2024. It needs a free key from
+\url{https://api.census.gov/data/key_signup.html}. Save it in your \code{.Renviron} file, on its
+own line, as \code{CENSUS_API_KEY=your_key}. Then restart R.
 }
-
-The survey needs a free key from \url{https://api.census.gov/data/key_signup.html}. Save it in
-your \code{.Renviron} file, on its own line, as \code{CENSUS_API_KEY=your_key}. Then restart R.
 }
 
 \section{Ages}{
 
-The census puts the ages in a county into groups: \code{"0 to 4"}, \code{"5 to 9"} and so on up to
-\code{"80 to 84"}, then \code{"85 and older"}. Name more than one group to add them together, such
-as \code{c("5 to 9", "10 to 14")}. Other ages, such as 5 to 6, are not available.
+The age groups are \code{"0 to 4"}, \code{"5 to 9"} and so on up to \code{"80 to 84"}, then
+\code{"85 and older"}. Name more than one to add them together, such as
+\code{c("5 to 9", "10 to 14")}. Other ages, such as 5 to 6, are not available.
 }
 
 \section{Places that do not match}{
 
 Rows with no \code{fips} code, such as "Total", get \code{NA}. So does a place that is not in the
-census table, and a warning says which.
-
-Connecticut replaced its counties with planning regions in 2022. If your table and the
-census year use different ones, \code{add_population()} stops.
+census table, and a warning says which. Connecticut replaced its counties in 2022. If your
+table and the census year use different ones, \code{add_population()} stops.
 }
 
 \examples{

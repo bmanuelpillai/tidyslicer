@@ -12,8 +12,7 @@ file directly inside it is read. Files must have different names, even if they
 are in different folders.}
 
 \item{password}{One or more passwords, each tried on every locked file. By
-default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}. Files with no
-password also work.}
+default, every password you saved is used. See \code{\link[=slicer_password]{slicer_password()}}.}
 
 \item{include_user}{Add \code{export_user}, the full name of the person who made the
 export?}

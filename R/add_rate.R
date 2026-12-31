@@ -4,35 +4,24 @@
 #' all patients. Export the two tables from Slicer Dicer with the same slices and dates.
 #'
 #' @section Before you start:
-#' * The filters should differ only in the condition you are studying. The dates should be
-#'   the same. [slicer_info()] shows both.
+#' * The filters should differ only in the condition you are studying. [slicer_info()] shows
+#'   the filters and dates.
 #' * Everyone in the first table must also be in the second. If a count is larger than the
 #'   one it is divided by, `add_rate()` stops.
 #' * Both tables need counts, not percentages or averages.
 #'
-#' @section Masked counts:
-#' A count that said `10 or fewer` has no rate, because it can be anything from 0 to 10.
-#' `rate_min` and `rate_max` give the lowest and highest the rate could be. If your finding
-#' holds at both, the masked counts do not change it.
+#' @section Reading the results:
+#' * A masked count has no rate, because it can be anything from 0 to 10. If your finding
+#'   holds at both `rate_min` and `rate_max`, the masked counts do not change it. See
+#'   `vignette("masked", package = "tidyslicer")`.
+#' * The confidence interval uses Wilson's method. It covers chance alone, not problems such
+#'   as missing diagnoses. It is too narrow if one person can be counted more than once, as
+#'   with encounters.
+#' * "Total" and "None of the above" get a rate only if the two files list the same categories
+#'   for that period, and the row is not repeated in another file.
 #'
-#' If the count it is divided by is masked, there is no rate and no range. For more, see
-#' `vignette("masked", package = "tidyslicer")`.
-#'
-#' @section The confidence interval:
-#' `ci_low` and `ci_high` are a 95% confidence interval, worked out with Wilson's method. It
-#' shows how much a rate could vary by chance alone. It does not cover other problems, such
-#' as missing diagnoses. It is too narrow if one person can be counted more than once, as
-#' with encounters.
-#'
-#' @section Totals:
-#' "None of the above" means everyone who is not in a category listed in the same file. So
-#' "Total" and "None of the above" get a rate only if the two files list the same categories
-#' for that period, and the row is not repeated in another file.
-#'
-#' @param data A table from [read_slicer()] with the counts to divide, such as patients with
-#'   flu.
-#' @param denominator A table from [read_slicer()] with the counts to divide by, such as all
-#'   patients.
+#' @param data A table from [read_slicer()] with the counts to divide.
+#' @param denominator A table from [read_slicer()] with the counts to divide by.
 #' @param per The size of the group that the rate describes. `100` gives a percentage, and
 #'   `1000` gives a rate per 1,000.
 #'
@@ -42,7 +31,7 @@
 #'     masked or blank, if there is no matching row, or if `denominator` is 0.
 #'   * `ci_low`, `ci_high`: the 95% confidence interval.
 #'   * `rate_min`, `rate_max`: the lowest and highest the rate could be. They are the same as
-#'     `rate` unless the count is masked.
+#'     `rate` unless the count is masked. If `denominator` is masked, they are `NA`.
 #'
 #' To draw the rates, use `plot_slicer(rates, show = "rate")`. See [plot_slicer()].
 #' @export
@@ -58,14 +47,6 @@
 #'
 #' rates <- add_rate(cases, everyone, per = 1000)
 #' rates[c("county_of_residence", "value_raw", "rate", "rate_min", "rate_max")]
-#'
-#' if (requireNamespace("ggplot2", quietly = TRUE)) {
-#'   plot_slicer(rates, show = "rate")
-#' }
-#'
-#' # With your own exports:
-#' # cases <- read_slicer("flu.xlsx")
-#' # everyone <- read_slicer("all_patients.xlsx")
 add_rate <- function(data, denominator, per = 100) {
   check_rate_table(data, "first")
   check_rate_table(denominator, "second")

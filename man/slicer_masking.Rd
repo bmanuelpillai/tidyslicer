@@ -18,9 +18,9 @@ A table with the \code{by} columns and:
 \item{masked}{Cells that said \verb{10 or fewer}, meaning 0 to 10.}
 \item{blank}{Cells that were empty, or that held an Excel error such as \verb{#N/A}.}
 \item{pct_missing}{Masked and blank cells as a percentage of all cells.}
-\item{can_work_out}{Masked cells whose count can be worked out from the other cells. It
-is \code{NA} if some masked cells could not be checked, such as when the "Total" rows are
-missing or the values are percentages.}
+\item{can_work_out}{Masked cells whose count can be worked out. It is \code{NA} if some could
+not be checked, such as when the "Total" rows are missing or the values are
+percentages.}
 }
 }
 \description{
@@ -29,18 +29,14 @@ above" are left out.
 }
 \section{Masked counts that can be worked out}{
 
-A masked count is not hidden if a reader can work it out. For example, if a table shows
-the total and every county but one, subtracting gives the last county. \code{can_work_out}
-counts these cells, and a warning names them. Hide the total or one more category before
-you share the table.
+If a table shows the total and every county but one, subtracting gives the last county.
+\code{can_work_out} counts these cells, and a warning names them. Hide the total or one more
+category before you share the table.
 
-The check uses the "Total" rows, so use the table before you remove them. It assumes that
-each patient is in only one category, and that every category is in the table. That may not
-be true for slices such as race.
-
-The check does not find everything. Percentages, and other tables you share, can also
-reveal a count. When a few masked cells add up to a small number, that number may need
-hiding too.
+The check needs the "Total" rows. It assumes that each patient is in only one category,
+which may not be true for slices such as race, and that every category is in the table. It
+does not find everything: percentages, and other tables you share, can also reveal a count.
+When a few masked cells add up to a small number, that number may need hiding too.
 }
 
 \examples{

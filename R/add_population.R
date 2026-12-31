@@ -6,23 +6,20 @@
 #'
 #' @section The two sources:
 #' * `"pep"` is the Population Estimates Program. It starts in 2020 and does not need a key.
-#' * `"acs"` is the American Community Survey. It is a survey, so each number has a margin of
-#'   error. Each one combines five years, so `year = 2024` means 2020 to 2024.
-#'
-#' The survey needs a free key from <https://api.census.gov/data/key_signup.html>. Save it in
-#' your `.Renviron` file, on its own line, as `CENSUS_API_KEY=your_key`. Then restart R.
+#' * `"acs"` is the American Community Survey. Each number has a margin of error and combines
+#'   five years, so `year = 2024` means 2020 to 2024. It needs a free key from
+#'   <https://api.census.gov/data/key_signup.html>. Save it in your `.Renviron` file, on its
+#'   own line, as `CENSUS_API_KEY=your_key`. Then restart R.
 #'
 #' @section Ages:
-#' The census puts the ages in a county into groups: `"0 to 4"`, `"5 to 9"` and so on up to
-#' `"80 to 84"`, then `"85 and older"`. Name more than one group to add them together, such
-#' as `c("5 to 9", "10 to 14")`. Other ages, such as 5 to 6, are not available.
+#' The age groups are `"0 to 4"`, `"5 to 9"` and so on up to `"80 to 84"`, then
+#' `"85 and older"`. Name more than one to add them together, such as
+#' `c("5 to 9", "10 to 14")`. Other ages, such as 5 to 6, are not available.
 #'
 #' @section Places that do not match:
 #' Rows with no `fips` code, such as "Total", get `NA`. So does a place that is not in the
-#' census table, and a warning says which.
-#'
-#' Connecticut replaced its counties with planning regions in 2022. If your table and the
-#' census year use different ones, `add_population()` stops.
+#' census table, and a warning says which. Connecticut replaced its counties in 2022. If your
+#' table and the census year use different ones, `add_population()` stops.
 #'
 #' @param data A table from [add_fips()].
 #' @param year The census year, such as `2024`. Every row gets the population of this year.

@@ -1,7 +1,7 @@
 #' Get the saved Slicer Dicer password
 #'
-#' Gets the password that you saved as `SLICER_PASSWORD`, and any others that you saved
-#' with a number. Save them once and [read_slicer()] will find them each time.
+#' Gets every password that you saved. Save them once and [read_slicer()] will find them each
+#' time.
 #'
 #' @section Saving your password:
 #' 1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens
@@ -9,27 +9,13 @@
 #'    'usethis', type `install.packages("usethis")` first.
 #' 2. Add this line, with your own password after the equals sign:
 #'    `SLICER_PASSWORD=your_password`
-#' 3. Save the file and restart R. In RStudio, choose Session > Restart R.
+#' 3. If some exports have a different password, add a line for each one, with a number at the
+#'    end of the name: `SLICER_PASSWORD_2=your_password`, then `SLICER_PASSWORD_3`, and so on.
+#' 4. Save the file and restart R. In RStudio, choose Session > Restart R.
 #'
 #' If your project folder has its own `.Renviron` file, R reads only that one, so add
-#' the line there too. Do not share or upload a file that holds your password.
-#'
-#' @section Saving more than one password:
-#' If some of your exports have a different password, add a line for each one to the same
-#' file, with a number at the end of the name:
-#'
-#' `SLICER_PASSWORD=your_password`
-#'
-#' `SLICER_PASSWORD_2=your_password`
-#'
-#' `SLICER_PASSWORD_3=your_password`
-#'
-#' Then restart R. [read_slicer()] tries each password on each file, so one folder can
-#' hold files with different passwords.
-#'
-#' @section Keeping it private:
-#' Avoid typing the password into a script or printing it, where others could see
-#' it.
+#' the lines there too. Do not share or upload a file that holds your password, and avoid
+#' typing the password into a script or printing it.
 #'
 #' @return The password, as text. If you saved more than one, all of them, in the order of
 #'   their numbers. They are not shown in the console, so that others do not see them by
