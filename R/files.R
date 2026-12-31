@@ -69,12 +69,7 @@ check_folder_opens <- function(path) {
   if (length(list.files(path, all.files = TRUE))) return(invisible())
   abort(
     "tidyslicer_not_an_export", "R cannot see anything in this folder: ", path,
-    "\nYour computer may be stopping R from opening it.\nTo fix it on a Mac:\n",
-    "1. Open System Settings > Privacy & Security > Files and Folders.\n",
-    "2. Find RStudio, and turn on the folder that your exports are in, such as Downloads.\n",
-    "3. Quit RStudio, open it again, and run your code again.\n",
-    "On any computer, you can also move your exports to another folder, such as the one ",
-    "that holds your R script."
+    advice_permission
   )
 }
 
@@ -122,12 +117,19 @@ open_locked <- function(path, password) {
 # A locked workbook is an OLE2 file with a stream called EncryptedPackage, whose
 # name is stored with a zero byte after each letter.
 is_locked <- function(path) {
-  bytes <- readBin(path, "raw", file.size(path))
+  bytes <- read_bytes(path)
   ole2_start <- as.raw(c(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1))
   is_ole2 <- identical(utils::head(bytes, 8), ole2_start)
   stream_name <- iconv("EncryptedPackage", to = "UTF-16LE", toRaw = TRUE)[[1]]
   has_stream <- length(grepRaw(stream_name, bytes, fixed = TRUE)) > 0
   is_ole2 && has_stream
+}
+
+# R's own message, "cannot open the connection", does not name the file or say what to do.
+read_bytes <- function(path) {
+  tryCatch(suppressWarnings(readBin(path, "raw", file.size(path))), error = function(e) {
+    abort("tidyslicer_cannot_open", "R could not open this file.", advice_permission)
+  })
 }
 
 stop_if_any_failed <- function(files, results) {
