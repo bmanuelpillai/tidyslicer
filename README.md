@@ -89,6 +89,11 @@ the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/art
   different folders.
 - **Filters:** files are combined without comparing their filters. Check them with
   `slicer_info()`.
+- **Percentages:** Excel can store 93.25% as the number 0.9325, and `value` is then 0.9325.
+  Compare one percentage with the same cell in Excel. Files that hold percentages and files
+  that hold plain numbers are combined if their measure has the same name.
+- **Averages and medians:** `measure` does not say that a number is an average or a median.
+  Look at `session_title` in `slicer_info()`.
 - **Unlocked copies:** to open a locked file, the readxl package writes an unlocked
   copy to R's temporary folder and deletes it after reading. If R crashes while
   reading, that copy can be left behind.
