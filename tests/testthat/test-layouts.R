@@ -248,6 +248,24 @@ test_that("a total with a note beside it is still a total", {
   expect_identical(both$value[both$row_type == "category"], c(60, 20))
 })
 
+test_that("a total with other wording stops, and is not read as a category", {
+  message_of <- function(...) {
+    conditionMessage(expect_error(table_of(...), class = "tidyslicer_unknown_layout"))
+  }
+  for (label in c("TOTAL", "total", "Total:", "Total: Another note", "None of the Above")) {
+    down <- message_of(c(NA, "2019"), "County", c("A", "1"), c(label, "2"))
+    across <- message_of(c("County", "A", label), "Year", c("2019", "1", "2"))
+    expect_match(down, "looks like \"Total\"", fixed = TRUE)
+    expect_match(across, "looks like \"Total\"", fixed = TRUE)
+  }
+  expect_match(down, "Cell A15 ", fixed = TRUE)
+  expect_match(across, "Cell C12 ", fixed = TRUE)
+  for (label in c("Total Knee Replacement", "Totally Blind", "Subtotal Thyroidectomy")) {
+    x <- table_of(c(NA, "2019"), "Procedure", c("A", "1"), c(label, "2"))
+    expect_identical(x$row_type, c("category", "category"))
+  }
+})
+
 test_that("a total with a non-breaking space is still a total", {
   x <- table_of(
     c("County", "A", "Total\u00a0", "None\u00a0of the above"), "Year", c("2019", "1", "3", "2")

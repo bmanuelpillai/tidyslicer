@@ -86,6 +86,8 @@ parse_table <- function(cells, header, source_file) {
 
   unfilled_side <- text[-(1:2), label_cols, drop = FALSE]
   side <- read_side(unfilled_side, side_names, top_name, top_kind, top_row)
+  if (!all(is.na(side_names))) check_total_wording(unfilled_side, top_row + 2, 1)
+  if (top_kind == "slice") check_total_wording(t(headings), top_row, n_labels + 1)
 
   value_cells <- list_value_cells(n_rows = nrow(side), n_columns = length(headings))
   slices <- name_slices(read_slices(side, side_names, headings, top_name, value_cells))
@@ -118,6 +120,23 @@ parse_table <- function(cells, header, source_file) {
 remove_total_note <- function(text) {
   text[startsWith(text, "Total: Total includes") %in% TRUE] <- "Total"
   text
+}
+
+# Any other wording would be read as a category, so adding up the categories would count
+# people twice. Names such as "Total Knee Replacement" are allowed.
+check_total_wording <- function(labels, first_row, first_col) {
+  is_total <- grepl("^(total|none of the above) *(:.*)?$", labels, ignore.case = TRUE)
+  is_odd <- is_total & !labels %in% c("Total", "None of the above")
+  if (!any(is_odd)) return(invisible())
+  cell <- arrayInd(which(is_odd)[1], dim(labels))
+  abort(
+    "tidyslicer_unknown_layout", "Cell ",
+    excel_cell_name(first_row + cell[1] - 1, first_col + cell[2] - 1),
+    " looks like \"Total\" or \"None of the above\", but is worded differently. Reading it as ",
+    "an ordinary row or column could count people twice.\nTo fix it, open the file in Excel ",
+    "and look at this cell. If someone changed it, export the file again. If not, report the ",
+    "wording, without any numbers, at https://github.com/bmanuelpillai/tidyslicer/issues"
+  )
 }
 
 make_grid <- function(cells) {

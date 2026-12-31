@@ -5,6 +5,8 @@
   so adding up the categories gave a number that was too large.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories, so adding up the categories counted people twice.
+* `read_slicer()` stops at a total that is worded in a way it does not know, such as "TOTAL".
+  Before, it was read as a category, so adding up the categories counted people twice.
 * `?read_slicer` says that a total for all years may get the dates of the last year. It also
   says what to check in percentages, averages and medians.
 * The README links to the guide and says how to report a problem safely.
