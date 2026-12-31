@@ -213,6 +213,17 @@ test_that("a line chart keeps every period when small categories are left out", 
   expect_identical(years, c("2019", "2020"))
 })
 
+test_that("bar charts and heatmaps also keep every period", {
+  data <- rbind(make_counts(c("A", "B"), 2020, c(500, 600)), make_counts("C", 2019, 1))
+  heatmap <- plot_slicer(data, type = "heatmap", max_categories = 2)
+  expect_draws(heatmap)
+  expect_identical(ggplot2::ggplot_build(heatmap)$layout$panel_params[[1]]$x$get_labels(), c("2019", "2020"))
+  bars <- plot_slicer(data, type = "bar", max_categories = 2)
+  expect_draws(bars)
+  expect_identical(as.character(ggplot2::ggplot_build(bars)$layout$layout$group), c("2019", "2020"))
+  expect_null(heatmap$labels$subtitle)
+})
+
 test_that("a file name in place of a table gets a clear message", {
   expect_error(plot_slicer("my_exports"), "not the name of a file or folder")
   expect_error(split_county("my_exports"), "not the name of a file or folder")

@@ -317,6 +317,7 @@ choose_sides <- function(cells, slices, type, has_periods) {
   }
   cells$group <- keep_order(cells$group)
   attr(cells, "category_name") <- name
+  attr(cells, "groups_are_periods") <- groups_are_periods
   cells
 }
 
@@ -327,7 +328,10 @@ keep_largest <- function(cells, max_categories) {
   kept <- names(utils::head(sort(largest, decreasing = TRUE), max_categories))
   shown <- cells[cells$category %in% kept, ]
   shown$category <- droplevels(shown$category)
-  shown$group <- droplevels(shown$group)
+  # A period with none of the largest categories stays, so that the gap can be seen
+  groups_are_periods <- attr(cells, "groups_are_periods")
+  if (!groups_are_periods) shown$group <- droplevels(shown$group)
+  attr(shown, "groups_are_periods") <- groups_are_periods
   shown
 }
 
@@ -444,7 +448,7 @@ draw_bars <- function(cells, colors, words) {
     ggplot2::labs(x = NULL, y = NULL, subtitle = describe_only_period(cells)) +
     # Keeps grid lines from running through the labels
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
-  if (nlevels(cells$group) > 1) chart <- chart + ggplot2::facet_wrap(ggplot2::vars(group))
+  if (nlevels(cells$group) > 1) chart <- chart + ggplot2::facet_wrap(ggplot2::vars(group), drop = FALSE)
   chart
 }
 
@@ -542,7 +546,7 @@ describe_slice <- function(column) {
 
 describe_only_period <- function(cells) {
   periods <- unique(describe_period(cells$period_start, cells$period_end))
-  if (length(periods) == 1) periods
+  if (length(periods) == 1 && !isTRUE(attr(cells, "groups_are_periods"))) periods
 }
 
 describe_period <- function(start, end) {

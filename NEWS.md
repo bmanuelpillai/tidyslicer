@@ -15,6 +15,8 @@
   that are not in the export.
 * `add_population()` stops unless the census table lists each age group exactly once for each
   place, so nobody is counted twice. It also works with dates that became text in a CSV file.
+* Bar charts and heatmaps keep a period whose categories were all left out by
+  `max_categories`.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories.
 
