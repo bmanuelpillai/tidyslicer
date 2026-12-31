@@ -12,20 +12,22 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "testthat" / "fixtures"
 EXAMPLES = ROOT / "inst" / "extdata" / "yearly"
+TUTORIAL = ROOT / "inst" / "extdata" / "tutorial"
 PASSWORD = "test-only"
 PCT, COUNT = "Vaccinated (%)", "Number of Patients"
 COUNTY, STATE = "County of Residence", "State of Residence"
 ENDS = ["Total", "None of the above"]
 
 
-def save(name, table, measure, session_id=False, lock=True, dates="1/1/2018 - 12/31/2020", folder=OUT):
-    rows = [["Session Title", "Made-up session"]]
+def save(name, table, measure, session_id=False, lock=True, dates="1/1/2018 - 12/31/2020", folder=OUT,
+         title="Made-up session", filters=("Age: 5 to 6", "Seen: yes")):
+    rows = [["Session Title", title]]
     if session_id:
         rows.append(["Session ID", 12345])
     rows += [
         ["Data Model", "Patients"],
         ["Population Base", "All Patients"],
-        ["Population Criteria Filters: patients must meet all of these.", "Age: 5 to 6", "Seen: yes"],
+        ["Population Criteria Filters: patients must meet all of these.", *filters],
         ["Session Date Range", dates],
         ["Measure", measure + "  "],
         ["Export User", "Test Person"],
@@ -111,3 +113,48 @@ save("yearly_1", [[COUNTY, "MAPLE, GA", "BIRCH, GA", "WILLOW, GA"] + ENDS, ["Yea
 save("yearly_2", [[COUNTY, "CEDAR, AL", "ASPEN, AL"] + ENDS, ["Year"],
                   [years[0], 187, few, 1650, 1457], [years[1], 201, 16, 1702, 1485],
                   [years[2], 176, 0, 1588, 1412]], COUNT, folder=EXAMPLES)
+
+# The example files used in the tutorial. The Florida file covers other ages on purpose.
+BY_COUNTY = TUTORIAL / "by_county"
+BY_COUNTY.mkdir(parents=True, exist_ok=True)
+ASTHMA, CHILDREN = "Diagnosis: Asthma", "Age: 5 to 17"
+TUTORIAL_YEARS = [2021, 2022, 2023, 2024]
+CHILD_TOTALS, ALL_TOTALS = [5210, 5388, 5617, 5742], [8940, 9105, 9380, 9612]
+
+
+def county_table(counts, totals):
+    rows = [[COUNTY, *counts] + ENDS, ["Year"]]
+    for i, year in enumerate(TUTORIAL_YEARS):
+        in_year = [by_year[i] for by_year in counts.values()]
+        shown = [few if count <= 10 else count for count in in_year]
+        rows.append([f"Jan 1 \u2013 Dec 31{year}", *shown, totals[i], totals[i] - sum(in_year)])
+    return rows
+
+
+def save_tutorial(name, table, title, measure=COUNT, filters=(ASTHMA, CHILDREN),
+                  dates="1/1/2021 - 12/31/2024", folder=TUTORIAL):
+    save(name, table, measure, dates=dates, folder=folder, title=title, filters=filters)
+
+
+save_tutorial("asthma_georgia", county_table({
+    "MAPLE, GA": [612, 640, 655, 671], "BIRCH, GA": [195, 208, 202, 221], "WILLOW, GA": [13, 9, 12, 8],
+    "JUNIPER, GA": [55, 44, 48, 52], "POPLAR, GA": [4, 6, 5, 3]}, CHILD_TOTALS),
+    "Asthma by county, Georgia", folder=BY_COUNTY)
+save_tutorial("asthma_alabama", county_table({
+    "CEDAR, AL": [389, 395, 402, 410], "ASPEN, AL": [8, 11, 12, 10], "HICKORY, AL": [144, 121, 112, 116],
+    "SYCAMORE, AL": [19, 22, 20, 26]}, CHILD_TOTALS),
+    "Asthma by county, Alabama", folder=BY_COUNTY)
+save_tutorial("asthma_florida", county_table({
+    "MAGNOLIA, FL": [972, 963, 990, 1015], "CYPRESS, FL": [87, 83, 62, 85], "MAPLE, FL": [11, 11, 13, 9],
+    "PALMETTO, FL": [2, 3, 1, 4]}, ALL_TOTALS),
+    "Asthma by county, Florida", filters=(ASTHMA, "Age: 5 to 64"), folder=BY_COUNTY)
+save_tutorial("flu_shots_by_state", [
+    [None, *TUTORIAL_YEARS], [STATE], ["Georgia", "41.2%", "43.75%", "44%", "46.1%"],
+    ["Alabama", "38%", "37.6%", None, "40.25%"], ["Florida", "35.5%", "36%", "39.9%", "41%"]],
+    "Flu shots by state", measure="Flu Shot (%)", filters=(CHILDREN,))
+save_tutorial("hospital_stays_by_sex", [
+    [STATE, "Georgia", "Alabama", "Florida", "Total"], ["Patient Legal Sex"],
+    ["Female", 451, 268, 430, 1149], ["Male", 502, 287, 476, 1265], ["Unknown", few, 0, few, 13],
+    ["Total", 960, 555, 912, 2427]],
+    "Asthma hospital stays by sex and state", filters=(ASTHMA, CHILDREN, "Hospital stay: yes"),
+    dates="1/1/2024 - 12/31/2024")

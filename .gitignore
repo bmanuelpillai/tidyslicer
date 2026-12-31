@@ -2,6 +2,7 @@
 *.xls*
 !tests/testthat/fixtures/*.xlsx
 !inst/extdata/yearly/*.xlsx
+!inst/extdata/tutorial/**/*.xlsx
 # Excel's hidden file beside an open workbook, which holds the user's name
 ~$*
 *.rds
