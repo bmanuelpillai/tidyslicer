@@ -34,10 +34,13 @@
 compare_exports <- function(old, new, password = NULL) {
   check_compared_path(old, "old")
   check_compared_path(new, "new")
-  old_table <- read_categories(old, password)
-  new_table <- read_categories(new, password)
+  old_rows <- read_slicer(old, password)
+  new_rows <- read_slicer(new, password)
+  old_table <- keep_categories(old_rows)
+  new_table <- keep_categories(new_rows)
   stop_if_not_comparable(old_table, new_table)
-  stop_if_units_differ(c(split_files(old_table), split_files(new_table)))
+  # Totals can show the unit when every category is masked
+  stop_if_units_differ(c(split_files(old_rows, "old"), split_files(new_rows, "new")))
 
   old_info <- slicer_info(old, password)
   new_info <- slicer_info(new, password)
@@ -64,12 +67,13 @@ check_compared_path <- function(path, name) {
   )
 }
 
-read_categories <- function(path, password) {
-  table <- read_slicer(path, password)
-  table[table$row_type == "category", ]
-}
+keep_categories <- function(table) table[table$row_type == "category", ]
 
-split_files <- function(table) unname(split(table, table$source_file))
+# The old and new file often have the same name
+split_files <- function(table, age) {
+  table$source_file <- paste0(table$source_file, " (", age, ")")
+  unname(split(table, table$source_file))
+}
 
 stop_if_not_comparable <- function(old, new) {
   old_slices <- describe_slices(old)

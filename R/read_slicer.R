@@ -163,7 +163,7 @@ stop_if_units_differ <- function(tables) {
     if (!any(is_percent) || !any(is_number)) next
     abort(
       "tidyslicer_different_units", "These files have the same measure, but some hold ",
-      "percentages and others hold plain numbers, so they do not fit in one table.",
+      "percentages and others hold plain numbers, so their numbers cannot be used together.",
       "\nPercentages: ", shorten_list(files[is_percent]),
       "\nPlain numbers: ", shorten_list(files[is_number]),
       "\nTo fix it, check the measure in Slicer Dicer, and export the files again the same way."

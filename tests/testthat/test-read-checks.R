@@ -32,8 +32,11 @@ test_that("counts and percentages with the same measure do not go in one table",
     )
     expect_match(conditionMessage(e), "Percentages: percent.xlsx\nPlain numbers: no_password.xlsx", fixed = TRUE)
     expect_no_match(conditionMessage(e), "77")
-    expect_error(compare_exports(counts, percent), class = "tidyslicer_different_units")
-    expect_error(compare_exports(percent, counts), class = "tidyslicer_different_units")
+    e <- expect_error(compare_exports(percent, counts), class = "tidyslicer_different_units")
+    expect_match(
+      conditionMessage(e), "Percentages: percent.xlsx (old)\nPlain numbers: no_password.xlsx (new)",
+      fixed = TRUE
+    )
   })
 })
 
@@ -78,4 +81,18 @@ test_that("percentages stored as small numbers give a warning, and are not chang
   })
   expect_silent(read_slicer(fixture("no_password")))
   expect_silent(read_slicer(fixture("one_slice_wording")))
+})
+
+test_that("a total shows the unit when every category is masked", {
+  old <- fixture("one_slice_wording")
+  new <- file.path(tempfile("exports"), "one_slice_wording.xlsx")
+  dir.create(dirname(new))
+  file.copy(old, new)
+  read_original <- read_cells
+  local_mocked_bindings(read_cells = function(path, password = NULL) {
+    cells <- read_original(path, password)
+    if (path == old) return(cells)
+    replace_cell(replace_cell(cells, "90.5%", "10 or fewer"), "85.25%", "25", 25)
+  })
+  expect_error(compare_exports(old, new), class = "tidyslicer_different_units")
 })
