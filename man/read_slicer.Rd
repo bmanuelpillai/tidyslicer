@@ -43,8 +43,8 @@ months, weeks, days or shorter periods.
 \item A table with no dates gets the export's Session Date Range as its period.
 \item A label that is only a year, such as \code{2024}, is read as the whole year, even if the
 session covers only part of it. To check, see \code{\link[=slicer_info]{slicer_info()}}.
-\item If a table has a total for all years with no year beside it, check that row. tidyslicer
-may give it the dates of the last year.
+\item A total for all years or quarters, with no date beside it, is not supported. tidyslicer
+stops if it finds one.
 }
 }
 

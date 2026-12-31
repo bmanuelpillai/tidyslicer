@@ -1,5 +1,16 @@
 # tidyslicer (development version)
 
+## Fixes that prevent a wrong number
+
+* `read_slicer()` stops at a total that has no date beside it, when some of the other dates
+  have no total. Before, a total for all years or quarters got the dates of the last one.
+* `read_slicer()` no longer fills in a blank quarter when another slice is between the year
+  and the quarter.
+* "Total" and "None of the above" are recognized when they contain a non-breaking space.
+  Before, they were read as categories.
+
+## New features
+
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and

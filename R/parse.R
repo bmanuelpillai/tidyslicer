@@ -211,8 +211,10 @@ read_side <- function(side, side_names, top_name, top_kind, top_row) {
     return(side)
   }
   check_no_repeated_names(side_names, top_name)
+  unfilled_side <- side
   side <- fill_dates(side, side_names)
   check_no_blank_labels(side, top_row)
+  check_total_dates(unfilled_side, side, side_names, top_row)
   check_side_dates(side_names, top_kind)
   side
 }
@@ -269,7 +271,7 @@ fill_dates <- function(side, side_names) {
   if (!length(year_col) || year_col == ncol(side)) return(side)
   is_new_year <- !is.na(side[, year_col])
   side[, year_col] <- fill_down(side[, year_col])
-  if (length(quarter_col) && quarter_col > year_col && quarter_col < ncol(side)) {
+  if (length(quarter_col) && quarter_col == year_col + 1 && quarter_col < ncol(side)) {
     # A new year needs its own quarter, not the last one of the year before
     lacks_quarter <- is_new_year & is.na(side[, quarter_col])
     side[, quarter_col] <- fill_down(side[, quarter_col])
@@ -292,6 +294,23 @@ check_no_blank_labels <- function(side, top_row) {
     cell <- excel_cell_name(top_row + 1 + first[1], first[2])
     bad_file("Cell ", cell, " is blank, but should have a label.")
   }
+}
+
+# A total with a blank date belongs to the period above it only if every period has a total.
+# Otherwise it could be a total for several periods.
+check_total_dates <- function(unfilled_side, side, side_names, top_row) {
+  is_date <- is_date_name(side_names)
+  if (!any(is_date) || all(is_date)) return(invisible())
+  is_total <- rowSums(side[, !is_date, drop = FALSE] != "Total") == 0
+  has_blank_date <- rowSums(is.na(unfilled_side[, is_date, drop = FALSE])) > 0
+  period <- make_key(as.data.frame(side[, is_date, drop = FALSE]))
+  if (!any(is_total & has_blank_date) || all(period %in% period[is_total])) return(invisible())
+  abort(
+    "tidyslicer_unknown_layout", "Row ", top_row + 1 + which(is_total & has_blank_date)[1],
+    " has a total with no date beside it, and some of the other dates have no total. It could ",
+    "be a total for several dates, so tidyslicer cannot tell which dates it covers.\nTo fix ",
+    "it, export each year or quarter as its own file, and put the files in one folder."
+  )
 }
 
 check_side_dates <- function(side_names, top_kind) {
@@ -421,7 +440,7 @@ make_date <- function(year, month_name, day) {
 }
 
 parse_values <- function(raw, type, number, row, col) {
-  text <- trimws(raw)
+  text <- squish(raw)
   is_blank <- is.na(raw)
   is_number <- !is_blank & type == "number"
   is_percent <- !is_blank & type == "string" & grepl("^[0-9]+([.][0-9]+)?%$", text)
@@ -449,7 +468,8 @@ check_no_repeated_rows <- function(table, row, col) {
   )
 }
 
-squish <- function(x) trimws(gsub("[[:space:]]+", " ", x))
+# Not every computer counts a non-breaking space, "\u00a0", as a space
+squish <- function(x) trimws(gsub("[[:space:]]+", " ", gsub("\u00a0", " ", x, fixed = TRUE)))
 
 is_date_name <- function(x) tolower(x) %in% c("year", "quarter")
 
