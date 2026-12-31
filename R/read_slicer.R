@@ -4,6 +4,11 @@
 #' cell. If any file cannot be read in full, it stops and returns nothing.
 #'
 #' @section Layouts:
+#' In Slicer Dicer, Row Slices go down the side and Column Slices go across the top. The
+#' setup that always works is Date Range first in Row Slices, and one other slice in Column
+#' Slices. A second slice can go in Row Slices, after Date Range. Choose a Start Date and an
+#' End Date, not All Time.
+#'
 #' * An export needs one measure and one or two slices, on the top or the side.
 #' * Dates can be years across the top, years or quarters down the side, with or without a
 #'   slice beside them, or absent. Quarters across the top are not supported, and nor are
@@ -25,7 +30,8 @@
 #' @section Masked and blank cells:
 #' A count shown as `10 or fewer` can be anything from 0 to 10. It gets `masked = TRUE` and a
 #' missing `value`. Blank cells and Excel errors, such as `#N/A`, also have a missing `value`,
-#' but `masked` is `FALSE`.
+#' but `masked` is `FALSE`. A blank percentage may be one that Slicer Dicer showed as
+#' "% Unavailable", so do not read it as 0%.
 #'
 #' @section Unlocked copies:
 #' To open a password-protected file, the readxl package writes an unlocked copy
@@ -42,7 +48,8 @@
 #' @return A table with one row for each cell of the export:
 #' \describe{
 #'   \item{source_file}{File name, without its folder.}
-#'   \item{measure}{What was measured.}
+#'   \item{measure}{What was measured, with a word such as "Average" or "Median" in front if the
+#'     export's title has one.}
 #'   \item{group}{The name you gave the file. Only if you gave names.}
 #'   \item{one column per slice}{Such as `county_of_residence`.}
 #'   \item{period_start, period_end}{First and last date.}

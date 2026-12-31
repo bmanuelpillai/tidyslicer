@@ -853,8 +853,8 @@
       
       ## 3
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 4
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1034,8 +1034,8 @@
       
       ## 29
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 30
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1214,8 +1214,8 @@
       
       ## 61
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 62
       tbl_df, tbl, data.frame
@@ -1285,8 +1285,8 @@
       
       ## 73
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 74
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1309,8 +1309,8 @@
       
       ## 77
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 78
       tidyslicer_not_an_export, tidyslicer_error, error, condition
@@ -1458,8 +1458,8 @@
       
       ## 103
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 104
       tbl_df, tbl, data.frame
@@ -1511,13 +1511,13 @@
       
       ## 111
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 112
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 113
       tbl_df, tbl, data.frame
@@ -1548,8 +1548,8 @@
       
       ## 118
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 119
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1641,8 +1641,8 @@
       
       ## 134
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 135
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1666,8 +1666,8 @@
       
       ## 138
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 139
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -1881,8 +1881,8 @@
       
       ## 174
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 175
       tbl_df, tbl, data.frame
@@ -2020,8 +2020,8 @@
       
       ## 199
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
-      The Session Date Range at the top of the file is not a start and an end date.
-      To fix it, export the file again, and do not change it in Excel.
+      The Session Date Range at the top of the file has no dates. This can happen when the dates in Slicer Dicer are set to All Time.
+      To fix it, open the Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again.
       
       ## 200
       tidyslicer_unknown_layout, tidyslicer_error, error, condition
@@ -2086,15 +2086,15 @@
       Warning:
       20 masked cells could not be checked, so a reader may still be able to work out their counts.
       The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
-      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages, averages or medians, tidyslicer cannot check it.
       Warning:
       20 masked cells could not be checked, so a reader may still be able to work out their counts.
       The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
-      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages, averages or medians, tidyslicer cannot check it.
       Warning:
       20 masked cells could not be checked, so a reader may still be able to work out their counts.
       The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
-      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages, averages or medians, tidyslicer cannot check it.
     Output
       ## default
       tbl_df, tbl, data.frame

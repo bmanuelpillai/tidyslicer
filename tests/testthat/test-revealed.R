@@ -79,6 +79,9 @@ test_that("blank cells, percentages and averages are not worked out", {
   percent$value_raw <- c("50%", "10 or fewer", "55%")
   expect_unchecked(percent)
   expect_unchecked(counts_of(45.2, NA, total = 48.7))
+  average <- counts_of(45, NA, total = 48)
+  average$measure <- "Average Patient Age in Years"
+  expect_unchecked(average)
 })
 
 test_that("masked cells that could not be checked are not reported as safe", {

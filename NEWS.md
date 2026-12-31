@@ -15,6 +15,10 @@
 * `read_slicer()` says which years and quarters go past the Session Date Range, because
   they may hold only part of the year or quarter. It also says if a total includes rows
   that are not in the export.
+* Averages, medians and other summaries are no longer mistaken for counts. Slicer Dicer can store
+  them as whole numbers, so `add_rate()` and `slicer_masking()` treated them as numbers of
+  patients. Now `measure` keeps the word from the export's title, such as "Median Patient Age in
+  Years".
 * `add_population()` stops unless the census table lists each age group exactly once for each
   place, so nobody is counted twice. It also works with dates that became text in a CSV file.
 * Bar charts and heatmaps keep a period whose categories were all left out by
@@ -24,6 +28,12 @@
 
 ## New features
 
+* The guide shows how to set up Row Slices and Column Slices in Slicer Dicer, so that every
+  export can be read.
+* `read_slicer()` gives better advice when an export has two slices in Row Slices, or has its
+  dates set to All Time. Before, it said to export the file again, which gave the same file.
+* The help pages say what an export leaves out: whether patients had to meet all or any of the
+  choices in one filter, and why a percentage is blank.
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and

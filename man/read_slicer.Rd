@@ -18,7 +18,8 @@ default, every password you saved is used. See \code{\link[=slicer_password]{sli
 A table with one row for each cell of the export:
 \describe{
 \item{source_file}{File name, without its folder.}
-\item{measure}{What was measured.}
+\item{measure}{What was measured, with a word such as "Average" or "Median" in front if the
+export's title has one.}
 \item{group}{The name you gave the file. Only if you gave names.}
 \item{one column per slice}{Such as \code{county_of_residence}.}
 \item{period_start, period_end}{First and last date.}
@@ -35,6 +36,10 @@ cell. If any file cannot be read in full, it stops and returns nothing.
 }
 \section{Layouts}{
 
+In Slicer Dicer, Row Slices go down the side and Column Slices go across the top. The
+setup that always works is Date Range first in Row Slices, and one other slice in Column
+Slices. A second slice can go in Row Slices, after Date Range. Choose a Start Date and an
+End Date, not All Time.
 \itemize{
 \item An export needs one measure and one or two slices, on the top or the side.
 \item Dates can be years across the top, years or quarters down the side, with or without a
@@ -62,7 +67,8 @@ filters that differ between files with the same name, or with no names.
 
 A count shown as \verb{10 or fewer} can be anything from 0 to 10. It gets \code{masked = TRUE} and a
 missing \code{value}. Blank cells and Excel errors, such as \verb{#N/A}, also have a missing \code{value},
-but \code{masked} is \code{FALSE}.
+but \code{masked} is \code{FALSE}. A blank percentage may be one that Slicer Dicer showed as
+"\% Unavailable", so do not read it as 0\%.
 }
 
 \section{Unlocked copies}{

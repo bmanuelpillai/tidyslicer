@@ -12,13 +12,21 @@ parse_header <- function(cells) {
 
   range <- read_required(cells, "Session Date Range", end)
   dates <- find_dates(range)
+  if (!length(dates)) {
+    abort(
+      "tidyslicer_unknown_layout", "The Session Date Range at the top of the file has no dates. ",
+      "This can happen when the dates in Slicer Dicer are set to All Time.\nTo fix it, open the ",
+      "Dates panel in Slicer Dicer, choose a Start Date and an End Date, and export the file again."
+    )
+  }
   if (length(dates) != 2 || anyNA(dates) || dates[1] > dates[2]) {
     bad_file("The Session Date Range at the top of the file is not a start and an end date.")
   }
 
+  session_title <- read_one(cells, "Session Title", end)
   list(
     end = end,
-    session_title = read_one(cells, "Session Title", end),
+    session_title = session_title,
     session_id = read_one(cells, "Session ID", end),
     data_model = read_one(cells, "Data Model", end),
     population_base = read_one(cells, "Population Base", end),
@@ -26,10 +34,32 @@ parse_header <- function(cells) {
     date_start = dates[1],
     date_end = dates[2],
     date_basis = find_date_basis(range),
-    measure = read_required(cells, "Measure", end),
+    measure = name_measure(read_required(cells, "Measure", end), session_title),
     export_user = read_one(cells, "Export User", end),
     export_date = find_dates(read_one(cells, "Date of Export", end))[1]
   )
+}
+
+# Averages, medians and the like can be stored as whole numbers, which look like counts, and only
+# the title says what they are, such as "Median Patient Age" or "Patient Age Variance". The word
+# must be beside the measure, because the title also names the slices, and a slice can be a
+# percentile.
+name_measure <- function(measure, session_title) {
+  title <- squish(session_title)
+  start <- regexpr(tolower(squish(measure)), tolower(title), fixed = TRUE)
+  if (is.na(start) || start < 1) return(measure)
+  before <- substr(title, 1, start - 1)
+  if (is_calculation(before)) return(paste(trimws(before), measure))
+  after <- substring(title, start + nchar(squish(measure)))
+  word_after <- regexpr("^ (deviation|variance)\\b", after, ignore.case = TRUE, perl = TRUE)
+  paste0(measure, regmatches(after, word_after))
+}
+
+# "Number of Patients at Maximum Dose" is still a count
+is_calculation <- function(measure) {
+  words <- "average|median|maximum|max|minimum|min|deviation|variance|percentile"
+  before_count <- sub("\\bnumber of .*", "", tolower(measure), perl = TRUE)
+  grepl(paste0("\\b(", words, ")\\b"), before_count, perl = TRUE)
 }
 
 find_label_rows <- function(cells, label) {
@@ -215,7 +245,7 @@ read_side <- function(side, side_names, top_name, top_kind, top_row) {
   check_no_repeated_names(side_names, top_name)
   unfilled_side <- side
   side <- fill_dates(side, side_names)
-  check_no_blank_labels(side, top_row)
+  check_no_blank_labels(side, side_names, top_row)
   check_total_dates(unfilled_side, side, side_names, top_row)
   check_side_dates(side_names, top_kind)
   side
@@ -289,13 +319,22 @@ fill_down <- function(x) {
   x
 }
 
-check_no_blank_labels <- function(side, top_row) {
+check_no_blank_labels <- function(side, side_names, top_row) {
   blanks <- which(is.na(side), arr.ind = TRUE)
-  if (nrow(blanks)) {
-    first <- blanks[1, ]
-    cell <- excel_cell_name(top_row + 1 + first[1], first[2])
-    bad_file("Cell ", cell, " is blank, but should have a label.")
-  }
+  if (!nrow(blanks)) return(invisible())
+  row <- blanks[1, 1]
+  col <- blanks[1, 2]
+  cell <- excel_cell_name(top_row + 1 + row, col)
+  is_written_once <- row > 1 && col < ncol(side) && !is_date_name(side_names[col])
+  if (!is_written_once) bad_file("Cell ", cell, " is blank, but should have a label.")
+  abort(
+    "tidyslicer_unknown_layout", "Cell ", cell, " is blank, but should have a label. This ",
+    "happens when Row Slices has another slice after \"", side_names[col], "\", because Slicer ",
+    "Dicer then writes each of its labels only once.\nTo fix it, open Visual Options in Slicer ",
+    "Dicer and move \"", side_names[col], "\" from Row Slices to Column Slices. If you split the ",
+    "dates, put Date Range first in Row Slices. Then export the file again. To see which layouts ",
+    "work, type ?read_slicer in the R console."
+  )
 }
 
 # A total with a blank date belongs to the period above it only if every period has a total.

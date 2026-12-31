@@ -333,3 +333,47 @@ test_that("a non-breaking space is a space", {
   expect_identical(x$row_type, c("category", "none_of_above", "total"))
   expect_identical(x$masked, c(TRUE, FALSE, FALSE))
 })
+
+test_that("the setups that the guide recommends can be read", {
+  # Date Range in Row Slices, one slice in Column Slices
+  x <- table_of(c("County", "A", "B"), "Year", c("2019", "1", "2"), c("2020", "3", "4"))
+  expect_identical(x$value, c(1, 2, 3, 4))
+  # Date Range and a slice in Row Slices, another slice in Column Slices
+  x <- table_of(
+    c(NA, NA, "Sex", "F", "M"), c("Year", "Quarter", "County"),
+    c("2019", "Jan 1 - Mar 31", "A", "1", "2"), c(NA, NA, "B", "3", "4"),
+    c(NA, "Apr 1 - Jun 30", "A", "5", "6"), c(NA, NA, "B", "7", "8")
+  )
+  expect_identical(x$value, as.numeric(1:8))
+  expect_identical(x$county, rep(c("A", "A", "B", "B"), 2))
+  expect_identical(x$sex, rep(c("F", "M"), 4))
+  expect_identical(format(x$period_start, "%m"), rep(c("01", "04"), each = 4))
+})
+
+test_that("the setups that the guide warns about stop", {
+  stops <- function(...) expect_error(table_of(...), class = "tidyslicer_unknown_layout")
+  stops(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c(NA, "M", "2"))
+  stops(c(NA, "2019", NA), c("County", "Jan 1 - Mar 31", "Apr 1 - Jun 30"), c("A", "1", "2"))
+})
+
+test_that("a slice whose labels are written once gets advice that works", {
+  message_of <- function(...) {
+    conditionMessage(expect_error(table_of(...), class = "tidyslicer_unknown_layout"))
+  }
+  move_county <- "move \"County\" from Row Slices to Column Slices"
+  two_slices <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c(NA, "M", "2"))
+  expect_match(two_slices, "Cell A15 is blank", fixed = TRUE)
+  expect_match(two_slices, move_county, fixed = TRUE)
+  expect_lt(nchar(two_slices), max_characters)
+  dates_last <- message_of(c(NA, NA, "Patients"), c("County", "Year"), c("A", "2020", "1"), c(NA, "2021", "2"))
+  expect_match(dates_last, move_county, fixed = TRUE)
+
+  # The same tables after following the advice
+  expect_identical(table_of(c("County", "A"), "Sex", c("F", "1"), c("M", "2"))$value, c(1, 2))
+  expect_identical(table_of(c("County", "A"), "Year", c("2020", "1"), c("2021", "2"))$value, c(1, 2))
+
+  # Other blanks have another cause
+  last_label <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c("B", NA, "2"))
+  first_row <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c(NA, "F", "1"), c("B", "M", "2"))
+  for (text in c(last_label, first_row)) expect_no_match(text, "Column Slices", fixed = TRUE)
+})

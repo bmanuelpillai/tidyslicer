@@ -8,7 +8,7 @@
 #'   the filters and dates.
 #' * Everyone in the first table must also be in the second. If a count is larger than the
 #'   one it is divided by, `add_rate()` stops.
-#' * Both tables need counts, not percentages or averages.
+#' * Both tables need counts, not percentages, averages or medians.
 #'
 #' @section Reading the results:
 #' * A masked count has no rate, because it can be anything from 0 to 10. If your finding
@@ -99,7 +99,7 @@ check_rate_table <- function(data, which) {
   }
   if (!all(is_count(data))) {
     stop(
-      "The ", which, " table has values that are not counts, such as percentages or averages.\n",
+      "The ", which, " table has values that are not counts, such as percentages, averages or medians.\n",
       "To fix it, choose a measure in Slicer Dicer that counts, such as Number of Patients, ",
       "and export the table again.", call. = FALSE
     )
@@ -109,8 +109,8 @@ check_rate_table <- function(data, which) {
 # Masked and blank cells pass, because they hold no number
 is_count <- function(data) {
   is_known <- !is.na(data$value)
-  !is_known | (!grepl("%", data$value_raw, fixed = TRUE) & is.finite(data$value) & data$value >= 0 &
-                 data$value == round(data$value))
+  !is_known | (!is_calculation(data$measure) & !grepl("%", data$value_raw, fixed = TRUE) &
+                 is.finite(data$value) & data$value >= 0 & data$value == round(data$value))
 }
 
 check_per <- function(per) {
