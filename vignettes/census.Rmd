@@ -107,8 +107,9 @@ counts[which(counts$share > 100), c("county_of_residence", "value", "population"
 ```
 
 More patients than residents is a warning sign, not a mistake to hide. The census number is
-an estimate, some patients have moved, and an address in Epic can be out of date. Report
-these counties instead of changing them to 100%.
+an estimate, some patients have moved, and an address in Epic can be out of date. In Cosmos, a
+patient's county is also less reliable than their ZIP code, because billing does not need the
+county. Report these counties instead of changing them to 100%.
 
 ## 4. Map the share
 
@@ -159,4 +160,4 @@ steps are the same.
 ## What to say in a report
 
 Name the census source and year, any ages you split, how many counties were masked, and how
-many had no match or a share over 100%.
+many had no match or a share over 100%. Also say that a patient's county in Cosmos may be wrong.

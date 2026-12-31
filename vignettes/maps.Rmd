@@ -100,6 +100,10 @@ difference can look large. Check the numbers on the scale before you compare pla
 A map of patient counts mostly shows where people live. To compare places, percentages are
 usually better.
 
+In Cosmos, a patient's county is less reliable than their ZIP code, because billing does not
+need the county. Some patients may be shown in the wrong county, so say so when you report a
+county map.
+
 ## Color groups and other colors
 
 Colors normally change gradually. To put the values into groups instead, use `breaks` to

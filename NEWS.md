@@ -34,6 +34,7 @@
   dates set to All Time. Before, it said to export the file again, which gave the same file.
 * The help pages say what an export leaves out: whether patients had to meet all or any of the
   choices in one filter, why a percentage is blank, and up to which date the data is complete.
+* The guides to maps and census data say that county is less reliable than ZIP code in Cosmos.
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and
