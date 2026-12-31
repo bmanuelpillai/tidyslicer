@@ -67,6 +67,18 @@ test_that("files that are not exports stop", {
   expect_error(parse_header(no_header), class = "tidyslicer_not_an_export")
 })
 
+test_that("a folder that R may not open is not reported as empty", {
+  skip_on_os("windows")
+  blocked <- folder_of("batch_1")
+  Sys.chmod(blocked, "000")
+  on.exit(Sys.chmod(blocked, "755"))
+  skip_if(length(list.files(blocked)) > 0, "This user can open every folder")
+  e <- expect_error(read_slicer(blocked, "test-only"), class = "tidyslicer_not_an_export")
+  expect_match(conditionMessage(e), blocked, fixed = TRUE)
+  expect_match(conditionMessage(e), "Privacy & Security", fixed = TRUE)
+  expect_no_match(conditionMessage(e), "no .xlsx files", fixed = TRUE)
+})
+
 test_that("an unexpected cell is located but not shown", {
   e <- expect_error(read_test("bad_cell"), class = "tidyslicer_bad_cell")
   expect_match(conditionMessage(e), "bad_cell.xlsx", fixed = TRUE)

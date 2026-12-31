@@ -49,6 +49,7 @@ check_file_names_differ <- function(files) {
 
 list_exports <- function(path) {
   if (!dir.exists(path)) return(path)
+  check_folder_opens(path)
   workbooks <- list.files(path, pattern = "\\.xlsx$", full.names = TRUE, ignore.case = TRUE)
   # Excel makes a "~$" file beside each workbook that is open.
   exports <- workbooks[!startsWith(basename(workbooks), "~$") & !dir.exists(workbooks)]
@@ -60,6 +61,21 @@ list_exports <- function(path) {
     )
   }
   exports
+}
+
+# R lists nothing for a folder that it is not allowed to open, but lists "." and ".." for
+# an empty one. Macs do not let RStudio open the Downloads folder without permission.
+check_folder_opens <- function(path) {
+  if (length(list.files(path, all.files = TRUE))) return(invisible())
+  abort(
+    "tidyslicer_not_an_export", "R cannot see anything in this folder: ", path,
+    "\nYour computer may be stopping R from opening it.\nTo fix it on a Mac:\n",
+    "1. Open System Settings > Privacy & Security > Files and Folders.\n",
+    "2. Find RStudio, and turn on the folder that your exports are in, such as Downloads.\n",
+    "3. Quit RStudio, open it again, and run your code again.\n",
+    "On any computer, you can also move your exports to another folder, such as the one ",
+    "that holds your R script."
+  )
 }
 
 read_file <- function(file, password, fun) {

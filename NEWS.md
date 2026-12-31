@@ -5,6 +5,8 @@
   so adding up the categories gave a number that was too large.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories, so adding up the categories counted people twice.
+* A folder that R is not allowed to open is no longer reported as having no `.xlsx` files. The
+  message says how to give RStudio permission on a Mac.
 * `?read_slicer` says that a total for all years may get the dates of the last year. It also
   says what to check in percentages, averages and medians.
 * The README links to the guide and says how to report a problem safely.
