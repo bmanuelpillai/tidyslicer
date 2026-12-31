@@ -355,3 +355,25 @@ test_that("the setups that the guide warns about stop", {
   stops(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c(NA, "M", "2"))
   stops(c(NA, "2019", NA), c("County", "Jan 1 - Mar 31", "Apr 1 - Jun 30"), c("A", "1", "2"))
 })
+
+test_that("a slice whose labels are written once gets advice that works", {
+  message_of <- function(...) {
+    conditionMessage(expect_error(table_of(...), class = "tidyslicer_unknown_layout"))
+  }
+  move_county <- "move \"County\" from Row Slices to Column Slices"
+  two_slices <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c(NA, "M", "2"))
+  expect_match(two_slices, "Cell A15 is blank", fixed = TRUE)
+  expect_match(two_slices, move_county, fixed = TRUE)
+  expect_lt(nchar(two_slices), max_characters)
+  dates_last <- message_of(c(NA, NA, "Patients"), c("County", "Year"), c("A", "2020", "1"), c(NA, "2021", "2"))
+  expect_match(dates_last, move_county, fixed = TRUE)
+
+  # The same tables after following the advice
+  expect_identical(table_of(c("County", "A"), "Sex", c("F", "1"), c("M", "2"))$value, c(1, 2))
+  expect_identical(table_of(c("County", "A"), "Year", c("2020", "1"), c("2021", "2"))$value, c(1, 2))
+
+  # Other blanks have another cause
+  last_label <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c("B", NA, "2"))
+  first_row <- message_of(c(NA, NA, "Patients"), c("County", "Sex"), c(NA, "F", "1"), c("B", "M", "2"))
+  for (text in c(last_label, first_row)) expect_no_match(text, "Column Slices", fixed = TRUE)
+})

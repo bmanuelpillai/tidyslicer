@@ -29,6 +29,8 @@
 
 * The guide shows how to set up Row Slices and Column Slices in Slicer Dicer, so that every
   export can be read.
+* `read_slicer()` gives better advice when an export has two slices in Row Slices, or has its
+  dates set to All Time. Before, it said to export the file again, which gave the same file.
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and

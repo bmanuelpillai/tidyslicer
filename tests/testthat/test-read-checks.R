@@ -127,6 +127,17 @@ test_that("a filter that only one file has is found, and a long one is shortened
   expect_lt(nchar(conditionMessage(w)), 1000)
 })
 
+test_that("dates set to All Time get advice that works", {
+  all_time <- function(cells, name) {
+    is_range <- cells$row %in% find_label_rows(cells, "Session Date Range") & cells$col > 1
+    replace_cell(cells, trimws(cells$value[is_range]), "All Time")
+  }
+  with_changed_cells(all_time, {
+    e <- expect_error(read_slicer(fixture("no_password")), class = "tidyslicer_unknown_layout")
+    expect_match(conditionMessage(e), "set to All Time.*choose a Start Date and an End Date")
+  })
+})
+
 test_that("an average is named as one, so it is not used as a count", {
   as_average <- function(cells, name) {
     replace_cell(cells, "Made-up session", "Average Number of Patients by County of Residence")
