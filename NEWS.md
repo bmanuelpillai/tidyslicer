@@ -5,6 +5,8 @@
   so adding up the categories gave a number that was too large.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories, so adding up the categories counted people twice.
+* `read_slicer()` stops at a total that is worded in a way it does not know, such as "TOTAL".
+  Before, it was read as a category, so adding up the categories counted people twice.
 * A folder that R is not allowed to open is no longer reported as having no `.xlsx` files. The
   message says how to give RStudio permission on a Mac. A file that R cannot open gets the
   same advice.
