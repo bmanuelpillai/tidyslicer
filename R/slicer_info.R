@@ -2,6 +2,11 @@
 #'
 #' Reads the details above the table in each export, such as its filters and dates.
 #'
+#' @section Filters that hold several choices:
+#' One filter can hold several choices, such as `Diagnosis (All): Asthma, Hypertension`. The
+#' file does not say whether patients had to have all of them or any of them, so two exports
+#' that differ only in that look the same here. Write down which one you chose.
+#'
 #' @inheritParams read_slicer
 #' @param include_user Add `export_user`, the full name of the person who made the
 #'   export?

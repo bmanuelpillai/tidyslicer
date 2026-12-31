@@ -66,7 +66,8 @@ filters that differ between files with the same name, or with no names.
 
 A count shown as \verb{10 or fewer} can be anything from 0 to 10. It gets \code{masked = TRUE} and a
 missing \code{value}. Blank cells and Excel errors, such as \verb{#N/A}, also have a missing \code{value},
-but \code{masked} is \code{FALSE}.
+but \code{masked} is \code{FALSE}. A blank percentage may be one that Slicer Dicer showed as
+"\% Unavailable", so do not read it as 0\%.
 }
 
 \section{Unlocked copies}{

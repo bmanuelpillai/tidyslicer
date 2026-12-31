@@ -81,6 +81,10 @@ info$filters[[1]]
 `[[2]]`, and so on. `read_slicer()` warns you if the files you read together have different
 filters.
 
+One filter can hold several choices, such as `Diagnosis (All): Asthma, Hypertension`. The file
+does not say whether patients had to have all of them or any of them, so two exports that
+differ only in that look the same. Write down which one you chose in Slicer Dicer.
+
 ## Read the folder
 
 ```{r}
@@ -96,7 +100,8 @@ There is one row for each cell. Look at three kinds of cell:
 * A real zero has a `value` of 0 and is not masked.
 
 Percentages can also be blank. A blank cell has a missing `value`, but `masked` is
-`FALSE`, because exports do not say why a cell is blank.
+`FALSE`, because exports do not say why a cell is blank. Slicer Dicer may have shown it as
+"% Unavailable" on the screen. Do not read it as 0%.
 
 ## Leave out the totals
 

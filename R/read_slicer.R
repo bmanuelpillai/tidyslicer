@@ -30,7 +30,8 @@
 #' @section Masked and blank cells:
 #' A count shown as `10 or fewer` can be anything from 0 to 10. It gets `masked = TRUE` and a
 #' missing `value`. Blank cells and Excel errors, such as `#N/A`, also have a missing `value`,
-#' but `masked` is `FALSE`.
+#' but `masked` is `FALSE`. A blank percentage may be one that Slicer Dicer showed as
+#' "% Unavailable", so do not read it as 0%.
 #'
 #' @section Unlocked copies:
 #' To open a password-protected file, the readxl package writes an unlocked copy

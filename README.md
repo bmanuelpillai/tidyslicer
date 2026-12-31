@@ -97,7 +97,9 @@ To work out what share of a county is in Cosmos, see
 - **Masked counts:** `10 or fewer` becomes a missing `value` with `masked = TRUE`.
   The true count is anywhere from 0 to 10.
 - **Blank cells:** these are missing too, but `masked` is `FALSE`. Exports do not
-  say why a cell is blank. Excel error cells, such as `#N/A`, are read as blank too.
+  say why a cell is blank. A blank percentage may be one that Slicer Dicer showed as
+  "% Unavailable", so do not read it as 0%. Excel error cells, such as `#N/A`, are read as
+  blank too.
 - **Totals:** rows for "Total" and "None of the above" are kept. Use `row_type` to
   leave them out before you add anything up.
 - **Repeated rows:** if the same measure, slices and period appear twice, in one file

@@ -27,6 +27,13 @@ are \code{NA}.
 \description{
 Reads the details above the table in each export, such as its filters and dates.
 }
+\section{Filters that hold several choices}{
+
+One filter can hold several choices, such as \verb{Diagnosis (All): Asthma, Hypertension}. The
+file does not say whether patients had to have all of them or any of them, so two exports
+that differ only in that look the same here. Write down which one you chose.
+}
+
 \section{Unlocked copies}{
 
 To open a password-protected file, the readxl package writes an unlocked copy
