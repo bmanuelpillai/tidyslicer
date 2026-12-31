@@ -26,6 +26,8 @@
 #' @section Numbers to check yourself:
 #' tidyslicer does not warn you about these:
 #'
+#' * **Different filters.** Files can cover different groups of people, such as different
+#'   ages, and still go in one table. Compare `filters` in [slicer_info()] first.
 #' * **Percentages stored as fractions.** Excel can store 93.25% as the number 0.9325, and
 #'   `value` is then 0.9325. Compare one percentage with the same cell in Excel.
 #' * **Averages and medians.** Slicer Dicer leaves the word "Average" or "Median" out of the

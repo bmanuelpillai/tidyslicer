@@ -83,6 +83,8 @@ the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/art
   say why a cell is blank. Excel error cells, such as `#N/A`, are read as blank too.
 - **Totals:** rows for "Total" and "None of the above" are kept. Use `row_type` to
   leave them out before you add anything up.
+- **Adding up categories:** the answer can be too low, because masked and blank cells have no
+  number to add. For an overall number, use the export's own "Total" row.
 - **Repeated rows:** if the same measure, slices and period appear twice, in one file
   or in two, `read_slicer()` stops and says where.
 - **File names:** files read together must have different names, even if they are in
@@ -92,6 +94,8 @@ the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/art
 - **Percentages:** Excel can store 93.25% as the number 0.9325, and `value` is then 0.9325.
   Compare one percentage with the same cell in Excel. Files that hold percentages and files
   that hold plain numbers are combined if their measure has the same name.
+- **Decimals:** R may show fewer decimals than Excel, such as 40.2 for 40.25%. The full number
+  is still there. To see it, type `counts$value`.
 - **Averages and medians:** `measure` does not say that a number is an average or a median.
   Look at `session_title` in `slicer_info()`.
 - **Unlocked copies:** to open a locked file, the readxl package writes an unlocked
