@@ -32,6 +32,15 @@ advice_check_row <- paste0(
   "export the file again. To see which layouts work, type ?read_slicer in the R console."
 )
 
+advice_permission <- paste0(
+  "\nYour computer may be stopping R from opening it.\nTo fix it on a Mac:\n",
+  "1. Open System Settings > Privacy & Security > Files and Folders.\n",
+  "2. Find RStudio, and turn on the folder that your exports are in, such as Downloads.\n",
+  "3. Quit RStudio, open it again, and run your code again.\n",
+  "On any computer, you can also move your exports to another folder, such as the one ",
+  "that holds your R script."
+)
+
 stop_no_column <- function(column, data) {
   stop(
     "Your table has no column named ", shorten_list(column), ".\n",

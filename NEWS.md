@@ -7,8 +7,13 @@
   Before, they were read as categories, so adding up the categories counted people twice.
 * `read_slicer()` stops at a total that is worded in a way it does not know, such as "TOTAL".
   Before, it was read as a category, so adding up the categories counted people twice.
+* A folder that R is not allowed to open is no longer reported as having no `.xlsx` files. The
+  message says how to give RStudio permission on a Mac. A file that R cannot open gets the
+  same advice.
 * `?read_slicer` says that a total for all years may get the dates of the last year. It also
-  says what to check in percentages, averages and medians.
+  says what to check in filters, percentages, averages and medians.
+* The README says that adding up categories can give a number that is too low, and that R may
+  show fewer decimals than Excel.
 * The README links to the guide and says how to report a problem safely.
 * The examples in the help pages can all be run.
 
