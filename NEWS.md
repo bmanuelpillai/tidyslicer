@@ -8,6 +8,8 @@
   and the quarter.
 * `read_slicer()` and `compare_exports()` stop if some files hold percentages and others hold
   plain numbers for the same measure.
+* `read_slicer()` warns if files that are read together have different filters. Files that you
+  give different names are not compared.
 * `read_slicer()` warns if a percentage may have been stored as a number that is 100 times
   too small.
 * `read_slicer()` says which years and quarters go past the Session Date Range, because

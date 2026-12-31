@@ -96,3 +96,33 @@ test_that("a total shows the unit when every category is masked", {
   })
   expect_error(compare_exports(old, new), class = "tidyslicer_different_units")
 })
+
+test_that("read_slicer warns when files read together have different filters", {
+  women <- copy_as("women.xlsx")
+  men <- copy_as("men.xlsx")
+  own_filter_and_county <- function(cells, file) {
+    if (file == "men.xlsx") cells <- replace_cell(cells, "BIRCH, TN", "MAPLE, TN")
+    replace_cell(cells, "Seen: yes", if (file == "men.xlsx") "Sex: Male" else "Sex: Female")
+  }
+  with_changed_cells(own_filter_and_county, {
+    w <- expect_warning(x <- read_slicer(c(women, men)), "do not all have the same filters")
+    expect_match(conditionMessage(w), "only some files have: Sex: Female, Sex: Male.", fixed = TRUE)
+    expect_match(conditionMessage(w), "Files that have them: women.xlsx, men.xlsx.", fixed = TRUE)
+    expect_no_match(conditionMessage(w), "Age: 5 to 6")
+    expect_identical(nrow(x), 2L)
+    expect_silent(read_slicer(c(women = women, men = men)))
+    # Two files with one name are meant to belong together
+    expect_warning(read_slicer(c(all = women, all = men)), "do not all have the same filters")
+  })
+  expect_silent(read_slicer(folder_of("batch_1", "batch_2"), password = "test-only"))
+})
+
+test_that("a filter that only one file has is found, and a long one is shortened", {
+  export <- function(file, ...) list(table = data.frame(source_file = file), filters = c(...))
+  one <- list(export("a.xlsx", "Age"), export("b.xlsx"))
+  expect_warning(warn_different_filters(one, ""), "some files have: Age.\nFiles that have them: a.xlsx.", fixed = TRUE)
+  expect_silent(warn_different_filters(list(export("a.xlsx", "B", "A"), export("b.xlsx", "A", "B")), ""))
+  long <- lapply(1:9, function(i) export(strrep("f", 200), strrep(i, 500)))
+  w <- expect_warning(warn_different_filters(long, ""))
+  expect_lt(nchar(conditionMessage(w)), 1000)
+})

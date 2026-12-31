@@ -17,7 +17,8 @@
 #'
 #' @section Files with different filters:
 #' If two exports differ only in their filters, such as one for women and one for men, name
-#' them. The names go in a column called `group`. You can also name folders.
+#' them. The names go in a column called `group`. You can also name folders. A warning lists
+#' filters that differ between files with the same name, or with no names.
 #'
 #' `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`
 #'
@@ -70,6 +71,7 @@ read_slicer <- function(path, password = NULL) {
   describe_outside_periods(exports)
   describe_hidden_rows(exports)
   warn_small_percentages(tables)
+  warn_different_filters(exports, if (is.null(names(path))) "" else list_groups(path))
   do.call(rbind, tables)
 }
 
@@ -78,6 +80,7 @@ read_export <- function(cells, header, source_file) {
   is_outside <- table$period_start < header$date_start | table$period_end > header$date_end
   list(
     table = table,
+    filters = header$filters,
     outside_periods = unique(table[is_outside, c("period_start", "period_end")]),
     has_hidden_rows = any(is_total_note(squish(cells$value)))
   )
@@ -201,6 +204,26 @@ describe_hidden_rows <- function(exports) {
     "rows, so the categories may not add up to the total. Files: ",
     shorten_list(list_files(exports[has_hidden_rows]))
   )
+}
+
+# Files with different names are meant to differ, so only files that share a name are compared
+warn_different_filters <- function(exports, groups) {
+  not_shared <- unique(unlist(lapply(split(exports, rep_len(groups, length(exports))), find_unshared_filters)))
+  if (!length(not_shared)) return(invisible())
+  has_them <- vapply(exports, function(export) any(not_shared %in% export$filters), NA)
+  warning(
+    "These files do not all have the same filters, so their numbers may describe different ",
+    "groups of people.\nFilters that only some files have: ",
+    shorten_list(strtrim(not_shared, 100)), ".\nFiles that have them: ",
+    shorten_list(list_files(exports[has_them])),
+    ".\nTo see every filter, use slicer_info(). If the files are meant to differ, give each one ",
+    "a name, such as read_slicer(c(women = \"women.xlsx\", men = \"men.xlsx\")).", call. = FALSE
+  )
+}
+
+find_unshared_filters <- function(exports) {
+  filters <- lapply(exports, function(export) export$filters)
+  setdiff(unlist(filters), Reduce(intersect, filters))
 }
 
 list_files <- function(exports) {

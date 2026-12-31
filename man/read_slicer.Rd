@@ -52,7 +52,8 @@ stops if it finds one.
 \section{Files with different filters}{
 
 If two exports differ only in their filters, such as one for women and one for men, name
-them. The names go in a column called \code{group}. You can also name folders.
+them. The names go in a column called \code{group}. You can also name folders. A warning lists
+filters that differ between files with the same name, or with no names.
 
 \code{read_slicer(c(women = "women.xlsx", men = "men.xlsx"))}
 }

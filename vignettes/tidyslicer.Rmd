@@ -49,8 +49,8 @@ info$filters[[1]]
 ```
 
 `info$filters[[1]]` shows all the filters of the first file. For the second file, use
-`[[2]]`, and so on. Compare the filters before you combine files. `read_slicer()` does not check that
-they match.
+`[[2]]`, and so on. `read_slicer()` warns you if the files you read together have different
+filters.
 
 ## Read the folder
 
