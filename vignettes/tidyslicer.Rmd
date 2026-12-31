@@ -1,28 +1,285 @@
 ---
-title: "From a folder of exports to a masking summary"
+title: "Get started with tidyslicer"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{From a folder of exports to a masking summary}
+  %\VignetteIndexEntry{Get started with tidyslicer}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
-  collapse = TRUE, comment = "#>", R.options = list(pillar.width = 90)
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5,
+  R.options = list(width = 90, pillar.width = 90, knitr.kable.NA = "")
 )
+can_draw <- requireNamespace("ggplot2", quietly = TRUE)
+show_sheet <- function(path) {
+  sheet <- readxl::read_xlsx(
+    path, password = "test-only", range = readxl::cell_limits(c(1, 1), c(NA, NA)),
+    col_names = FALSE, .name_repair = "minimal"
+  )
+  names(sheet) <- LETTERS[seq_along(sheet)]
+  knitr::kable(as.data.frame(sheet), row.names = TRUE)
+}
 ```
 
-This guide reads a folder of Slicer Dicer exports from
-[Epic Cosmos](https://cosmos.epic.com/) and counts how many of the cells are
-missing. The example exports come with the package. Their counties and counts are
-made up.
+This tutorial takes you from a folder of Slicer Dicer exports to a chart. You need to know your
+data, but not much R. You can copy each piece of code into RStudio and run it as you read. The
+example files come with the package, and everything in them is made up.
+
+## What tidyslicer does
+
+This is a Slicer Dicer export, as you would see it in Excel:
+
+```{r, echo = FALSE}
+library(tidyslicer)
+examples <- system.file("extdata", "tutorial", package = "tidyslicer")
+show_sheet(file.path(examples, "by_county", "asthma_georgia.xlsx"))
+```
+
+It is easy to read but hard to analyze. The table starts partway down the sheet, the years are
+text, and some counts are words. If you have ten of these files, you would have to copy and
+clean each one by hand.
+
+tidyslicer turns them into one table, with one row for each cell:
+
+```{r, echo = FALSE}
+georgia <- read_slicer(file.path(examples, "by_county", "asthma_georgia.xlsx"), "test-only")
+knitr::kable(utils::head(as.data.frame(georgia[c(
+  "county_of_residence", "period_start", "period_end", "value", "value_raw", "masked", "row_type"
+)]), 7))
+```
+
+## Before you start
+
+You need three things:
+
+* **The package.** The [README](https://bmanuelpillai.github.io/tidyslicer/) says how to install
+  it.
+* **Your exports**, together in one folder. See [Set up the table in Slicer
+  Dicer](#set-up-the-table-in-slicer-dicer) for the setup to use.
+* **The password** you chose when you exported them.
+
+Save the password once, so that you never have to type it into your code:
+
+1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens a
+   settings file. If R says there is no package called 'usethis', type
+   `install.packages("usethis")` first.
+2. Add this line, with your own password after the equals sign:
+   `SLICER_PASSWORD=your_password`
+3. Save the file and restart R. In RStudio, choose Session > Restart R.
+
+If some exports have a different password, add another line, `SLICER_PASSWORD_2=your_password`,
+and so on.
+
+You can skip this for the tutorial. The example files use the throwaway password `test-only`, so
+it is typed out here. With your own files, leave out the `password` part.
+
+## Step 1: Check what each file contains
+
+Start by telling R where the files are. For your own exports, put the name of your folder
+inside the quotes, such as `folder <- "my_exports"`.
 
 ```{r}
 library(tidyslicer)
-folder <- system.file("extdata", "yearly", package = "tidyslicer")
+examples <- system.file("extdata", "tutorial", package = "tidyslicer")
+folder <- file.path(examples, "by_county")
 list.files(folder)
 ```
+
+There is one file for each state. Before you combine files, check that they describe the same
+people and the same dates. `slicer_info()` reads the details at the top of each export:
+
+```{r}
+info <- slicer_info(folder, password = "test-only")
+info[c("source_file", "measure", "date_start", "date_end")]
+```
+
+The measure and the dates match. Now look at the filters, which are listed in the same order as
+the files:
+
+```{r}
+info$filters
+```
+
+**The second file is different.** Florida covers ages 5 to 64, and the other two cover ages 5 to
+17. If you compared the three states, Florida would look worse only because its file includes
+adults.
+
+One thing the file cannot tell you: a filter can hold several choices, such as
+`Diagnosis (All): Asthma, Hypertension`. The export does not say whether patients had to have all
+of them or any of them. Write down which one you chose in Slicer Dicer.
+
+## Step 2: Read the files
+
+If you read the whole folder, tidyslicer warns you about the filters too:
+
+```{r}
+everything <- read_slicer(folder, password = "test-only")
+```
+
+With your own data, you would export Florida again with the right ages. Here, read only the two
+files that match:
+
+```{r}
+files <- file.path(folder, c("asthma_georgia.xlsx", "asthma_alabama.xlsx"))
+counts <- read_slicer(files, password = "test-only")
+counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", "row_type")]
+```
+
+To scroll through the whole table, type `View(counts)`. These are the columns:
+
+| Column | What it holds |
+| --- | --- |
+| `source_file` | The file that the row came from |
+| `measure` | What was counted, such as "Number of Patients" |
+| `county_of_residence` | Your slice. The name depends on the slice you chose. |
+| `period_start`, `period_end` | The first and last date that the number covers |
+| `value` | The number, ready to use |
+| `value_raw` | What the cell said in Excel |
+| `masked` | `TRUE` if the cell said `10 or fewer` |
+| `row_type` | `category` for an ordinary row, or `total` or `none_of_above` |
+
+## Step 3: Compare a few numbers with Excel
+
+Always do this once for each new kind of export. Open the file in Excel, pick a few cells, and
+find the same ones in R. This file holds percentages:
+
+```{r}
+flu <- read_slicer(file.path(examples, "flu_shots_by_state.xlsx"), password = "test-only")
+alabama <- flu[flu$state_of_residence == "Alabama", ]
+alabama[c("state_of_residence", "period_start", "value", "value_raw", "masked")]
+```
+
+Two things here may surprise you.
+
+**R shows fewer decimals.** In the last row, Excel has 40.25% but `value` seems to be 40.2. R
+shortens numbers when it prints a table, and keeps the full number:
+
+```{r}
+alabama$value
+```
+
+**One value is missing.** `NA` is how R shows a missing value. A value can be missing for two
+reasons, and tidyslicer keeps them apart:
+
+| In Excel | `value` | `value_raw` | `masked` | What it means |
+| --- | --- | --- | --- | --- |
+| `10 or fewer` | `NA` | `10 or fewer` | `TRUE` | A count from 0 to 10, hidden to protect patients |
+| Blank | `NA` | `NA` | `FALSE` | The export does not say why. Do not read it as 0. |
+| `0` | `0` | `0` | `FALSE` | A real zero |
+
+A blank percentage may be one that Slicer Dicer showed as "% Unavailable" on the screen.
+
+## Step 4: Add up numbers safely
+
+This is where it is easiest to get a wrong answer without noticing. The next file counts
+children with asthma who stayed in the hospital, by sex and state:
+
+```{r, echo = FALSE}
+show_sheet(file.path(examples, "hospital_stays_by_sex.xlsx"))
+```
+
+How many children is that in all? You might add up the whole column:
+
+```{r}
+stays <- read_slicer(file.path(examples, "hospital_stays_by_sex.xlsx"), password = "test-only")
+sum(stays$value, na.rm = TRUE)
+```
+
+**That is far too high.** It adds the totals to the counts that they already include. `row_type`
+marks the totals, so you can leave them out:
+
+```{r}
+categories <- stays[stays$row_type == "category", ]
+sum(categories$value, na.rm = TRUE)
+```
+
+**That is a little too low.** Two cells say `10 or fewer`, and `na.rm = TRUE` leaves them out
+without telling you. The right answer is in the export's own total:
+
+```{r}
+stays$value[stays$patient_legal_sex == "Total" & stays$state_of_residence == "Total"]
+```
+
+```{r, include = FALSE}
+stopifnot(
+  sum(stays$value, na.rm = TRUE) == 9695,
+  sum(categories$value, na.rm = TRUE) == 2414,
+  sum(categories$masked) == 2,
+  max(stays$value, na.rm = TRUE) == 2427
+)
+```
+
+So there are two rules:
+
+* Leave out the totals before you add anything up.
+* If any cells are masked, say that your sum is a minimum, or use the export's own total.
+
+Check what a total covers before you use it. In the county files, "Total" also includes patients
+who live outside the counties in the table. "None of the above" counts those patients.
+
+## Step 5: Make a chart
+
+Now you can ask a question of the data: did asthma counts change in these counties from 2021 to
+2024? `plot_slicer()` leaves out the totals for you. It needs the ggplot2 package, which you can
+install with `install.packages("ggplot2")`.
+
+```{r, eval = can_draw, fig.alt = "Line charts of asthma counts from 2021 to 2024, one for each county"}
+plot_slicer(counts)
+```
+
+Counts rose slowly in MAPLE and CEDAR, and fell a little in HICKORY. The small counties are too
+small to judge. Masked cells are marked with a circle, and lines do not cross them, so a gap is
+not a zero. The note under the chart says how many cells are masked or blank.
+
+A larger count does not always mean a bigger problem, because more people may live in that
+county. To compare places, use a rate. `add_rate()` divides the counts in one export by the counts in another, such
+as children with asthma by all children. See `?add_rate`.
+
+To work with counties and states apart, split the names into two columns:
+
+```{r}
+counties <- split_county(counts[counts$row_type == "category", ])
+unique(counties[c("county", "state")])
+```
+
+## Before you share a result
+
+`slicer_masking()` counts the missing cells. It also warns you if a reader could work out a
+hidden count by subtracting the other numbers from the total:
+
+```{r}
+slicer_masking(counts)
+```
+
+Follow the advice in the warning before you share a table like this one. [What to do about 10 or
+fewer](masked.html) shows how.
+
+The table in R has no password. Anything you save from it, for example with `saveRDS()`, can be
+opened by anyone who has the file. Store it as carefully as your data agreement requires.
+
+## If it stops with an error
+
+tidyslicer stops when it is not sure, because a wrong number is worse than an error. The message
+names the file, says what went wrong, and then says how to fix it. For example, these files do
+not belong in one table:
+
+```{r, error = TRUE}
+read_slicer(examples, password = "test-only")
+```
+
+| If the message says | Do this |
+| --- | --- |
+| R could not find | Check the spelling of the folder or file. |
+| The password did not open this file | Use the password you chose for that export. |
+| Different slices | Read one file at a time, or put each kind of table in its own folder. |
+| Quarters across the top | Put the dates down the side in Slicer Dicer, and export again. |
+| A cell is not a number | Look at that cell in Excel. If someone changed it, export again. |
+
+**Asking an AI chat for help.** The messages are written so that you can paste them into a chat.
+They leave out counts and passwords, but they can include file names, slices and filters, so read
+the message first. Never paste your password, the table, or a screenshot of an export.
 
 ## Set up the table in Slicer Dicer
 
@@ -57,91 +314,13 @@ Four more things to check:
 * **Total?:** under Visual Options, tick this box beside each slice. If rows were hidden when
   the file was exported, only the total says so. `slicer_masking()` needs the totals too.
 
-## Save your password once
+## Next steps
 
-For your own exports:
-
-1. In the R console, type `usethis::edit_r_environ()` and press Enter. This opens a
-   settings file. If R says there is no package called 'usethis', type
-   `install.packages("usethis")` first.
-2. Add this line, with your own password after the equals sign:
-   `SLICER_PASSWORD=your_password`
-3. Save the file and restart R. In RStudio, choose Session > Restart R.
-
-After that, `read_slicer("my_exports")` finds the password by itself. If some exports have
-a different password, add another line, `SLICER_PASSWORD_2=your_password`, and so on.
-
-The example files use the throwaway password `test-only`, so it is typed out here.
-
-## Check what each file contains
-
-```{r}
-info <- slicer_info(folder, password = "test-only")
-info[c("source_file", "measure", "date_start", "date_end")]
-info$filters[[1]]
-```
-
-`info$filters[[1]]` shows all the filters of the first file. For the second file, use
-`[[2]]`, and so on. `read_slicer()` warns you if the files you read together have different
-filters.
-
-One filter can hold several choices, such as `Diagnosis (All): Asthma, Hypertension`. The file
-does not say whether patients had to have all of them or any of them, so two exports that
-differ only in that look the same. Write down which one you chose in Slicer Dicer.
-
-## Read the folder
-
-```{r}
-counts <- read_slicer(folder, password = "test-only")
-counts[c("county_of_residence", "period_start", "value", "value_raw", "masked")]
-```
-
-There is one row for each cell. Look at three kinds of cell:
-
-* An ordinary count has a `value`.
-* A masked count said `10 or fewer`. Its `value` is missing and `masked` is
-  `TRUE`. The true count is anywhere from 0 to 10.
-* A real zero has a `value` of 0 and is not masked.
-
-Percentages can also be blank. A blank cell has a missing `value`, but `masked` is
-`FALSE`, because exports do not say why a cell is blank. Slicer Dicer may have shown it as
-"% Unavailable" on the screen. Do not read it as 0%.
-
-## Leave out the totals
-
-Every file has its own "Total" and "None of the above". `row_type` marks them, so
-they are easy to leave out before you add anything up:
-
-```{r}
-counties <- counts[counts$row_type == "category", ]
-counties <- split_county(counties)
-unique(counties[c("county", "state")])
-```
-
-## Count the missing cells
-
-`slicer_masking()` leaves out the totals for you.
-
-```{r}
-slicer_masking(counts)
-```
-
-The warning is about cells that a reader could work out by subtracting. In 2019, the other
-cells in the file add up to 8 less than the total, so WILLOW must be 8. `can_work_out`
-counts these cells. Before you share a table like this one, also hide the total or one more
-county for that year. This check needs the "Total" rows, so use `counts` and not `counties`.
-
-You can also count by county:
-
-```{r, warning = FALSE}
-slicer_masking(counts, by = "county_of_residence")
-```
-
-A county that is masked in most years may not have enough data to study by
-itself.
-
-## Take care with saved results
-
-The tidy table has no password. Anything you save from it, for example with
-`saveRDS()`, can be opened by anyone who has the file. Store it as carefully as
-your data agreement requires.
+* [What to do about 10 or fewer](masked.html): use masked counts in an analysis, and describe
+  them in your methods.
+* [What the maps look like](maps.html): show counties or states on a map.
+* [Compare counts with the census population](census.html): work out what share of a county is in
+  Cosmos.
+* `?read_slicer` lists the layouts that work, and the numbers to check yourself.
+* To report a problem, [open an issue](https://github.com/bmanuelpillai/tidyslicer/issues). Anyone
+  can read issues, so never include an export, counts, percentages or your password.

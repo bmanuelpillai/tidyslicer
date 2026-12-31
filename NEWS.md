@@ -28,6 +28,8 @@
 
 ## New features
 
+* The guide is now a tutorial, "Get started with tidyslicer". It goes from a folder of exports
+  to a chart, and shows how to avoid common mistakes, such as adding up totals.
 * The guide shows how to set up Row Slices and Column Slices in Slicer Dicer, so that every
   export can be read.
 * `read_slicer()` gives better advice when an export has two slices in Row Slices, or has its

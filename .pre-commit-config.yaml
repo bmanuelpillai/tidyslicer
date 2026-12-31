@@ -29,7 +29,9 @@ repos:
         language: fail
         files: (?i)(\.(xls[a-z]?|csv|rds|rda|rdata)|(^|/)\.Renviron[^/]*)$
         exclude: |
-          (?x)^(inst/extdata/yearly/yearly_[12]|tests/testthat/fixtures/(
+          (?x)^(inst/extdata/yearly/yearly_[12]|
+          inst/extdata/tutorial/(by_county/asthma_(alabama|florida|georgia)|flu_shots_by_state|hospital_stays_by_sex)|
+          tests/testthat/fixtures/(
             (one_slice|slice_by_year|two_slices|year_turned|quarter_turned|single_turned)(_id)?|
             one_slice_wording|two_slices_swapped|extra_year|masked|blank_percent|quarter_and_slice|unknown_layout|bad_cell|
             batch_1|batch_2|total_note|total_note_top|no_password|not_a_workbook
