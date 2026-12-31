@@ -247,3 +247,15 @@ test_that("a total with a note beside it is still a total", {
   expect_identical(unique(both$patient_legal_sex), c("Female", "Total"))
   expect_identical(both$value[both$row_type == "category"], c(60, 20))
 })
+
+test_that("a total with a non-breaking space is still a total", {
+  x <- table_of(
+    c("County", "A", "Total\u00a0", "None\u00a0of the above"), "Year", c("2019", "1", "3", "2")
+  )
+  expect_identical(x$row_type, c("category", "total", "none_of_above"))
+  expect_identical(x$county, c("A", "Total", "None of the above"))
+})
+
+test_that("a label that is only a non-breaking space counts as blank", {
+  expect_identical(squish("\u00a0"), "")
+})

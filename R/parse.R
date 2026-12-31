@@ -440,7 +440,8 @@ check_no_repeated_rows <- function(table, row, col) {
   )
 }
 
-squish <- function(x) trimws(gsub("[[:space:]]+", " ", x))
+# Not every computer counts a non-breaking space, "\u00a0", as a space
+squish <- function(x) trimws(gsub("[[:space:]]+", " ", gsub("\u00a0", " ", x, fixed = TRUE)))
 
 is_date_name <- function(x) tolower(x) %in% c("year", "quarter")
 

@@ -3,6 +3,8 @@
 * `read_slicer()` recognizes a total that has a note beside it, "Total: Total includes all
   data, including data from rows not currently displayed." Before, it was read as a category,
   so adding up the categories gave a number that was too large.
+* "Total" and "None of the above" are recognized when they contain a non-breaking space.
+  Before, they were read as categories, so adding up the categories counted people twice.
 * `?read_slicer` says that a total for all years may get the dates of the last year.
 * The README links to the guide and says how to report a problem safely.
 * The examples in the help pages can all be run.

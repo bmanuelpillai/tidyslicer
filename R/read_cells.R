@@ -27,7 +27,7 @@ read_cells <- function(path, password = NULL) {
     value = vapply(contents, cell_text, ""),
     number = vapply(contents, cell_number, 0)
   )
-  is_filled <- !is.na(cells$value) & nzchar(trimws(cells$value))
+  is_filled <- !is.na(cells$value) & nzchar(squish(cells$value))
   cells[is_filled, ]
 }
 
