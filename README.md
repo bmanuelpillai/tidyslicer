@@ -22,8 +22,16 @@ affiliated with it.
 
 tidyslicer needs R 4.2 or later.
 
-In the R console, type these two lines, pressing Enter after each one. The first
-installs pak, a package that installs other packages.
+Once tidyslicer is on CRAN, R's official collection of packages, type this in the R console and
+press Enter:
+
+```r
+install.packages("tidyslicer")
+```
+
+If R says that the package is not available, install it from GitHub instead. Type these two
+lines, pressing Enter after each one. The first installs pak, a package that installs other
+packages.
 
 ```r
 install.packages("pak")
