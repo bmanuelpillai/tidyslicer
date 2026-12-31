@@ -126,3 +126,28 @@ test_that("a filter that only one file has is found, and a long one is shortened
   w <- expect_warning(warn_different_filters(long, ""))
   expect_lt(nchar(conditionMessage(w)), 1000)
 })
+
+test_that("an average is named as one, so it is not used as a count", {
+  as_average <- function(cells, name) {
+    replace_cell(cells, "Made-up session", "Average Number of Patients by County of Residence")
+  }
+  counts <- read_slicer(fixture("no_password"))
+  with_changed_cells(as_average, {
+    averages <- read_slicer(fixture("no_password"))
+    expect_identical(slicer_info(fixture("no_password"))$measure, "Average Number of Patients")
+  })
+  expect_identical(unique(averages$measure), "Average Number of Patients")
+  same <- setdiff(names(counts), "measure")
+  expect_identical(averages[same], counts[same])
+  expect_true(all(is_count(counts)))
+  expect_false(any(is_count(averages[!is.na(averages$value), ])))
+  expect_error(add_rate(averages, counts), "not counts, such as percentages or averages")
+})
+
+test_that("only a title that repeats the whole measure makes it an average", {
+  expect_identical(name_measure("Patient Age", "Average  patient age by County"), "Average Patient Age")
+  for (title in c(NA, "Patient Age by County", "Average risk patients", "My average Patient Age")) {
+    expect_identical(name_measure("Patient Age", title), "Patient Age")
+  }
+  expect_identical(name_measure("Average Patient Age", "Average Patient Age by County"), "Average Patient Age")
+})

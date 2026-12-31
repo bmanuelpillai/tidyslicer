@@ -109,8 +109,9 @@ check_rate_table <- function(data, which) {
 # Masked and blank cells pass, because they hold no number
 is_count <- function(data) {
   is_known <- !is.na(data$value)
-  !is_known | (!grepl("%", data$value_raw, fixed = TRUE) & is.finite(data$value) & data$value >= 0 &
-                 data$value == round(data$value))
+  is_average <- grepl("^average ", data$measure, ignore.case = TRUE)
+  !is_known | (!is_average & !grepl("%", data$value_raw, fixed = TRUE) & is.finite(data$value) &
+                 data$value >= 0 & data$value == round(data$value))
 }
 
 check_per <- function(per) {

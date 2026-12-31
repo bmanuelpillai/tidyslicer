@@ -16,9 +16,10 @@ parse_header <- function(cells) {
     bad_file("The Session Date Range at the top of the file is not a start and an end date.")
   }
 
+  session_title <- read_one(cells, "Session Title", end)
   list(
     end = end,
-    session_title = read_one(cells, "Session Title", end),
+    session_title = session_title,
     session_id = read_one(cells, "Session ID", end),
     data_model = read_one(cells, "Data Model", end),
     population_base = read_one(cells, "Population Base", end),
@@ -26,10 +27,17 @@ parse_header <- function(cells) {
     date_start = dates[1],
     date_end = dates[2],
     date_basis = find_date_basis(range),
-    measure = read_required(cells, "Measure", end),
+    measure = name_measure(read_required(cells, "Measure", end), session_title),
     export_user = read_one(cells, "Export User", end),
     export_date = find_dates(read_one(cells, "Date of Export", end))[1]
   )
+}
+
+# Averages can be stored as whole numbers, which look like counts, and only the title says that
+# they are averages. The whole measure must follow the word, because users can change the title.
+name_measure <- function(measure, session_title) {
+  average <- paste("Average", measure)
+  if (startsWith(tolower(squish(session_title)), tolower(squish(average))) %in% TRUE) average else measure
 }
 
 find_label_rows <- function(cells, label) {

@@ -18,7 +18,7 @@ default, every password you saved is used. See \code{\link[=slicer_password]{sli
 A table with one row for each cell of the export:
 \describe{
 \item{source_file}{File name, without its folder.}
-\item{measure}{What was measured.}
+\item{measure}{What was measured. It starts with "Average" if the export's title does.}
 \item{group}{The name you gave the file. Only if you gave names.}
 \item{one column per slice}{Such as \code{county_of_residence}.}
 \item{period_start, period_end}{First and last date.}

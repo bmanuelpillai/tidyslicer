@@ -15,6 +15,9 @@
 * `read_slicer()` says which years and quarters go past the Session Date Range, because
   they may hold only part of the year or quarter. It also says if a total includes rows
   that are not in the export.
+* Averages are no longer mistaken for counts. Slicer Dicer can store them as whole numbers, so
+  `add_rate()` and `slicer_masking()` treated them as numbers of patients. Now `measure` starts
+  with "Average" when the export's title does, such as "Average Patient Age in Years".
 * `add_population()` stops unless the census table lists each age group exactly once for each
   place, so nobody is counted twice. It also works with dates that became text in a CSV file.
 * Bar charts and heatmaps keep a period whose categories were all left out by
