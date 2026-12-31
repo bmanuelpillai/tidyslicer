@@ -133,3 +133,57 @@ test_that("the warning names the file when two files reveal the same label", {
     "3 masked cells .*: Total \\(2020\\) in a.xlsx, Total \\(2020\\) in c.xlsx, B \\(2020\\)\\."
   )
 })
+
+# Made from a full table of counts, with its totals. Counts of 10 or fewer can be masked.
+two_way_table <- function(counts, hide) {
+  full <- rbind(cbind(counts, rowSums(counts)), c(colSums(counts), sum(counts)))
+  sexes <- c(paste0("s", seq_len(nrow(counts))), "Total")
+  states <- c(paste0("p", seq_len(ncol(counts))), "Total")
+  value <- replace(as.vector(full), as.vector(hide & full <= 10), NA)
+  labels <- expand.grid(sex = sexes, state = states, stringsAsFactors = FALSE)
+  tibble::tibble(
+    source_file = "a.xlsx", measure = "Number of Patients", labels,
+    period_start = as.Date("2020-01-01"), period_end = as.Date("2020-12-31"), value = value,
+    value_raw = ifelse(is.na(value), "10 or fewer", value), masked = is.na(value),
+    row_type = ifelse(labels$sex == "Total" | labels$state == "Total", "total", "category")
+  )
+}
+
+test_that("a count that can be found only after working out another is reported", {
+  counts <- matrix(c(5, 8, 20, 40, 30, 7), nrow = 2)
+  hide <- matrix(FALSE, 3, 4)
+  hide[cbind(c(1, 2, 2), c(1, 1, 3))] <- TRUE
+  expect_warning(result <- slicer_masking(two_way_table(counts, hide)), "3 masked cells can")
+  expect_identical(result$can_work_out, 3L)
+})
+
+test_that("every count reported in a two-way table has only one possible value", {
+  for (i in 1:60) {
+    counts <- matrix(sample(c(0:10, 15, 30), 4, replace = TRUE), nrow = 2)
+    hide <- matrix(sample(c(TRUE, FALSE), 9, replace = TRUE), 3, 3)
+    x <- two_way_table(counts, hide)
+    full <- rbind(cbind(counts, rowSums(counts)), c(colSums(counts), sum(counts)))
+    parts <- x$row_type == "category"
+    options <- lapply(which(parts), function(row) if (x$masked[row]) 0:10 else x$value[row])
+    tries <- as.matrix(do.call(expand.grid, options))
+    sums <- cbind(
+      tries[, 1:2, drop = FALSE], tries[, 1] + tries[, 2],
+      tries[, 3:4, drop = FALSE], tries[, 3] + tries[, 4],
+      tries[, 1] + tries[, 3], tries[, 2] + tries[, 4], rowSums(tries)
+    )
+    fits <- apply(sums, 1, function(row) all(ifelse(x$masked, row <= 10, row == x$value)))
+    only_one <- apply(sums[fits, , drop = FALSE], 2, function(column) length(unique(column)) == 1)
+    reported <- find_revealed_cells(x) %in% TRUE
+    expect_true(all(only_one[reported]), info = paste(x$value_raw, collapse = " "))
+    expect_true(all(x$masked[reported]))
+  }
+})
+
+test_that("a cell that is not known to be masked or not leaves its total unchecked", {
+  x <- counts_of(100, NA, total = 107)
+  x$masked[2] <- NA
+  expect_silent(result <- slicer_masking(x))
+  expect_identical(result$can_work_out, 0L)
+  expect_identical(result$masked, 0L)
+  expect_identical(result$blank, 1L)
+})
