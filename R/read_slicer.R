@@ -10,13 +10,15 @@
 #'   months, weeks, days or shorter periods.
 #' * A table with no dates gets the export's Session Date Range as its period.
 #' * A label that is only a year, such as `2024`, is read as the whole year, even if the
-#'   session covers only part of it. To check, see [slicer_info()].
-#' * If a table has a total for all years with no year beside it, check that row. tidyslicer
-#'   may give it the dates of the last year.
+#'   session covers only part of it. A message lists the years and quarters that go past the
+#'   Session Date Range.
+#' * A total for all years or quarters, with no date beside it, is not supported. tidyslicer
+#'   stops if it finds one.
 #'
 #' @section Files with different filters:
 #' If two exports differ only in their filters, such as one for women and one for men, name
-#' them. The names go in a column called `group`. You can also name folders.
+#' them. The names go in a column called `group`. You can also name folders. A warning lists
+#' filters that differ between files with the same name, or with no names.
 #'
 #' `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`
 #'
@@ -60,11 +62,28 @@
 #' # counts <- read_slicer("my_exports")
 read_slicer <- function(path, password = NULL) {
   check_group_names(path)
-  tables <- read_each(path, password, parse_table)
+  exports <- read_each(path, password, read_export)
+  tables <- lapply(exports, function(export) export$table)
   if (!is.null(names(path))) tables <- Map(add_group, tables, list_groups(path))
   stop_if_slices_differ(tables)
   stop_if_rows_repeat(tables)
+  stop_if_units_differ(tables)
+  describe_outside_periods(exports)
+  describe_hidden_rows(exports)
+  warn_small_percentages(tables)
+  warn_different_filters(exports, if (is.null(names(path))) "" else list_groups(path))
   do.call(rbind, tables)
+}
+
+read_export <- function(cells, header, source_file) {
+  table <- parse_table(cells, header, source_file)
+  is_outside <- table$period_start < header$date_start | table$period_end > header$date_end
+  list(
+    table = table,
+    filters = header$filters,
+    outside_periods = unique(table[is_outside, c("period_start", "period_end")]),
+    has_hidden_rows = any(is_total_note(squish(cells$value)))
+  )
 }
 
 check_group_names <- function(path) {
@@ -132,6 +151,100 @@ stop_if_rows_repeat <- function(tables) {
     "To fix it, remove the extra files, or read them one at a time. If they have different ",
     "filters, give them different names, such as ",
     "read_slicer(c(women = \"women.xlsx\", men = \"men.xlsx\"))."
+  )
+}
+
+# Within one file, a number beside percentages is allowed, because it is not known whether
+# Slicer Dicer can write 0% as the number 0. For the same reason, a 0 does not show the unit.
+stop_if_units_differ <- function(tables) {
+  files <- vapply(tables, get_source_file, "")
+  measures <- vapply(tables, function(table) table$measure[1], "")
+  units <- vapply(tables, find_unit, "")
+  for (measure in unique(measures)) {
+    is_percent <- measures == measure & units %in% "percentages"
+    is_number <- measures == measure & units %in% "numbers"
+    if (!any(is_percent) || !any(is_number)) next
+    abort(
+      "tidyslicer_different_units", "These files have the same measure, but some hold ",
+      "percentages and others hold plain numbers, so their numbers cannot be used together.",
+      "\nPercentages: ", shorten_list(files[is_percent]),
+      "\nPlain numbers: ", shorten_list(files[is_number]),
+      "\nTo fix it, check the measure in Slicer Dicer, and export the files again the same way."
+    )
+  }
+}
+
+find_unit <- function(table) {
+  if (any(has_percent_sign(table))) return("percentages")
+  if (any(table$value != 0, na.rm = TRUE)) return("numbers")
+  NA_character_
+}
+
+has_percent_sign <- function(table) grepl("%", table$value_raw, fixed = TRUE)
+
+describe_outside_periods <- function(exports) {
+  is_outside <- vapply(exports, function(export) nrow(export$outside_periods) > 0, NA)
+  if (!any(is_outside)) return(invisible())
+  periods <- unique(do.call(rbind, lapply(exports, function(export) export$outside_periods)))
+  periods <- periods[order(periods$period_start), ]
+  message(
+    "These periods are partly or fully outside the Session Date Range, so their numbers may ",
+    "not cover the whole year or quarter: ",
+    shorten_list(describe_period(periods$period_start, periods$period_end)),
+    ".\nCheck them before you compare them with other periods. Files: ",
+    shorten_list(list_files(exports[is_outside]))
+  )
+}
+
+describe_hidden_rows <- function(exports) {
+  has_hidden_rows <- vapply(exports, function(export) export$has_hidden_rows, NA)
+  if (!any(has_hidden_rows)) return(invisible())
+  message(
+    "Some rows were not displayed when these files were exported. Their totals include those ",
+    "rows, so the categories may not add up to the total. Files: ",
+    shorten_list(list_files(exports[has_hidden_rows]))
+  )
+}
+
+# Files with different names are meant to differ, so only files that share a name are compared
+warn_different_filters <- function(exports, groups) {
+  not_shared <- unique(unlist(lapply(split(exports, rep_len(groups, length(exports))), find_unshared_filters)))
+  if (!length(not_shared)) return(invisible())
+  has_them <- vapply(exports, function(export) any(not_shared %in% export$filters), NA)
+  warning(
+    "These files do not all have the same filters, so their numbers may describe different ",
+    "groups of people.\nFilters that only some files have: ",
+    shorten_list(strtrim(not_shared, 100)), ".\nFiles that have them: ",
+    shorten_list(list_files(exports[has_them])),
+    ".\nTo see every filter, use slicer_info(). If the files are meant to differ, give each one ",
+    "a name, such as read_slicer(c(women = \"women.xlsx\", men = \"men.xlsx\")).", call. = FALSE
+  )
+}
+
+find_unshared_filters <- function(exports) {
+  filters <- lapply(exports, function(export) export$filters)
+  setdiff(unlist(filters), Reduce(intersect, filters))
+}
+
+list_files <- function(exports) {
+  vapply(exports, function(export) get_source_file(export$table), "")
+}
+
+# readxl does not say how Excel displays a number, so 93.25% stored as 0.9325 looks like a
+# plain number. Some real measures are also between 0 and 1, so this cannot stop.
+warn_small_percentages <- function(tables) {
+  is_small <- vapply(tables, function(table) {
+    values <- table$value[!is.na(table$value)]
+    grepl("%|percent", table$measure[1], ignore.case = TRUE) && !any(has_percent_sign(table)) &&
+      any(values > 0 & values < 1) && all(values >= 0 & values <= 1)
+  }, NA)
+  if (!any(is_small)) return(invisible())
+  warning(
+    "The measure sounds like a percentage, but the numbers are all between 0 and 1 and have ",
+    "no % sign. They may be 100 times too small: Excel can store 93.25% as 0.9325.\n",
+    "To check, compare a number in the table with the same cell in Excel. If they differ, ",
+    "export the file again and do not save it in Excel.\nFiles: ",
+    shorten_list(vapply(tables[is_small], get_source_file, "")), call. = FALSE
   )
 }
 

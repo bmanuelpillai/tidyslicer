@@ -1,5 +1,6 @@
 fixture <- function(...) test_path("fixtures", paste0(c(...), ".xlsx"))
-read_test <- function(...) read_slicer(fixture(...), password = "test-only")
+# Some test files have dates outside their Session Date Range, which gives a message
+read_test <- function(...) suppressMessages(read_slicer(fixture(...), password = "test-only"))
 
 # Runs code with only these passwords saved, and puts back the developer's own afterwards
 with_saved_passwords <- function(passwords, code) {

@@ -1,5 +1,29 @@
 # tidyslicer (development version)
 
+## Fixes that prevent a wrong number
+
+* `read_slicer()` stops at a total that has no date beside it, when some of the other dates
+  have no total. Before, a total for all years or quarters got the dates of the last one.
+* `read_slicer()` no longer fills in a blank quarter when another slice is between the year
+  and the quarter.
+* `read_slicer()` and `compare_exports()` stop if some files hold percentages and others hold
+  plain numbers for the same measure.
+* `read_slicer()` warns if files that are read together have different filters. Files that you
+  give different names are not compared.
+* `read_slicer()` warns if a percentage may have been stored as a number that is 100 times
+  too small.
+* `read_slicer()` says which years and quarters go past the Session Date Range, because
+  they may hold only part of the year or quarter. It also says if a total includes rows
+  that are not in the export.
+* `add_population()` stops unless the census table lists each age group exactly once for each
+  place, so nobody is counted twice. It also works with dates that became text in a CSV file.
+* Bar charts and heatmaps keep a period whose categories were all left out by
+  `max_categories`.
+* "Total" and "None of the above" are recognized when they contain a non-breaking space.
+  Before, they were read as categories.
+
+## New features
+
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and
@@ -11,7 +35,8 @@
   chart, such as `plot_slicer(rates, type = "map", show = "rate")`. Masked cells are marked,
   and never get a number.
 * `slicer_masking()` has a new column, `can_work_out`, and a warning. They show which masked
-  counts a reader could work out from the total and the other counts.
+  counts a reader could work out from the total and the other counts. Another warning says
+  if some masked cells could not be checked.
 * The new guide "What to do about 10 or fewer" shows how to use masked counts in an
   analysis, check a table before you share it, and describe them in your methods.
 * You can save more than one password, as `SLICER_PASSWORD`, `SLICER_PASSWORD_2` and so

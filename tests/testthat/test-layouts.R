@@ -273,3 +273,63 @@ test_that("a total with a note beside it is still a total", {
   expect_identical(unique(both$patient_legal_sex), c("Female", "Total"))
   expect_identical(both$value[both$row_type == "category"], c(60, 20))
 })
+
+test_that("a total that could cover several dates stops", {
+  stops <- function(...) {
+    e <- expect_error(table_of(...), class = "tidyslicer_unknown_layout")
+    expect_match(conditionMessage(e), "a total with no date beside it", fixed = TRUE)
+    conditionMessage(e)
+  }
+  by_year <- list(c(NA, NA, "Patients"), c("Year", "County"))
+  by_quarter <- list(c(NA, NA, NA, "Patients"), c("Year", "Quarter", "County"))
+  read_rows <- function(top, ..., reader = stops) do.call(reader, c(top, list(...)))
+
+  message <- read_rows(by_year, c("2018", "A", "1"), c("2019", "A", "2"), c(NA, "Total", "3"))
+  expect_match(message, "Row 16 has", fixed = TRUE)
+  read_rows(
+    by_quarter, c("2025", "Jan 1 - Mar 31", "A", "1"), c(NA, "Apr 1 - Jun 30", "A", "2"),
+    c(NA, NA, "Total", "3")
+  )
+  # A total for each year, in a table of quarters
+  read_rows(
+    by_quarter, c("2025", "Jan 1 - Mar 31", "A", "1"), c(NA, "Oct 1 - Dec 31", "A", "2"),
+    c(NA, NA, "Total", "3"), c("2026", "Jan 1 - Mar 31", "A", "4"),
+    c(NA, "Oct 1 - Dec 31", "A", "5"), c(NA, NA, "Total", "9")
+  )
+})
+
+test_that("a total belongs to its period if every period has one, or there is one period", {
+  patients <- c(NA, NA, "Patients")
+  x <- table_of(
+    patients, c("Year", "County"), c("2018", "A", "1"), c(NA, "Total", "1"),
+    c("2019", "A", "2"), c(NA, "Total", "2")
+  )
+  expect_identical(format(x$period_start, "%Y"), c("2018", "2018", "2019", "2019"))
+  x <- table_of(patients, c("Year", "County"), c("2019", "A", "1"), c(NA, "B", "2"), c(NA, "Total", "3"))
+  expect_identical(x$row_type, c("category", "category", "total"))
+  # A total for one state is not a total for the period, so another year can lack it
+  x <- table_of(
+    c(NA, NA, NA, "Patients"), c("Year", "State", "Sex"), c("2018", "GA", "F", "1"),
+    c("2019", "AL", "F", "2"), c(NA, "AL", "Total", "2")
+  )
+  expect_identical(x$row_type, c("category", "category", "total"))
+})
+
+test_that("a quarter is not filled in across another slice", {
+  e <- expect_error(
+    table_of(
+      c(NA, NA, NA, NA, "Patients"), c("Year", "Sex", "Quarter", "County"),
+      c("2025", "F", "Jan 1 - Mar 31", "A", "1"), c(NA, "M", NA, "A", "2")
+    ), class = "tidyslicer_unknown_layout"
+  )
+  expect_match(conditionMessage(e), "is blank", fixed = TRUE)
+})
+
+test_that("a non-breaking space is a space", {
+  x <- table_of(
+    c(NA, "Patients"), "County", c("A", "10\u00a0or fewer"), c("None of\u00a0the above", "2"),
+    c("Total\u00a0", "3")
+  )
+  expect_identical(x$row_type, c("category", "none_of_above", "total"))
+  expect_identical(x$masked, c(TRUE, FALSE, FALSE))
+})

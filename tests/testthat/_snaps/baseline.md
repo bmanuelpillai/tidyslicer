@@ -593,6 +593,15 @@
     Code
       writeLines(show_each(c(readable, unreadable), function(f) read_slicer(f,
         "test-only")))
+    Message
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2, 2026 Q1.
+      Check them before you compare them with other periods. Files: quarter_turned.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2, 2026 Q1.
+      Check them before you compare them with other periods. Files: quarter_turned_id.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2021.
+      Check them before you compare them with other periods. Files: extra_year.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2.
+      Check them before you compare them with other periods. Files: blank_percent.xlsx
     Output
       ## one_slice
       tbl_df, tbl, data.frame
@@ -2073,6 +2082,19 @@
           "source_file"))), show_result("no rows", slicer_masking(data[0, ])),
       show_result("missing column", slicer_masking(data, "nope")), show_result(
         "no column", slicer_masking(data, character()))))
+    Condition
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
     Output
       ## default
       tbl_df, tbl, data.frame

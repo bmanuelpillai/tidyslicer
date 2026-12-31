@@ -156,3 +156,7 @@ test_that("when no rows match, the message shows how the names or dates differ",
   expect_lt(nchar(conditionMessage(shown)), 1000)
   expect_match(conditionMessage(shown), "To fix it")
 })
+
+test_that("a value that is not a real number is not a count", {
+  expect_error(rate(make_counts(c(20, Inf)), make_counts(c(50, 400))), "not counts")
+})
