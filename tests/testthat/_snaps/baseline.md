@@ -593,6 +593,15 @@
     Code
       writeLines(show_each(c(readable, unreadable), function(f) read_slicer(f,
         "test-only")))
+    Message
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2, 2026 Q1.
+      Check them before you compare them with other periods. Files: quarter_turned.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2, 2026 Q1.
+      Check them before you compare them with other periods. Files: quarter_turned_id.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2021.
+      Check them before you compare them with other periods. Files: extra_year.xlsx
+      These periods are partly or fully outside the Session Date Range, so their numbers may not cover the whole year or quarter: 2025 Q1, 2025 Q2.
+      Check them before you compare them with other periods. Files: blank_percent.xlsx
     Output
       ## one_slice
       tbl_df, tbl, data.frame

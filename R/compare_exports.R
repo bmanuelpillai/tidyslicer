@@ -37,6 +37,7 @@ compare_exports <- function(old, new, password = NULL) {
   old_table <- read_categories(old, password)
   new_table <- read_categories(new, password)
   stop_if_not_comparable(old_table, new_table)
+  stop_if_units_differ(c(split_files(old_table), split_files(new_table)))
 
   old_info <- slicer_info(old, password)
   new_info <- slicer_info(new, password)
@@ -67,6 +68,8 @@ read_categories <- function(path, password) {
   table <- read_slicer(path, password)
   table[table$row_type == "category", ]
 }
+
+split_files <- function(table) unname(split(table, table$source_file))
 
 stop_if_not_comparable <- function(old, new) {
   old_slices <- describe_slices(old)

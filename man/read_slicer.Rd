@@ -42,7 +42,8 @@ slice beside them, or absent. Quarters across the top are not supported, and nor
 months, weeks, days or shorter periods.
 \item A table with no dates gets the export's Session Date Range as its period.
 \item A label that is only a year, such as \code{2024}, is read as the whole year, even if the
-session covers only part of it. To check, see \code{\link[=slicer_info]{slicer_info()}}.
+session covers only part of it. A message lists the years and quarters that go past the
+Session Date Range.
 \item A total for all years or quarters, with no date beside it, is not supported. tidyslicer
 stops if it finds one.
 }

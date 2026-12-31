@@ -6,6 +6,13 @@
   have no total. Before, a total for all years or quarters got the dates of the last one.
 * `read_slicer()` no longer fills in a blank quarter when another slice is between the year
   and the quarter.
+* `read_slicer()` and `compare_exports()` stop if some files hold percentages and others hold
+  plain numbers for the same measure.
+* `read_slicer()` warns if a percentage may have been stored as a number that is 100 times
+  too small.
+* `read_slicer()` says which years and quarters go past the Session Date Range, because
+  they may hold only part of the year or quarter. It also says if a total includes rows
+  that are not in the export.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories.
 

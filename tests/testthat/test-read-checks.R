@@ -1,0 +1,81 @@
+# Changes the cells that are read, in place of making another workbook
+with_changed_cells <- function(change, code) {
+  read_original <- read_cells
+  local_mocked_bindings(
+    read_cells = function(path, password = NULL) change(read_original(path, password), basename(path))
+  )
+  code
+}
+copy_as <- function(name) {
+  copy <- file.path(tempfile("exports"), name)
+  dir.create(dirname(copy))
+  file.copy(fixture("no_password"), copy)
+  copy
+}
+replace_cell <- function(cells, old, new, number = NA_real_) {
+  is_old <- trimws(cells$value) == old
+  cells[is_old, "value"] <- new
+  cells[is_old, "number"] <- number
+  cells[is_old, "type"] <- if (is.na(number)) "string" else "number"
+  cells
+}
+
+test_that("counts and percentages with the same measure do not go in one table", {
+  counts <- fixture("no_password")
+  percent <- copy_as("percent.xlsx")
+  as_percent <- function(cells, file) {
+    if (file == "percent.xlsx") replace_cell(cells, "77", "77%") else cells
+  }
+  with_changed_cells(as_percent, {
+    e <- expect_error(
+      read_slicer(c(a = counts, b = percent)), class = "tidyslicer_different_units"
+    )
+    expect_match(conditionMessage(e), "Percentages: percent.xlsx\nPlain numbers: no_password.xlsx", fixed = TRUE)
+    expect_no_match(conditionMessage(e), "77")
+    expect_error(compare_exports(counts, percent), class = "tidyslicer_different_units")
+    expect_error(compare_exports(percent, counts), class = "tidyslicer_different_units")
+  })
+})
+
+test_that("a zero, a masked cell or a blank does not show whether a file holds percentages", {
+  table <- function(value_raw, measure = "M") {
+    data.frame(
+      source_file = "x.xlsx", measure = measure,
+      value = suppressWarnings(as.numeric(sub("%", "", value_raw))), value_raw = value_raw
+    )
+  }
+  expect_silent(stop_if_units_differ(list(table(c("91.5%", "0")), table("0"), table(NA), table("10 or fewer"))))
+  expect_silent(stop_if_units_differ(list(table("91.5%"), table("91.5", measure = "Another"))))
+  expect_error(stop_if_units_differ(list(table("91.5%"), table("1"))), class = "tidyslicer_different_units")
+})
+
+test_that("read_slicer names the periods that go past the Session Date Range", {
+  read <- function(...) read_slicer(fixture(...), password = "test-only")
+  expect_message(x <- read("extra_year"), "year or quarter: 2021.", fixed = TRUE)
+  expect_identical(max(x$period_end), as.Date("2021-12-31"))
+  expect_silent(read("slice_by_year"))
+  expect_silent(read("no_password"))
+
+  ends_early <- function(cells, file) {
+    replace_cell(cells, "1/1/2018 - 12/31/2020", "1/1/2018 - 2/3/2020")
+  }
+  with_changed_cells(ends_early, expect_message(read("slice_by_year"), "year or quarter: 2020.", fixed = TRUE))
+})
+
+test_that("read_slicer says when a total includes rows that are not in the export", {
+  read <- function(...) read_slicer(fixture(...), password = "test-only")
+  expect_message(read("total_note_top"), "not displayed.*Files: total_note_top.xlsx")
+  expect_silent(read("two_slices"))
+})
+
+test_that("percentages stored as small numbers give a warning, and are not changed", {
+  as_share <- function(cells, file) {
+    replace_cell(replace_cell(cells, "Number of Patients", "Vaccinated (%)"), "77", "0.77", 0.77)
+  }
+  with_changed_cells(as_share, {
+    expect_warning(x <- read_slicer(fixture("no_password")), "100 times too small")
+    expect_identical(x$value, 0.77)
+  })
+  expect_silent(read_slicer(fixture("no_password")))
+  expect_silent(read_slicer(fixture("one_slice_wording")))
+})
