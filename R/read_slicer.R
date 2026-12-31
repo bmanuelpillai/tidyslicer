@@ -45,7 +45,8 @@
 #'   file directly inside it is read. Files must have different names, even if they
 #'   are in different folders.
 #' @param password One or more passwords, each tried on every locked file. By
-#'   default, [slicer_password()] is used. Files with no password also work.
+#'   default, [slicer_password()] is used, so once your password is saved, you can leave
+#'   this out: `read_slicer("my_exports")`. Files with no password also work.
 #'
 #' @return A table with one row for each cell of the export:
 #' \describe{
@@ -66,9 +67,6 @@
 #' folder <- system.file("extdata", "yearly", package = "tidyslicer")
 #' counts <- read_slicer(folder, password = "test-only")
 #' counts
-#'
-#' # With your password saved, only the folder is needed. See ?slicer_password.
-#' # counts <- read_slicer("my_exports")
 read_slicer <- function(path, password = NULL) {
   tables <- read_each(path, password, parse_table)
   stop_if_slices_differ(tables)
