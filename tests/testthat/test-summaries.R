@@ -37,11 +37,15 @@ test_that("split_county splits at the last comma", {
 })
 
 test_that("slicer_masking accepts plain data frames and missing row types", {
+  # This table has no totals, so its masked cells cannot be checked
+  count_cells_by_county <- function(data) {
+    suppressWarnings(slicer_masking(data, by = "county_of_residence"))
+  }
   x <- read_test("masked")
-  expected <- slicer_masking(x, by = "county_of_residence")
-  expect_identical(slicer_masking(as.data.frame(x), by = "county_of_residence"), expected)
+  expected <- count_cells_by_county(x)
+  expect_identical(count_cells_by_county(as.data.frame(x)), expected)
   x[nrow(x) + 1, "row_type"] <- NA
-  expect_identical(slicer_masking(x, by = "county_of_residence"), expected)
+  expect_identical(count_cells_by_county(x), expected)
 })
 
 test_that("slicer_masking keeps missing labels apart from the text NA", {

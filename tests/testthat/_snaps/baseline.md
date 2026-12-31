@@ -2082,6 +2082,19 @@
           "source_file"))), show_result("no rows", slicer_masking(data[0, ])),
       show_result("missing column", slicer_masking(data, "nope")), show_result(
         "no column", slicer_masking(data, character()))))
+    Condition
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
+      Warning:
+      20 masked cells could not be checked, so a reader may still be able to work out their counts.
+      The check needs the "Total" rows, and the columns in the order that read_slicer() gives them. merge() changes that order.
+      To fix it, use the table as it was before you merged it or removed any rows. If the export has no totals, or holds percentages or averages, tidyslicer cannot check it.
     Output
       ## default
       tbl_df, tbl, data.frame

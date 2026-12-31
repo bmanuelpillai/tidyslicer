@@ -23,8 +23,8 @@
 #'   \item{blank}{Cells that were empty, or that held an Excel error such as `#N/A`.}
 #'   \item{pct_missing}{Masked and blank cells as a percentage of all cells.}
 #'   \item{can_work_out}{Masked cells whose count can be worked out. It is `NA` if some could
-#'     not be checked, such as when the "Total" rows are missing or the values are
-#'     percentages.}
+#'     not be checked, such as when the "Total" rows are missing, the values are percentages,
+#'     or the table was changed by `merge()`. A warning says so.}
 #' }
 #' @export
 #' @examples
@@ -53,6 +53,7 @@ slicer_masking <- function(data, by = c("source_file", "period_start", "period_e
   result$pct_missing <- 100 * (result$masked + result$blank) / result$cells
   result$can_work_out <- count_true(is_masked & can_work_out[is_category], group)
   warn_revealed_cells(data[can_work_out %in% TRUE, ])
+  warn_unchecked_cells(sum(is_masked & is.na(can_work_out[is_category])))
   result
 }
 
@@ -143,6 +144,18 @@ fill_revealed <- function(value, masked, is_total, found) {
   value[is_found_part] <- left_over / sum(is_found_part)
   value[found & is_total] <- known
   value
+}
+
+warn_unchecked_cells <- function(n) {
+  if (!n) return(invisible())
+  warning(
+    n, ngettext(n, " masked cell", " masked cells"), " could not be checked, so a reader may ",
+    "still be able to work out ", ngettext(n, "its count", "their counts"), ".\n",
+    "The check needs the \"Total\" rows, and the columns in the order that read_slicer() gives ",
+    "them. merge() changes that order.\nTo fix it, use the table as it was before you merged it ",
+    "or removed any rows. If the export has no totals, or holds percentages or averages, ",
+    "tidyslicer cannot check it.", call. = FALSE
+  )
 }
 
 warn_revealed_cells <- function(cells) {

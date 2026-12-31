@@ -12,6 +12,10 @@ counts_of <- function(..., total, file = "a.xlsx") {
   )
 }
 revealed <- function(...) which(find_revealed_cells(counts_of(...)))
+expect_unchecked <- function(data) {
+  expect_warning(result <- slicer_masking(data), "1 masked cell could not be checked")
+  expect_identical(result$can_work_out, NA_integer_)
+}
 
 test_that("one masked part is found from the total", {
   expect_identical(revealed(100, NA, total = 107), 2L)
@@ -73,17 +77,17 @@ test_that("blank cells, percentages and averages are not worked out", {
   expect_identical(which(find_revealed_cells(blank)), integer())
   percent <- counts_of(50, NA, total = 55)
   percent$value_raw <- c("50%", "10 or fewer", "55%")
-  expect_silent(expect_identical(slicer_masking(percent)$can_work_out, NA_integer_))
-  expect_silent(expect_identical(slicer_masking(counts_of(45.2, NA, total = 48.7))$can_work_out, NA_integer_))
+  expect_unchecked(percent)
+  expect_unchecked(counts_of(45.2, NA, total = 48.7))
 })
 
 test_that("masked cells that could not be checked are not reported as safe", {
   x <- counts_of(100, NA, total = 107)
-  expect_silent(expect_identical(slicer_masking(x[1:2, ])$can_work_out, NA_integer_))
+  expect_unchecked(x[1:2, ])
   expect_silent(expect_identical(slicer_masking(x[1, ])$can_work_out, 0L))
-  expect_silent(expect_identical(slicer_masking(x[names(x) != "measure"])$can_work_out, NA_integer_))
+  expect_unchecked(x[names(x) != "measure"])
   merged <- merge(x, data.frame(county = c("A", "B", "Total"), region = 1))
-  expect_silent(expect_identical(slicer_masking(merged)$can_work_out, NA_integer_))
+  expect_unchecked(merged)
 })
 
 test_that("files are checked one at a time, and added columns are ignored", {

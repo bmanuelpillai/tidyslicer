@@ -19,8 +19,8 @@ A table with the \code{by} columns and:
 \item{blank}{Cells that were empty, or that held an Excel error such as \verb{#N/A}.}
 \item{pct_missing}{Masked and blank cells as a percentage of all cells.}
 \item{can_work_out}{Masked cells whose count can be worked out. It is \code{NA} if some could
-not be checked, such as when the "Total" rows are missing or the values are
-percentages.}
+not be checked, such as when the "Total" rows are missing, the values are percentages,
+or the table was changed by \code{merge()}. A warning says so.}
 }
 }
 \description{
