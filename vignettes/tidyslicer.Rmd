@@ -24,6 +24,35 @@ folder <- system.file("extdata", "yearly", package = "tidyslicer")
 list.files(folder)
 ```
 
+## Set up the table in Slicer Dicer
+
+Before you export, look at **Row Slices** and **Column Slices** under Visual Options. Row
+Slices go down the side of the table, and Column Slices go across the top. Use the same
+setup for every file, so that your exports are easy to check against each other:
+
+| Your table has | Row Slices | Column Slices |
+| --- | --- | --- |
+| Dates and one slice, such as county | Date Range | County |
+| Dates and two slices, such as county and sex | Date Range, then county | Sex |
+| Two slices and no dates | County | Sex |
+| One slice and no dates | County | None |
+
+Two things to avoid:
+
+* **Quarters in Column Slices.** tidyslicer cannot read quarters across the top. Years
+  work in either place.
+* **Two slices in Row Slices, not counting Date Range.** Slicer Dicer writes each label of the
+  first one only once, with blank cells below it. tidyslicer then stops, because it does not
+  guess what belongs in a blank cell. For the same reason, put Date Range first.
+
+Three more settings to check:
+
+* **Measures:** use only one in each export.
+* **Dates:** choose a Start Date and an End Date. tidyslicer cannot read an export whose dates
+  are set to All Time.
+* **Total?:** under Visual Options, tick this box beside each slice. If rows were hidden when
+  the file was exported, only the total says so. `slicer_masking()` needs the totals too.
+
 ## Save your password once
 
 For your own exports:

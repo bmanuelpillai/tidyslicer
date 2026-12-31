@@ -4,6 +4,11 @@
 #' cell. If any file cannot be read in full, it stops and returns nothing.
 #'
 #' @section Layouts:
+#' In Slicer Dicer, Row Slices go down the side and Column Slices go across the top. The
+#' setup that always works is Date Range first in Row Slices, and one other slice in Column
+#' Slices. A second slice can go in Row Slices, after Date Range. Choose a Start Date and an
+#' End Date, not All Time.
+#'
 #' * An export needs one measure and one or two slices, on the top or the side.
 #' * Dates can be years across the top, years or quarters down the side, with or without a
 #'   slice beside them, or absent. Quarters across the top are not supported, and nor are

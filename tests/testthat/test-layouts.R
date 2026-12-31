@@ -333,3 +333,25 @@ test_that("a non-breaking space is a space", {
   expect_identical(x$row_type, c("category", "none_of_above", "total"))
   expect_identical(x$masked, c(TRUE, FALSE, FALSE))
 })
+
+test_that("the setups that the guide recommends can be read", {
+  # Date Range in Row Slices, one slice in Column Slices
+  x <- table_of(c("County", "A", "B"), "Year", c("2019", "1", "2"), c("2020", "3", "4"))
+  expect_identical(x$value, c(1, 2, 3, 4))
+  # Date Range and a slice in Row Slices, another slice in Column Slices
+  x <- table_of(
+    c(NA, NA, "Sex", "F", "M"), c("Year", "Quarter", "County"),
+    c("2019", "Jan 1 - Mar 31", "A", "1", "2"), c(NA, NA, "B", "3", "4"),
+    c(NA, "Apr 1 - Jun 30", "A", "5", "6"), c(NA, NA, "B", "7", "8")
+  )
+  expect_identical(x$value, as.numeric(1:8))
+  expect_identical(x$county, rep(c("A", "A", "B", "B"), 2))
+  expect_identical(x$sex, rep(c("F", "M"), 4))
+  expect_identical(format(x$period_start, "%m"), rep(c("01", "04"), each = 4))
+})
+
+test_that("the setups that the guide warns about stop", {
+  stops <- function(...) expect_error(table_of(...), class = "tidyslicer_unknown_layout")
+  stops(c(NA, NA, "Patients"), c("County", "Sex"), c("A", "F", "1"), c(NA, "M", "2"))
+  stops(c(NA, "2019", NA), c("County", "Jan 1 - Mar 31", "Apr 1 - Jun 30"), c("A", "1", "2"))
+})

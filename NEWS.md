@@ -24,6 +24,8 @@
 
 ## New features
 
+* The guide shows how to set up Row Slices and Column Slices in Slicer Dicer, so that every
+  export can be read.
 * You can name the files you read together, such as
   `read_slicer(c(women = "women.xlsx", men = "men.xlsx"))`. The table gets a `group`
   column that holds the names. This lets you combine exports that have the same slices and

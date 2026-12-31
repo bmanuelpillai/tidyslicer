@@ -91,6 +91,9 @@ To work out what share of a county is in Cosmos, see
 
 ## What to know before you use it
 
+- **Row and Column Slices:** in Slicer Dicer, put Date Range first in Row Slices, and one
+  other slice in Column Slices. A second slice can go in Row Slices, after Date Range. Use
+  the same setup for every file.
 - **Masked counts:** `10 or fewer` becomes a missing `value` with `masked = TRUE`.
   The true count is anywhere from 0 to 10.
 - **Blank cells:** these are missing too, but `masked` is `FALSE`. Exports do not
