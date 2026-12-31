@@ -21,7 +21,8 @@ A table with one row for each cell of the export:
 \item{measure}{What was measured.}
 \item{one column per slice}{Such as \code{county_of_residence}.}
 \item{period_start, period_end}{First and last date.}
-\item{value}{The number. Percentages run from 0 to 100.}
+\item{value}{The number. Percentages run from 0 to 100, unless Excel stored them as
+fractions.}
 \item{value_raw}{The cell as text.}
 \item{masked}{\code{TRUE} if the cell said \verb{10 or fewer}.}
 \item{row_type}{\code{total}, \code{none_of_above} or \code{category}. Keep only the \code{category}
@@ -54,6 +55,19 @@ Slicer Dicer shows small counts as \verb{10 or fewer}. These have \code{masked =
 and a missing \code{value}. The true count is anywhere from 0 to 10. Blank cells also
 have a missing \code{value}, but \code{masked} is \code{FALSE}: exports do not say why a cell
 is blank. Excel error cells, such as \verb{#N/A}, are read as blank cells too.
+}
+
+\section{Numbers to check yourself}{
+
+tidyslicer does not warn you about these:
+\itemize{
+\item \strong{Percentages stored as fractions.} Excel can store 93.25\% as the number 0.9325, and
+\code{value} is then 0.9325. Compare one percentage with the same cell in Excel.
+\item \strong{Averages and medians.} Slicer Dicer leaves the word "Average" or "Median" out of the
+measure, so \code{measure} does not have it either. Look at \code{session_title} in \code{\link[=slicer_info]{slicer_info()}}.
+\item \strong{Percentages and plain numbers in different files.} If their measure has the same name,
+both go in one table. A \verb{\%} in \code{value_raw} shows which rows are percentages.
+}
 }
 
 \section{Unlocked copies}{

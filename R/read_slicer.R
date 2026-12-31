@@ -23,6 +23,16 @@
 #' have a missing `value`, but `masked` is `FALSE`: exports do not say why a cell
 #' is blank. Excel error cells, such as `#N/A`, are read as blank cells too.
 #'
+#' @section Numbers to check yourself:
+#' tidyslicer does not warn you about these:
+#'
+#' * **Percentages stored as fractions.** Excel can store 93.25% as the number 0.9325, and
+#'   `value` is then 0.9325. Compare one percentage with the same cell in Excel.
+#' * **Averages and medians.** Slicer Dicer leaves the word "Average" or "Median" out of the
+#'   measure, so `measure` does not have it either. Look at `session_title` in [slicer_info()].
+#' * **Percentages and plain numbers in different files.** If their measure has the same name,
+#'   both go in one table. A `%` in `value_raw` shows which rows are percentages.
+#'
 #' @section Unlocked copies:
 #' To open a password-protected file, the readxl package writes an unlocked copy
 #' to R's temporary folder and deletes it after reading. If R crashes while
@@ -41,7 +51,8 @@
 #'   \item{measure}{What was measured.}
 #'   \item{one column per slice}{Such as `county_of_residence`.}
 #'   \item{period_start, period_end}{First and last date.}
-#'   \item{value}{The number. Percentages run from 0 to 100.}
+#'   \item{value}{The number. Percentages run from 0 to 100, unless Excel stored them as
+#'     fractions.}
 #'   \item{value_raw}{The cell as text.}
 #'   \item{masked}{`TRUE` if the cell said `10 or fewer`.}
 #'   \item{row_type}{`total`, `none_of_above` or `category`. Keep only the `category`
