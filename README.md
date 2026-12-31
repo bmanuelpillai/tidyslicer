@@ -114,7 +114,8 @@ To work out what share of a county is in Cosmos, see
 
 [Open an issue](https://github.com/bmanuelpillai/tidyslicer/issues) and paste the full
 error message. Anyone can read issues, so never attach an export or include counts,
-percentages or your password. Error messages leave those out.
+percentages or your password. Error messages leave those out, but they can name your
+files, categories, places and filters. Remove anything that should not be public.
 
 ## Working on the package
 
