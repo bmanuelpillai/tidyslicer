@@ -45,11 +45,15 @@ Two things to avoid:
   first one only once, with blank cells below it. tidyslicer then stops, because it does not
   guess what belongs in a blank cell. For the same reason, put Date Range first.
 
-Three more settings to check:
+Four more things to check:
 
 * **Measures:** use only one in each export.
 * **Dates:** choose a Start Date and an End Date. tidyslicer cannot read an export whose dates
   are set to All Time.
+* **Recent dates:** the newest data may be incomplete, which can make the last year or quarter
+  look too low. Click the information icon with the yellow triangle, beside the title of the
+  table. It says up to which date the data is complete. Choose an End Date on or before that
+  date. The export does not hold it, so tidyslicer cannot warn you.
 * **Total?:** under Visual Options, tick this box beside each slice. If rows were hidden when
   the file was exported, only the total says so. `slicer_masking()` needs the totals too.
 
