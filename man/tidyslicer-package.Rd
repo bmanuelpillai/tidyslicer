@@ -6,7 +6,7 @@
 \alias{tidyslicer-package}
 \title{tidyslicer: Read 'Epic Cosmos' 'Slicer Dicer' Exports into Tidy Tables}
 \description{
-Reads password-protected 'Excel' exports from the 'Slicer Dicer' tool in 'Epic Cosmos' \url{https://cosmos.epic.com/} and returns one tidy table with one row per cell. Works out the direction of each table, reads periods as dates, and keeps masked counts separate from blank cells.
+Reads password-protected 'Excel' exports from the 'Slicer Dicer' tool in 'Epic Cosmos' \url{https://cosmos.epic.com/} and returns one tidy table with one row per cell. Works out the direction of each table, reads periods as dates, and keeps masked counts separate from blank cells. This avoids copying numbers by hand and mistaking masked counts for zeros.
 }
 \seealso{
 Useful links:

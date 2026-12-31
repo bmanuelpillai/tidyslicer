@@ -7,7 +7,8 @@ Authors@R:
 Description: Reads password-protected 'Excel' exports from the 'Slicer Dicer'
     tool in 'Epic Cosmos' <https://cosmos.epic.com/> and returns one tidy table
     with one row per cell. Works out the direction of each table, reads periods
-    as dates, and keeps masked counts separate from blank cells.
+    as dates, and keeps masked counts separate from blank cells. This avoids
+    copying numbers by hand and mistaking masked counts for zeros.
 License: MIT + file LICENSE
 URL: https://bmanuelpillai.github.io/tidyslicer/,
     https://github.com/bmanuelpillai/tidyslicer
