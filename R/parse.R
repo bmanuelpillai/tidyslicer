@@ -40,11 +40,26 @@ parse_header <- function(cells) {
   )
 }
 
-# Averages can be stored as whole numbers, which look like counts, and only the title says that
-# they are averages. The whole measure must follow the word, because users can change the title.
+# Averages, medians and the like can be stored as whole numbers, which look like counts, and only
+# the title says what they are, such as "Median Patient Age" or "Patient Age Variance". The word
+# must be beside the measure, because the title also names the slices, and a slice can be a
+# percentile.
 name_measure <- function(measure, session_title) {
-  average <- paste("Average", measure)
-  if (startsWith(tolower(squish(session_title)), tolower(squish(average))) %in% TRUE) average else measure
+  title <- squish(session_title)
+  start <- regexpr(tolower(squish(measure)), tolower(title), fixed = TRUE)
+  if (is.na(start) || start < 1) return(measure)
+  before <- substr(title, 1, start - 1)
+  if (is_calculation(before)) return(paste(trimws(before), measure))
+  after <- substring(title, start + nchar(squish(measure)))
+  word_after <- regexpr("^ (deviation|variance)\\b", after, ignore.case = TRUE, perl = TRUE)
+  paste0(measure, regmatches(after, word_after))
+}
+
+# "Number of Patients at Maximum Dose" is still a count
+is_calculation <- function(measure) {
+  words <- "average|median|maximum|max|minimum|min|deviation|variance|percentile"
+  before_count <- sub("\\bnumber of .*", "", tolower(measure), perl = TRUE)
+  grepl(paste0("\\b(", words, ")\\b"), before_count, perl = TRUE)
 }
 
 find_label_rows <- function(cells, label) {

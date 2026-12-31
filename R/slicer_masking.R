@@ -153,8 +153,8 @@ warn_unchecked_cells <- function(n) {
     "still be able to work out ", ngettext(n, "its count", "their counts"), ".\n",
     "The check needs the \"Total\" rows, and the columns in the order that read_slicer() gives ",
     "them. merge() changes that order.\nTo fix it, use the table as it was before you merged it ",
-    "or removed any rows. If the export has no totals, or holds percentages or averages, ",
-    "tidyslicer cannot check it.", call. = FALSE
+    "or removed any rows. If the export has no totals, or holds percentages, averages or ",
+    "medians, tidyslicer cannot check it.", call. = FALSE
   )
 }
 

@@ -38,7 +38,7 @@ all patients. Export the two tables from Slicer Dicer with the same slices and d
 the filters and dates.
 \item Everyone in the first table must also be in the second. If a count is larger than the
 one it is divided by, \code{add_rate()} stops.
-\item Both tables need counts, not percentages or averages.
+\item Both tables need counts, not percentages, averages or medians.
 }
 }
 

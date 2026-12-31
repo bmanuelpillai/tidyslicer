@@ -152,13 +152,32 @@ test_that("an average is named as one, so it is not used as a count", {
   expect_identical(averages[same], counts[same])
   expect_true(all(is_count(counts)))
   expect_false(any(is_count(averages[!is.na(averages$value), ])))
-  expect_error(add_rate(averages, counts), "not counts, such as percentages or averages")
+  expect_error(add_rate(averages, counts), "not counts, such as percentages, averages or medians")
 })
 
-test_that("only a title that repeats the whole measure makes it an average", {
+test_that("the title's word for a calculation is kept with the measure", {
   expect_identical(name_measure("Patient Age", "Average  patient age by County"), "Average Patient Age")
-  for (title in c(NA, "Patient Age by County", "Average risk patients", "My average Patient Age")) {
-    expect_identical(name_measure("Patient Age", title), "Patient Age")
+  expect_identical(name_measure("Age (Current)", "Median Age (Current) by County"), "Median Age (Current)")
+  # "Max" is a guess from "Min". The rest is how Slicer Dicer words them.
+  titles <- c(
+    "Average Patient Age", "Median Patient Age", "90th Percentile Patient Age", "Min Patient Age",
+    "Max Patient Age", "Patient Age Deviation", "Patient Age Variance"
+  )
+  for (title in titles) {
+    expect_identical(name_measure("Patient Age", paste(title, "by County")), title)
+    expect_identical(name_measure("Patient Age", title), title)
+    expect_true(is_calculation(title))
   }
+  others <- c(
+    NA, "Patient Age by County", "Average risk patients", "Patient Age by SVI Percentile",
+    "Asthma: Patient Age by County", "Patient Age by Variance Group", ""
+  )
+  for (title in others) expect_identical(name_measure("Patient Age", title), "Patient Age")
   expect_identical(name_measure("Average Patient Age", "Average Patient Age by County"), "Average Patient Age")
+})
+
+test_that("a count is still a count when its name has one of those words", {
+  counts <- c("Number of Patients", "Number of Patients at Maximum Dose", "Medianoche Visits", NA)
+  expect_identical(is_calculation(counts), rep(FALSE, 4))
+  expect_identical(is_calculation(c("Average Number of Visits", "Median Age")), c(TRUE, TRUE))
 })
