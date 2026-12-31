@@ -11,5 +11,6 @@
 ^LICENSE\.md$
 ^_pkgdown\.yml$
 ^air\.toml$
+^cran-comments\.md$
 ^docs$
 ^tidyslicer-Ex\.R$
