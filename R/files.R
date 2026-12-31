@@ -49,6 +49,7 @@ check_file_names_differ <- function(files) {
 
 list_exports <- function(path) {
   if (!dir.exists(path)) return(path)
+  check_folder_opens(path)
   workbooks <- list.files(path, pattern = "\\.xlsx$", full.names = TRUE, ignore.case = TRUE)
   # Excel makes a "~$" file beside each workbook that is open.
   exports <- workbooks[!startsWith(basename(workbooks), "~$") & !dir.exists(workbooks)]
@@ -60,6 +61,16 @@ list_exports <- function(path) {
     )
   }
   exports
+}
+
+# R lists nothing for a folder that it is not allowed to open, but lists "." and ".." for
+# an empty one. Macs do not let RStudio open the Downloads folder without permission.
+check_folder_opens <- function(path) {
+  if (length(list.files(path, all.files = TRUE))) return(invisible())
+  abort(
+    "tidyslicer_not_an_export", "R cannot see anything in this folder: ", path,
+    advice_permission
+  )
 }
 
 read_file <- function(file, password, fun) {
@@ -106,12 +117,19 @@ open_locked <- function(path, password) {
 # A locked workbook is an OLE2 file with a stream called EncryptedPackage, whose
 # name is stored with a zero byte after each letter.
 is_locked <- function(path) {
-  bytes <- readBin(path, "raw", file.size(path))
+  bytes <- read_bytes(path)
   ole2_start <- as.raw(c(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1))
   is_ole2 <- identical(utils::head(bytes, 8), ole2_start)
   stream_name <- iconv("EncryptedPackage", to = "UTF-16LE", toRaw = TRUE)[[1]]
   has_stream <- length(grepRaw(stream_name, bytes, fixed = TRUE)) > 0
   is_ole2 && has_stream
+}
+
+# R's own message, "cannot open the connection", does not name the file or say what to do.
+read_bytes <- function(path) {
+  tryCatch(suppressWarnings(readBin(path, "raw", file.size(path))), error = function(e) {
+    abort("tidyslicer_cannot_open", "R could not open this file.", advice_permission)
+  })
 }
 
 stop_if_any_failed <- function(files, results) {

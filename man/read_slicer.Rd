@@ -61,6 +61,8 @@ is blank. Excel error cells, such as \verb{#N/A}, are read as blank cells too.
 
 tidyslicer does not warn you about these:
 \itemize{
+\item \strong{Different filters.} Files can cover different groups of people, such as different
+ages, and still go in one table. Compare \code{filters} in \code{\link[=slicer_info]{slicer_info()}} first.
 \item \strong{Percentages stored as fractions.} Excel can store 93.25\% as the number 0.9325, and
 \code{value} is then 0.9325. Compare one percentage with the same cell in Excel.
 \item \strong{Averages and medians.} Slicer Dicer leaves the word "Average" or "Median" out of the
