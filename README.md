@@ -4,8 +4,8 @@ tidyslicer is an R package for people who use Slicer Dicer in
 [Epic Cosmos](https://cosmos.epic.com/). It reads the password-protected Excel
 files you export and puts them in one tidy table, with one row for each cell.
 
-The [tidyslicer website](https://bmanuelpillai.github.io/tidyslicer/) has a guide and a
-page for each function.
+The [tidyslicer website](https://bmanuelpillai.github.io/tidyslicer/) has a tutorial
+and a page for each function.
 
 ```r
 counts <- read_slicer("my_exports")
@@ -80,8 +80,9 @@ counts[c("county_of_residence", "period_start", "value", "value_raw", "masked", 
 | `split_county()` | Splits `"FULTON, GA"` into a county and a state |
 | `slicer_password()` | Finds your saved passwords, without showing them |
 
-For a longer example that starts with a folder of exports and ends with a count of
-the masked cells, see [the guide](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+If you are new to tidyslicer, start with the tutorial,
+[Get started with tidyslicer](https://bmanuelpillai.github.io/tidyslicer/articles/tidyslicer.html).
+It goes from a folder of exports to a chart, one step at a time.
 To see how to work with masked counts and report them, see
 [What to do about 10 or fewer](https://bmanuelpillai.github.io/tidyslicer/articles/masked.html).
 To see examples of the maps, see
