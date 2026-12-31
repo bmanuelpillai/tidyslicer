@@ -7,7 +7,8 @@
 #' In Slicer Dicer, Row Slices go down the side and Column Slices go across the top. The
 #' setup that always works is Date Range first in Row Slices, and one other slice in Column
 #' Slices. A second slice can go in Row Slices, after Date Range. Choose a Start Date and an
-#' End Date, not All Time.
+#' End Date, not All Time. The newest data may be incomplete, so end on or before the date
+#' that Slicer Dicer says the data is complete. The export does not hold that date.
 #'
 #' * An export needs one measure and one or two slices, on the top or the side.
 #' * Dates can be years across the top, years or quarters down the side, with or without a
