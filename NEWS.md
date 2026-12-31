@@ -13,6 +13,8 @@
 * `read_slicer()` says which years and quarters go past the Session Date Range, because
   they may hold only part of the year or quarter. It also says if a total includes rows
   that are not in the export.
+* `add_population()` stops unless the census table lists each age group exactly once for each
+  place, so nobody is counted twice. It also works with dates that became text in a CSV file.
 * "Total" and "None of the above" are recognized when they contain a non-breaking space.
   Before, they were read as categories.
 

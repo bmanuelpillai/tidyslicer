@@ -54,7 +54,9 @@ add_population <- function(data, year, ages = "all", source = "pep") {
   groups <- if (source == "pep") download_estimates(level, year) else download_survey(level, year)
   # The estimates for states have no row for all ages
   adds_up_all <- source == "pep" && identical(ages, "all")
-  census <- total_ages(groups, if (adds_up_all) age_groups else ages)
+  needed <- if (adds_up_all) age_groups else ages
+  codes <- if (source == "pep") needed else names(survey_codes)[survey_codes %in% needed]
+  census <- total_ages(groups, needed, codes)
   stop_if_other_connecticut(data$fips, census$fips, year)
   warn_not_in_census(setdiff(data$fips, c(census$fips, NA)))
   describe_other_periods(data, year, source)
@@ -154,7 +156,9 @@ download_estimates <- function(level, year) {
     breakdown_labels = TRUE, vintage = max(year, oldest_vintage), year = year
   ))
   ages <- sub(" years", "", sub("^Age ", "", as.character(table$AGEGROUP)))
-  data.frame(fips = table$GEOID, ages = ages, population = table$value, margin = NA_real_)
+  data.frame(
+    fips = table$GEOID, code = ages, ages = ages, population = table$value, margin = NA_real_
+  )
 }
 
 download_survey <- function(level, year) {
@@ -163,7 +167,7 @@ download_survey <- function(level, year) {
     geography = level, variables = names(survey_codes), year = year, survey = "acs5"
   ))
   data.frame(
-    fips = table$GEOID, ages = unname(survey_codes[table$variable]),
+    fips = table$GEOID, code = table$variable, ages = unname(survey_codes[table$variable]),
     population = table$estimate, margin = table$moe
   )
 }
@@ -193,12 +197,16 @@ stop_no_census_key <- function() {
   )
 }
 
-total_ages <- function(groups, ages) {
+# `codes` are the rows that each place must have once. A row that is there twice would count
+# its people twice.
+total_ages <- function(groups, ages, codes) {
   groups <- groups[groups$ages %in% ages, ]
-  is_complete <- all(ages %in% groups$ages) && length(unique(table(groups$fips))) == 1
+  is_complete <- nrow(groups) > 0 && all(groups$code %in% codes) &&
+    !anyDuplicated(groups[c("fips", "code")]) && all(table(groups$fips) == length(codes))
   if (!is_complete) {
     stop(
-      "The census table does not have all the ages you asked for, so nothing was added.\n",
+      "The census table does not have each of the ages you asked for exactly once, so ",
+      "nothing was added.\n",
       "To fix it, try another year or source.", call. = FALSE
     )
   }
@@ -246,8 +254,7 @@ describe_other_periods <- function(data, year, source) {
   if (!all(c("period_start", "period_end") %in% names(data))) return(invisible())
   periods <- unique(as.data.frame(data)[c("period_start", "period_end")])
   first_year <- if (source == "acs") year - 4 else year
-  is_outside <- format(periods$period_start, "%Y") < first_year |
-    format(periods$period_end, "%Y") > year
+  is_outside <- find_year(periods$period_start) < first_year | find_year(periods$period_end) > year
   n_outside <- sum(is_outside, na.rm = TRUE)
   if (!n_outside) return(invisible())
   message(
@@ -256,6 +263,9 @@ describe_other_periods <- function(data, year, source) {
     describe_census_years(source, year), ". Every row still gets that population."
   )
 }
+
+# Dates are text in a table that was saved as a CSV file and read back in
+find_year <- function(date) as.integer(format(as.Date(date, format = "%Y-%m-%d"), "%Y"))
 
 describe_census_years <- function(source, year) {
   if (source == "acs") paste(year - 4, "to", year) else as.character(year)

@@ -53,7 +53,7 @@ test_that("add_population stops if a place is missing an age group", {
   use_estimates()
   table <- tidycensus::get_estimates()
   local_mocked_bindings(get_estimates = function(...) table[-2, ], .package = "tidycensus")
-  expect_error(add_population(counts, 2024), "does not have all the ages")
+  expect_error(add_population(counts, 2024), "does not have each of the ages")
 })
 
 test_that("the survey adds up both sexes and combines their margins", {
@@ -113,4 +113,28 @@ test_that("a failed download never shows the census key", {
   expect_no_match(conditionMessage(error), "made-up-key")
   Sys.unsetenv("CENSUS_API_KEY")
   expect_error(add_population(counts, 2024, source = "acs"), "needs a free census key")
+})
+
+test_that("add_population stops if the census table lists a place's people twice", {
+  use_estimates()
+  table <- tidycensus::get_estimates()
+  local_mocked_bindings(get_estimates = function(...) rbind(table, table), .package = "tidycensus")
+  expect_error(add_population(counts, 2024, "5 to 9"), "exactly once")
+
+  use_survey()
+  complete <- tidycensus::get_acs("county", names(survey_codes), 2024, "acs5")
+  local_mocked_bindings(get_acs = function(...) rbind(complete, complete), .package = "tidycensus")
+  expect_error(add_population(counts, 2024, "5 to 9", source = "acs"), "exactly once")
+  # Every place lacks the row for girls, so the places agree with each other
+  boys_only <- complete[complete$variable != "B01001_028", ]
+  local_mocked_bindings(get_acs = function(...) boys_only, .package = "tidycensus")
+  expect_error(add_population(counts, 2024, "5 to 9", source = "acs"), "exactly once")
+})
+
+test_that("dates that became text in a CSV file still work", {
+  use_estimates()
+  as_text <- transform(counts, period_start = as.character(period_start), period_end = as.character(period_end))
+  expect_silent(x <- add_population(as_text, 2024, "5 to 9"))
+  expect_equal(x$population, c(4, 2, NA))
+  expect_message(add_population(as_text, 2023, "5 to 9"), "outside the census year")
 })
