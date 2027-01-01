@@ -311,3 +311,10 @@ test_that("rows repeat across files even if a measure has a non-breaking space",
   expect_identical(tables[[1]]$measure, tables[[2]]$measure)
   expect_error(stop_if_rows_repeat(tables), class = "tidyslicer_repeated_rows")
 })
+
+test_that("a file with two measures says to export one", {
+  e <- expect_error(parse_header(header_cells(c("Patients", "Visits"))), class = "tidyslicer_unknown_layout")
+  expect_match(conditionMessage(e), "more than one measure", fixed = TRUE)
+  expect_match(conditionMessage(e), "export the table again with one measure", fixed = TRUE)
+  expect_no_match(conditionMessage(e), "do not change it in Excel", fixed = TRUE)
+})

@@ -48,7 +48,10 @@ read_beside <- function(cells, label, end) {
 
 read_one <- function(cells, label, end) {
   values <- read_beside(cells, label, end)
-  if (length(values) > 1) bad_file("The top of the file has more than one ", label, ".")
+  if (length(values) > 1) {
+    if (label == "Measure") bad_layout("The top of the file has more than one measure.")
+    bad_file("The top of the file has more than one ", label, ".")
+  }
   if (!length(values)) return(NA_character_)
   values
 }
