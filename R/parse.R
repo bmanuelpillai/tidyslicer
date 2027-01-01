@@ -43,7 +43,7 @@ read_beside <- function(cells, label, end) {
   header_rows <- label_rows[label_rows <= end]
   found <- cells[cells$row %in% header_rows & cells$col > 1, ]
   in_order <- found[order(found$row, found$col), ]
-  trimws(in_order$value)
+  squish(in_order$value)
 }
 
 read_one <- function(cells, label, end) {
