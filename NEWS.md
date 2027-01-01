@@ -7,6 +7,12 @@
   Before, they were read as categories, so adding up the categories counted people twice.
 * `read_slicer()` stops at a total that is worded in a way it does not know, such as "TOTAL".
   Before, it was read as a category, so adding up the categories counted people twice.
+* `read_slicer()` stops at a blank year where a label before it, such as a county, changes.
+  Before, the row got the last year of the county above it.
+* Rows that appear in two files are found even if the measure has a non-breaking space in one
+  of them. Before, adding up the categories counted people twice. Line breaks and extra spaces
+  in the details at the top of a file are now read as one space.
+* A file with more than one measure gets a message that says to export one measure at a time.
 * A folder that R is not allowed to open is no longer reported as having no `.xlsx` files. The
   message says how to give RStudio permission on a Mac. A file that R cannot open gets the
   same advice.

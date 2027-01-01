@@ -224,11 +224,26 @@ test_that("period labels accept any dash or spacing", {
 })
 
 test_that("a blank year takes the nearest year above it", {
+  fill <- function(years) fill_years(cbind(years, "A", deparse.level = 0), c("Year", "County"))[, 1]
   expect_identical(
-    fill_down(c("2025", NA, "2026", NA, NA)),
+    fill(c("2025", NA, "2026", NA, NA)),
     c("2025", "2025", "2026", "2026", "2026")
   )
-  expect_identical(fill_down(c(NA, "2025")), c(NA, "2025"))
+  expect_identical(fill(c(NA, "2025")), c(NA, "2025"))
+})
+
+test_that("a blank year is not filled from a different county", {
+  top <- c(NA, NA, NA, "Patients")
+  side <- c("County", "Year", "Quarter")
+  q1 <- "Jan 1 - Mar 31"
+  q2 <- "Apr 1 - Jun 30"
+  x <- table_of(top, side, c("A", "2018", q1, "1"), c("A", NA, q2, "2"), c("B", "2019", q1, "3"))
+  expect_identical(x$period_start, as.Date(c("2018-01-01", "2018-04-01", "2019-01-01")))
+  e <- expect_error(
+    table_of(top, side, c("A", "2018", q1, "1"), c("A", "2019", q1, "2"), c("B", NA, q1, "3")),
+    class = "tidyslicer_unknown_layout"
+  )
+  expect_match(conditionMessage(e), "Cell B16 is blank", fixed = TRUE)
 })
 
 test_that("cells are named as in Excel", {
@@ -276,4 +291,30 @@ test_that("a total with a non-breaking space is still a total", {
 
 test_that("a label that is only a non-breaking space counts as blank", {
   expect_identical(squish("\u00a0"), "")
+})
+
+header_cells <- function(measure) {
+  data.frame(
+    row = c(1, 1, rep(2, 1 + length(measure)), 3, 3), col = c(1, 2, seq_len(1 + length(measure)), 1, 2),
+    value = c("Session Date Range", "1/1/2020 - 12/31/2020", "Measure", measure, "Date of Export", "2/3/2026")
+  )
+}
+
+test_that("rows repeat across files even if a measure has a non-breaking space", {
+  tables <- lapply(c("Number of Patients", "Number of\u00a0Patients\u00a0"), function(measure) {
+    cells <- data.frame(
+      row = c(12, 13, 14, 14), col = c(2, 1, 1, 2), type = c("string", "string", "string", "number"),
+      value = c("2020", "County", "A", "100"), number = c(NA, NA, NA, 100)
+    )
+    parse_table(cells, parse_header(header_cells(measure)), "x.xlsx")
+  })
+  expect_identical(tables[[1]]$measure, tables[[2]]$measure)
+  expect_error(stop_if_rows_repeat(tables), class = "tidyslicer_repeated_rows")
+})
+
+test_that("a file with two measures says to export one", {
+  e <- expect_error(parse_header(header_cells(c("Patients", "Visits"))), class = "tidyslicer_unknown_layout")
+  expect_match(conditionMessage(e), "more than one measure", fixed = TRUE)
+  expect_match(conditionMessage(e), "export the table again with one measure", fixed = TRUE)
+  expect_no_match(conditionMessage(e), "do not change it in Excel", fixed = TRUE)
 })
