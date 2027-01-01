@@ -281,18 +281,17 @@ check_no_repeated_names <- function(side_names, top_name) {
 }
 
 # When another label follows the year, exports write the year only on the first of
-# its rows. A blank year after a label such as a county could be any year.
+# its rows. A blank year after a label such as a county could be any year. So could a
+# blank year where a label before it, such as a county, changes.
 fill_years <- function(side, side_names) {
   year_col <- which(tolower(side_names) == "year")
-  if (length(year_col) && year_col < ncol(side)) side[, year_col] <- fill_down(side[, year_col])
-  side
-}
-
-fill_down <- function(x) {
-  for (i in seq_along(x)[-1]) {
-    if (is.na(x[i])) x[i] <- x[i - 1]
+  if (!length(year_col) || year_col == ncol(side)) return(side)
+  before_year <- seq_len(year_col - 1)
+  for (row in seq_len(nrow(side))[-1]) {
+    same_labels <- identical(side[row, before_year], side[row - 1, before_year])
+    if (is.na(side[row, year_col]) && same_labels) side[row, year_col] <- side[row - 1, year_col]
   }
-  x
+  side
 }
 
 check_no_blank_labels <- function(side, top_row) {

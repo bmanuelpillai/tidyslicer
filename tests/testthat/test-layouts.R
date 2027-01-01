@@ -224,11 +224,26 @@ test_that("period labels accept any dash or spacing", {
 })
 
 test_that("a blank year takes the nearest year above it", {
+  fill <- function(years) fill_years(cbind(years, "A", deparse.level = 0), c("Year", "County"))[, 1]
   expect_identical(
-    fill_down(c("2025", NA, "2026", NA, NA)),
+    fill(c("2025", NA, "2026", NA, NA)),
     c("2025", "2025", "2026", "2026", "2026")
   )
-  expect_identical(fill_down(c(NA, "2025")), c(NA, "2025"))
+  expect_identical(fill(c(NA, "2025")), c(NA, "2025"))
+})
+
+test_that("a blank year is not filled from a different county", {
+  top <- c(NA, NA, NA, "Patients")
+  side <- c("County", "Year", "Quarter")
+  q1 <- "Jan 1 - Mar 31"
+  q2 <- "Apr 1 - Jun 30"
+  x <- table_of(top, side, c("A", "2018", q1, "1"), c("A", NA, q2, "2"), c("B", "2019", q1, "3"))
+  expect_identical(x$period_start, as.Date(c("2018-01-01", "2018-04-01", "2019-01-01")))
+  e <- expect_error(
+    table_of(top, side, c("A", "2018", q1, "1"), c("A", "2019", q1, "2"), c("B", NA, q1, "3")),
+    class = "tidyslicer_unknown_layout"
+  )
+  expect_match(conditionMessage(e), "Cell B16 is blank", fixed = TRUE)
 })
 
 test_that("cells are named as in Excel", {
